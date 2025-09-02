@@ -1,0 +1,547 @@
+import React, { useState, useEffect } from 'react'
+import Header from '../../Common/HomeComponents/Header'
+import Footer from '../../Common/HomeComponents/Footer'
+import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar'
+import { useSelector, useDispatch } from 'react-redux'
+import { callMiddleWare } from '../../httpServices/webHttpServices'
+
+const MyProfile = () => {
+  const dispatch = useDispatch();
+  const { profile } = useSelector((state) => ({
+    profile: state?.commonSlice?.profile,
+  }));
+
+  // Form state
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState({
+    fullName: '',
+    phoneNumber: '',
+    countryCode: '+971',
+    email: '',
+    dob: '',
+    profileImage: ''
+  });
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+
+  // Initialize form data when profile loads
+  useEffect(() => {
+    if (profile) {
+      setFormData({
+        fullName: profile.fullName || '',
+        phoneNumber: profile.phoneNumber || '',
+        countryCode: profile.countryCode || '+971',
+        email: profile.email || '',
+        dob: profile.dob ? new Date(profile.dob).toISOString().split('T')[0] : '',
+        profileImage: profile.profileImage || ''
+      });
+    }
+  }, [profile]);
+
+  // Validation patterns
+  const validationPatterns = {
+    fullName: /^[a-zA-Z\s]{2,50}$/,
+    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    phoneNumber: /^[0-9]{7,15}$/,
+    dob: /^\d{4}-\d{2}-\d{2}$/
+  };
+
+  // Validation messages
+  const validationMessages = {
+    fullName: 'Full name must contain only letters and spaces (2-50 characters)',
+    email: 'Please enter a valid email address',
+    phoneNumber: 'Phone number must contain 7-15 digits only',
+    dob: 'Please enter a valid date of birth'
+  };
+
+  // Validate individual field
+  const validateField = (name, value) => {
+    if (!value.trim() && (name === 'fullName' || name === 'email')) {
+      return `${name === 'fullName' ? 'Full name' : 'Email'} is required`;
+    }
+
+    if (value.trim() && validationPatterns[name] && !validationPatterns[name].test(value)) {
+      return validationMessages[name];
+    }
+
+    // Age validation for DOB
+    if (name === 'dob' && value) {
+      const today = new Date();
+      const birthDate = new Date(value);
+      const age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+
+      if (age < 13) {
+        return 'You must be at least 13 years old';
+      }
+
+      if (birthDate > today) {
+        return 'Date of birth cannot be in the future';
+      }
+    }
+
+    return '';
+  };
+
+  // Handle input changes
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+
+    // Clear error for this field when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+
+    // Real-time validation
+    const error = validateField(name, value);
+    if (error) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: error
+      }));
+    }
+  };
+
+  // Validate entire form
+  const validateForm = () => {
+    const newErrors = {};
+
+    Object.keys(formData).forEach(key => {
+      if (key !== 'profileImage') { // Skip profile image validation
+        const error = validateField(key, formData[key]);
+        if (error) {
+          newErrors[key] = error;
+        }
+      }
+    });
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  // Handle profile image upload
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Validate file type
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+      if (!allowedTypes.includes(file.type)) {
+        setErrors(prev => ({
+          ...prev,
+          profileImage: 'Please select a valid image file (JPEG, PNG, WebP)'
+        }));
+        return;
+      }
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        setErrors(prev => ({
+          ...prev,
+          profileImage: 'Image size should be less than 5MB'
+        }));
+        return;
+      }
+
+      // Create preview URL
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setFormData(prev => ({
+          ...prev,
+          profileImage: event.target.result
+        }));
+        setErrors(prev => ({
+          ...prev,
+          profileImage: ''
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Toggle edit mode
+  const handleEditToggle = () => {
+    if (isEditing) {
+      // Cancel editing - reset form data
+      if (profile) {
+        setFormData({
+          fullName: profile.fullName || '',
+          phoneNumber: profile.phoneNumber || '',
+          countryCode: profile.countryCode || '+971',
+          email: profile.email || '',
+          dob: profile.dob ? new Date(profile.dob).toISOString().split('T')[0] : '',
+          profileImage: profile.profileImage || ''
+        });
+      }
+      setErrors({});
+    }
+    setIsEditing(!isEditing);
+  };
+
+  // Handle form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!validateForm()) {
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // Prepare data for API
+      const updateData = {
+        fullName: formData.fullName.trim(),
+        phoneNumber: formData.phoneNumber.trim(),
+        countryCode: formData.countryCode,
+        email: formData.email.trim(),
+        dob: formData.dob ? new Date(formData.dob).toISOString() : null,
+        profileImage: formData.profileImage
+      };
+
+      // Here you would make your API call
+      // const response = await updateProfile(updateData);
+
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await callMiddleWare({
+        method: 'user/updateProfile',
+        endpoint: 'PUT',
+        data: updateData
+      })
+      if (!response?.error) {
+        setIsEditing(false);
+        setErrors({});
+
+        // Show success message (you can implement toast notifications)
+        alert('Profile updated successfully!');
+
+
+      }
+      // Update Redux store with new data
+      // dispatch(updateUserProfile(updateData));
+
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      setErrors({ submit: 'Failed to update profile. Please try again.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Country codes with flags
+  const countryCodes = [
+    { code: '+91', flag: 'IN', country: 'India' },
+    { code: '+966', flag: 'SA', country: 'Saudi Arabia' },
+    { code: '+971', flag: 'AE', country: 'UAE' },
+    { code: '+1', flag: 'US', country: 'USA' },
+    { code: '+44', flag: 'GB', country: 'UK' },
+    { code: '+61', flag: 'AU', country: 'Australia' },
+    { code: '+81', flag: 'JP', country: 'Japan' },
+    { code: '+49', flag: 'DE', country: 'Germany' },
+    { code: '+33', flag: 'FR', country: 'France' },
+    { code: '+39', flag: 'IT', country: 'Italy' }
+  ];
+
+  // Format date for display
+  const formatDate = (dateString) => {
+    if (!dateString) return '';
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  return (
+    <>
+      <Header />
+      <div className="myprofilepage py-lg-5 py-md-4 py-4">
+        <div className="container">
+          <div className="row">
+            <ProfileSidebar />
+            <div className="col-auto profilerightcol">
+              <div className="profilerightpart">
+                <div className="row mb-4 align-items-center">
+                  <div className="col">
+                    <div className="profileheadings">
+                      <h2>My Profile</h2>
+                      <p>View and update your personal details to keep your profile accurate and up to date.</p>
+                    </div>
+                  </div>
+                  <div className="col-md-auto mt-md-0 mt-2 proflebtns">
+                    <button
+                      className="authbtns1"
+                      type="button"
+                      onClick={handleEditToggle}
+                      disabled={loading}
+                    >
+                      {isEditing ? 'CANCEL' : 'EDIT PROFILE'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Error message for form submission */}
+                {errors.submit && (
+                  <div className="alert alert-danger mb-3" role="alert">
+                    {errors.submit}
+                  </div>
+                )}
+
+                <div className="row">
+                  <div className="col-md-12">
+                    <form className="authform row" onSubmit={handleSubmit}>
+                      {/* Profile Picture */}
+                      <div className="col-md-12 mb-3">
+                        <div className="uploadprofilepic position-relative d-inline-block">
+                          <div className="showpic">
+                            <img
+                              src={formData.profileImage || "assets/img/profilee.png"}
+                              alt="Profile"
+                              style={{
+                                width: '120px',
+                                height: '120px',
+                                objectFit: 'cover',
+                                // borderRadius: '50%'
+                              }}
+                            />
+                          </div>
+                          {isEditing && (
+                            <>
+                              <label className="editbtnprofile" htmlFor="profileImageInput">
+                                <img src="assets/img/edit.png" alt="Edit" />
+                              </label>
+                              <input
+                                type="file"
+                                id="profileImageInput"
+                                accept="image/jpeg,image/jpg,image/png,image/webp"
+                                onChange={handleImageUpload}
+                                style={{ display: 'none' }}
+                              />
+                            </>
+                          )}
+                        </div>
+                        {errors.profileImage && (
+                          <div className="text-danger small mt-1">{errors.profileImage}</div>
+                        )}
+                      </div>
+
+                      {/* Full Name */}
+                      <div className="col-md-6 form-group mb-3">
+                        <label className="labelinput" htmlFor="fullName">
+                          Full Name*
+                        </label>
+                        <div className="position-relative">
+                          <input
+                            type="text"
+                            id="fullName"
+                            name="fullName"
+                            className={`form-control px-3 ${errors.fullName ? 'is-invalid' : ''}`}
+                            placeholder="Enter name"
+                            value={formData.fullName}
+                            onChange={handleInputChange}
+                            disabled={!isEditing}
+                            maxLength="50"
+                          />
+                          {errors.fullName && (
+                            <div className="invalid-feedback">{errors.fullName}</div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Mobile Number */}
+                      <div className="col-md-6 form-group mb-3">
+                        <label className="labelinput" htmlFor="phoneNumber">
+                          Mobile Number
+                        </label>
+                        <div className="row">
+                          <div className="col-auto pe-0">
+                            <div className="countrycode">
+                              <select
+                                name="countryCode"
+                                className="form-select"
+                                id="countryCode"
+                                value={formData.countryCode}
+                                onChange={handleInputChange}
+                                disabled={!isEditing}
+                              >
+                                {countryCodes.map((country) => (
+                                  <option key={country.code} value={country.code}>
+                                    {country.code}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+                          <div className="col">
+                            <div className="position-relative">
+                              <input
+                                type="tel"
+                                id="phoneNumber"
+                                name="phoneNumber"
+                                className={`form-control ${errors.phoneNumber ? 'is-invalid' : ''}`}
+                                placeholder="Enter phone number"
+                                value={formData.phoneNumber}
+                                onChange={handleInputChange}
+                                disabled={!isEditing}
+                                maxLength="15"
+                              />
+                              <img className="inputicon" src="assets/img/phone.png" alt="" />
+                              {errors.phoneNumber && (
+                                <div className="invalid-feedback">{errors.phoneNumber}</div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Email */}
+                      <div className="col-md-6 form-group mb-3">
+                        <label className="labelinput" htmlFor="email">
+                          Email Id*
+                        </label>
+                        <div className="position-relative">
+                          <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            className={`form-control px-3 ${errors.email ? 'is-invalid' : ''}`}
+                            placeholder="Email Id"
+                            value={formData.email}
+                            onChange={handleInputChange}
+                            disabled={!isEditing}
+                            maxLength="100"
+                          />
+                          {errors.email && (
+                            <div className="invalid-feedback">{errors.email}</div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Date of Birth */}
+                      <div className="col-md-6 form-group mb-3">
+                        <label className="labelinput" htmlFor="dob">
+                          Date of Birth
+                        </label>
+                        <div className="position-relative">
+                          <input
+                            type="date"
+                            id="dob"
+                            name="dob"
+                            className={`form-control px-3 ${errors.dob ? 'is-invalid' : ''}`}
+                            placeholder="Date of Birth"
+                            value={formData.dob}
+                            onChange={handleInputChange}
+                            disabled={!isEditing}
+                            max={new Date().toISOString().split('T')[0]}
+                          />
+                          {errors.dob && (
+                            <div className="invalid-feedback">{errors.dob}</div>
+                          )}
+                        </div>
+                        {/* Display formatted date when not editing */}
+                        {!isEditing && formData.dob && (
+                          <small className="text-muted">
+                            {formatDate(formData.dob)}
+                          </small>
+                        )}
+                      </div>
+
+                      {/* Profile Status Info (Read-only) */}
+                      {!isEditing && (
+                        <>
+                          <div className="col-md-6 form-group mb-3">
+                            <label className="labelinput">Account Status</label>
+                            <div className="d-flex align-items-center">
+                              <span className={`badge ${profile?.isVerified ? 'bg-success' : 'bg-warning'} me-2`}>
+                                {profile?.isVerified ? 'Verified' : 'Unverified'}
+                              </span>
+                              <span className={`badge ${profile?.status ? 'bg-success' : 'bg-danger'}`}>
+                                {profile?.status ? 'Active' : 'Inactive'}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="col-md-6 form-group mb-3">
+                            <label className="labelinput">Member Since</label>
+                            <div className="text-muted">
+                              {profile?.createdAt ? formatDate(profile.createdAt) : 'N/A'}
+                            </div>
+                          </div>
+
+                          <div className="col-md-6 form-group mb-3">
+                            <label className="labelinput">Last Seen</label>
+                            <div className="text-muted">
+                              {profile?.lastSeen ? formatDate(profile.lastSeen) : 'N/A'}
+                            </div>
+                          </div>
+
+                          <div className="col-md-6 form-group mb-3">
+                            <label className="labelinput">Online Status</label>
+                            <div className="d-flex align-items-center">
+                              <span className={`badge ${profile?.isOnline ? 'bg-success' : 'bg-secondary'}`}>
+                                {profile?.isOnline ? 'Online' : 'Offline'}
+                              </span>
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {/* Save Button */}
+                      {isEditing && (
+                        <div className="col-md-12 form-group mb-3 text-center mt-md-4 mt-2">
+                          <button
+                            type="submit"
+                            className="authbtns2 px-md-5 d-md-inline-flex w-auto"
+                            disabled={loading || Object.keys(errors).some(key => errors[key])}
+                          >
+                            {loading ? (
+                              <>
+                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                Saving...
+                              </>
+                            ) : (
+                              'Save Changes'
+                            )}
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Form validation summary */}
+                      {isEditing && Object.keys(errors).length > 0 && (
+                        <div className="col-md-12">
+                          <div className="alert alert-danger mt-3">
+                            <strong>Please fix the following errors:</strong>
+                            <ul className="mb-0 mt-2">
+                              {Object.entries(errors).map(([field, error]) => (
+                                <li key={field}>{error}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      )}
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <Footer />
+    </>
+  );
+};
+
+export default MyProfile;

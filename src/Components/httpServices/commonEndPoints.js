@@ -1,0 +1,19 @@
+// api/web.js
+
+import {callMiddleWare } from "./webHttpServices";
+
+// export const authAdmin = ({
+//   method,
+//   endpoint,
+//   id = "",
+//   data = null,
+//   params = null,
+// }) => authPublicAdminAPI({ method, endpoint, id, data, params });
+
+export const serviceAdmin = ({
+  method,
+  endpoint,
+  id = "",
+  data = null,
+  params = null,
+}) => callMiddleWare({ method, endpoint, id, data, params });
