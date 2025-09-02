@@ -1,6 +1,7 @@
 import React from 'react'
+import Products from '../Products/Products'
 
-const AIRecommendation = () => {
+const AIRecommendation = ({products,loading}) => {
   return (
 <>
   <div className="ai_recommdation padding">
@@ -17,29 +18,10 @@ const AIRecommendation = () => {
           </div>
         </div>
         <div className="col-md-12">
-          <div className="ai_recommdationslider owl-carousel">
-            <div className="aisliderbox">
-              <div className="productcomman">
-                <div className="productcommanimg mb-2">
-                  <img src="/assets/img/product1.jpg" alt />
-                  <a className="favicon" href="javascript:;"><img src="/assets/img/heart.png" alt /></a>
-                </div>
-                <div className="productcommandetails">
-                  <div className="colorboxes d-flex align-items-center mb-2">
-                    <div className="cb_cmn cb_1" />
-                    <div className="cb_cmn cb_2" />
-                    <div className="cb_cmn cb_3" />
-                    <div className="cb_cmn cb_4" />
-                  </div>
-                  <div className="productname">Couture KN 25789</div>
-                  <div className="productprice mb-2">
-                    803.60 $
-                  </div>
-                  <a className="addtocart1" href="javascript:;"><img src="/assets/img/whitebag.png" alt /> ADD TO CART</a>
-                </div>
-              </div>
-            </div>
-          </div>
+                        <div className="row productrow">
+
+       <Products products={products} loading={loading}/>
+       </div>
         </div>
       </div>
     </div>

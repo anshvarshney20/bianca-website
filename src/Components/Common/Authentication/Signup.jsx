@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import Swal from 'sweetalert2';
 
@@ -10,6 +12,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  
   // Validation schema
   const schema = yup.object().shape({
     fullName: yup.string()
@@ -20,7 +23,8 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
     gender: yup.string().required('Gender is required'),
     phone: yup.string()
       .required('Phone number is required')
-      .matches(/^\d{8,15}$/, 'Phone number must be between 10-15 digits'),
+      .min(10, 'Phone number is too short')
+      .max(15, 'Phone number is too long'),
     email: yup.string()
       .required('Email is required')
       .email('Please enter a valid email address'),
@@ -40,7 +44,6 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
     terms: yup.boolean()
       .oneOf([true], 'You must accept the terms and conditions')
       .required('You must accept the terms and conditions'),
-    countryCode: yup.string().required('Country code is required')
   });
 
   const {
@@ -61,13 +64,12 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
       confirmPassword: "",
       dob: "",
       terms: false,
-      countryCode: "+966"
     },
   });
 
   // Watch values for conditional logic
-  const watchCountryCode = watch("countryCode");
   const watchTerms = watch("terms");
+  
   const showToast = (type, message) => {
     Swal.fire({
       toast: true,
@@ -79,6 +81,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
       timer: 3000,
     });
   };
+
   // Save form data to localStorage on change
   React.useEffect(() => {
     const subscription = watch((value) => {
@@ -92,6 +95,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
   };
 
   const onSubmit = async (data) => {
+    setLoading(true);
     try {
       const location = {
         latitude: 0,
@@ -103,6 +107,12 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
         city_ar: "",
         country_ar: ""
       }
+
+      // Extract country code and phone number from the formatted phone string
+      const phoneNumber = data.phone;
+      const countryCode = '+' + phoneNumber.substring(0, phoneNumber.length - 10); // Adjust based on your needs
+      const phone = phoneNumber.substring(phoneNumber.length - 10); // Adjust based on your needs
+
       // Prepare the payload according to the API specification
       const payload = {
         fullName: data.fullName,
@@ -110,14 +120,14 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
         dob: data.dob,
         fcmToken: "", // This would typically come from a push notification service
         password: data.password,
-        phoneNumber: data.phone,
+        phoneNumber: phone,
         // OSVersion: "15.0.2", // This would be detected from the device/browser
         deviceId: "", // This would be generated or retrieved
         language: "English",
         appleId: "",
         googleSignup: false,
         appleSignup: false,
-        countryCode: data.countryCode,
+        countryCode: countryCode,
         deviceOS: "web",
         location: JSON.stringify(location)
       };
@@ -213,58 +223,55 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                       </div>
                     </div>
 
-                    {/* Mobile Number Field */}
+                    {/* Mobile Number Field with React Phone Input */}
                     <div className="col-md-12 form-group mb-3">
                       <label className="labelinput">Mobile Number*</label>
-                      <div className="row">
-                        <div className="col-auto pe-0">
-                          <div className="countrycode">
-                            <Controller
-                              name="countryCode"
-                              control={control}
-                              render={({ field }) => (
-                                <select
-                                  {...field}
-                                  className="form-select"
-                                  id="country_code"
-                                >
-                                  <option value="+91">+91</option>
-                                  <option value="+966">+966</option>
-                                  <option value="+971">+971</option>
-                                  <option value="+1">+1</option>
-                                  <option value="+44">+44</option>
-                                  <option value="+61">+61</option>
-                                  <option value="+81">+81</option>
-                                  <option value="+49">+49</option>
-                                  <option value="+33">+33</option>
-                                  <option value="+39">+39</option>
-                                </select>
-                              )}
+                      <div className="position-relative">
+                        <Controller
+                          name="phone"
+                          control={control}
+                          render={({ field: { onChange, value } }) => (
+                            <PhoneInput
+                              country={'sa'} // Default to Saudi Arabia
+                              value={value}
+                              onChange={onChange}
+                              inputProps={{
+                                name: 'phone',
+                                required: true,
+                                autoFocus: false,
+                                placeholder: 'Enter phone number'
+                              }}
+                              containerStyle={{
+                                width: '100%',
+                              }}
+                              inputStyle={{
+                                width: '100%',
+                                height: '48px',
+                                fontSize: '16px',
+                                paddingLeft: '48px',
+                                border: errors.phone ? '1px solid #dc3545' : '1px solid #ced4da',
+                                borderRadius: '4px',
+                              }}
+                              buttonStyle={{
+                                border: errors.phone ? '1px solid #dc3545' : '1px solid #ced4da',
+                                borderRadius: '4px 0 0 4px',
+                                backgroundColor: '#fff',
+                              }}
+                              dropdownStyle={{
+                                zIndex: 1050,
+                              }}
+                              countryCodeEditable={false}
+                              enableSearch={true}
+                              searchPlaceholder="Search countries"
+                              preferredCountries={['sa', 'ae', 'in', 'us', 'gb']}
                             />
+                          )}
+                        />
+                        {errors.phone && (
+                          <div className="invalid-feedback d-block">
+                            {errors.phone.message}
                           </div>
-                        </div>
-                        <div className="col">
-                          <div className="position-relative">
-                            <Controller
-                              name="phone"
-                              control={control}
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
-                                  placeholder="Enter here"
-                                />
-                              )}
-                            />
-                            <img className="inputicon" src="assets/img/phone.png" alt="Phone" />
-                            {errors.phone && (
-                              <div className="invalid-feedback d-block">
-                                {errors.phone.message}
-                              </div>
-                            )}
-                          </div>
-                        </div>
+                        )}
                       </div>
                     </div>
 
@@ -335,9 +342,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                     {/* Email Field */}
                     <div className="col-md-6 form-group mb-3">
                       <label className="labelinput">Email Id*</label>
-                      
                       <div className="position-relative">
-                        
                         <Controller
                           name="email"
                           control={control}
@@ -350,8 +355,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                             />
                           )}
                         />
-                              <img className="inputicon" src="/assets/img/mail.png" style={{top:'13px'}} alt="Lock" />
-                        
+                        <img className="inputicon" src="/assets/img/mail.png" style={{top:'13px'}} alt="Mail" />
                         {errors.email && (
                           <div className="invalid-feedback d-block">
                             {errors.email.message}
@@ -418,8 +422,12 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
 
                     {/* Submit Button */}
                     <div className="col-md-12 form-group mb-3">
-                      <button type="submit" className="authbtns2 w-100">
-                        CONTINUE
+                      <button 
+                        type="submit" 
+                        className="authbtns2 w-100"
+                        disabled={loading}
+                      >
+                        {loading ? 'LOADING...' : 'CONTINUE'}
                       </button>
                     </div>
 

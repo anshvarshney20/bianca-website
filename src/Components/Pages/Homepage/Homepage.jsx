@@ -14,6 +14,7 @@ import { callMiddleWare } from '../../httpServices/webHttpServices'
 const Homepage = () => {
   const [category, setCategory] = useState([])
   const [products, setNewProducts] = useState([])
+  const [recommendedData,setRecommendedData] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
@@ -63,6 +64,29 @@ const Homepage = () => {
       setLoading(false)
     }
   }, [])
+  const getRecommended = useCallback(async () => {
+    const payload = {
+      page: 1,
+      pageSize: 10
+    }
+
+    try {
+      setLoading(true)
+      setError(null)
+      const response = await callMiddleWare({
+        method: 'PATCH',
+        endpoint: 'products/getRecomendedProducts',
+        data: payload
+      })
+      setRecommendedData(response?.results?.products || [])
+      setLoading(false)
+    } catch (error) {
+      console.error('New arrivals fetch error:', error?.message)
+      setError(error?.message)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   // Combined data fetching with proper cleanup
   useEffect(() => {
@@ -74,7 +98,8 @@ const Homepage = () => {
         // Execute API calls in parallel for faster loading
         await Promise.all([
           getNewArrivals(),
-          getCategory()
+          getCategory(),
+          getRecommended()
         ])
       } catch (error) {
         if (isMounted) {
@@ -105,7 +130,7 @@ const Homepage = () => {
         <NewArrivals products={products} loading={loading} />
         <BestSellingProduct />
         <TrendingProduct />
-        <AIRecommendation />
+        <AIRecommendation products={recommendedData} loading={loading}/>
         <TopDesigner />
         <HomeService />
         <Footer />

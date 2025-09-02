@@ -56,8 +56,8 @@ const Products = ({ products, loading }) => {
                   {/* 🔹 Product Name (truncate to 30 chars) */}
                   <Link to={`/Product/${product?._id}`}>                
                     <div className="productname">
-                    {product?.name_en?.length > 46
-                      ? product.name_en.slice(0, 46) + "..."
+                    {product?.name_en?.length > 40
+                      ? product.name_en.slice(0, 40) + "..."
                       : product?.name_en}
                   </div>
                   </Link>
@@ -69,10 +69,10 @@ const Products = ({ products, loading }) => {
                     {variant?.discountPrice ? (
                       <>
                         <span className="text-decoration-line-through me-2">
-                          ${variant?.price}
+                          ${Math.floor(variant?.price)}
                         </span>
                         <span className="fw-bold text-danger">
-                          ${variant?.discountPrice}
+                          ${Math.floor(variant?.discountPrice)}
                         </span>
                       </>
                     ) : (
