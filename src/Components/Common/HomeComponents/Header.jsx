@@ -55,7 +55,6 @@ const Header = () => {
                     <select className="custom-select">
                       <option>English</option>
                       <option>العربية</option>
-                      <option>Français</option>
                     </select>
                   </div>
                   <div className="col-auto">

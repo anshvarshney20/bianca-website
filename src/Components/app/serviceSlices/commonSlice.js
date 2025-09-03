@@ -105,10 +105,10 @@ export const addCart = createAsyncThunk("common/addCart", async (data, thunkAPI)
     });
     if (!response?.error) {
       toast.success(response?.message)
-      return response.data.results;
+      return response.results;
     }
   } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.data?.message || error.message);
+    return thunkAPI.rejectWithValue(error.response?.message || error.message);
   }
 });
 

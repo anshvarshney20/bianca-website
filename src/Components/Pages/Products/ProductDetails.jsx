@@ -1,513 +1,652 @@
-import React, { useEffect, useState } from 'react'
-import Header from '../../Common/HomeComponents/Header'
-import Footer from '../../Common/HomeComponents/Footer'
-import { useParams } from 'react-router-dom'
-import { callMiddleWare } from '../../httpServices/webHttpServices'
+import React, { useEffect, useState } from "react";
+import Header from "../../Common/HomeComponents/Header";
+import Footer from "../../Common/HomeComponents/Footer";
+import { Link, useParams } from "react-router-dom";
+import { callMiddleWare } from "../../httpServices/webHttpServices";
 
 const ProductDetails = () => {
-    const { id } = useParams()
-    const [productData, setProductData] = useState(null)
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState(null)
-    const [selectedVariant, setSelectedVariant] = useState(0)
-    const [selectedColor, setSelectedColor] = useState(null)
-    const [selectedSize, setSelectedSize] = useState(null)
+  const { id } = useParams();
+  const [productData, setProductData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [selectedVariant, setSelectedVariant] = useState(0);
+  const [selectedColor, setSelectedColor] = useState(null);
+  const [selectedSize, setSelectedSize] = useState(null);
 
-    const getProductDetails = async () => {
-        try {
-            setLoading(true)
-            const response = await callMiddleWare({
-                method: 'GET',
-                endpoint: 'products/getProductDetails',
-                id
-            })
-            
-            if (response.error) {
-                throw new Error(response.message || 'Failed to fetch product details')
-            }
-            
-            setProductData(response.results)
-            
-            // Set initial selections
-            if (response.results.variants && response.results.variants.length > 0) {
-                setSelectedVariant(0)
-                // Set initial color if available
-                if (response.results.variants[0].combination && 
-                    response.results.variants[0].combination[0] &&
-                    response.results.variants[0].combination[0].valueId) {
-                    setSelectedColor(response.results.variants[0].combination[0].valueId._id)
-                }
-            }
-        } catch (error) {
-            console.error(error?.message)
-            setError(error.message)
-        } finally {
-            setLoading(false)
+  const getProductDetails = async () => {
+    try {
+      setLoading(true);
+      const response = await callMiddleWare({
+        method: "GET",
+        endpoint: "products/getProductDetails",
+        id,
+      });
+
+      if (response.error) {
+        throw new Error(response.message || "Failed to fetch product details");
+      }
+
+      setProductData(response.results);
+
+      // Set initial selections
+      if (response.results.variants && response.results.variants.length > 0) {
+        setSelectedVariant(0);
+        // Set initial color if available
+        if (
+          response.results.variants[0].combination &&
+          response.results.variants[0].combination[0] &&
+          response.results.variants[0].combination[0].valueId
+        ) {
+          setSelectedColor(
+            response.results.variants[0].combination[0].valueId._id
+          );
         }
+      }
+    } catch (error) {
+      console.error(error?.message);
+      setError(error.message);
+    } finally {
+      setLoading(false);
     }
+  };
 
-    useEffect(() => {
-        getProductDetails()
-    }, [id])
+  useEffect(() => {
+    getProductDetails();
+  }, [id]);
 
-    // Handle color selection
-    const handleColorSelect = (colorId) => {
-        setSelectedColor(colorId)
-        // Find variant with this color
-        const variantIndex = productData.variants.findIndex(variant => 
-            variant.combination && 
-            variant.combination[0] && 
-            variant.combination[0].valueId && 
-            variant.combination[0].valueId._id === colorId
-        )
-        if (variantIndex !== -1) {
-            setSelectedVariant(variantIndex)
-        }
+  // Handle color selection
+  const handleColorSelect = (colorId) => {
+    setSelectedColor(colorId);
+
+    // Add null/undefined check for productData and its variants
+    if (!productData || !productData.variants) return;
+
+    // Find variant with this color
+    const variantIndex = productData.variants.findIndex(
+      (variant) =>
+        variant.combination &&
+        variant.combination[0] &&
+        variant.combination[0].valueId &&
+        variant.combination[0].valueId._id === colorId
+    );
+    if (variantIndex !== -1) {
+      setSelectedVariant(variantIndex);
     }
+  };
 
-    // Format price with currency symbol
-    const formatPrice = (price) => {
-        return new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: 'USD',
-            minimumFractionDigits: 2
-        }).format(price)
-    }
+  // Format price with currency symbol
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
+    }).format(price);
+  };
 
-    // Skeleton loading components
-    const ImageSkeleton = () => (
-        <div className="skeleton-box">
-            <div className="skeleton-image"></div>
-            <div className="skeleton-thumbnails">
-                {[1, 2, 3, 4].map(item => (
-                    <div key={item} className="skeleton-thumbnail"></div>
-                ))}
-            </div>
-        </div>
-    )
-
-    const InfoSkeleton = () => (
-        <div className="skeleton-info">
-            <div className="skeleton-line short"></div>
-            <div className="skeleton-line medium"></div>
-            <div className="skeleton-line long"></div>
-            
-            <div className="skeleton-options">
-                <div className="skeleton-line short"></div>
-                <div className="skeleton-color-options">
-                    {[1, 2, 3, 4].map(item => (
-                        <div key={item} className="skeleton-color"></div>
-                    ))}
-                </div>
-            </div>
-            
-            <div className="skeleton-options">
-                <div className="skeleton-line short"></div>
-                <div className="skeleton-size-options">
-                    {[1, 2, 3, 4, 5].map(item => (
-                        <div key={item} className="skeleton-size"></div>
-                    ))}
-                </div>
-            </div>
-            
-            <div className="skeleton-buttons">
-                <div className="skeleton-button"></div>
-                <div className="skeleton-button"></div>
-            </div>
-            
-            <div className="skeleton-accordions">
-                {[1, 2, 3].map(item => (
-                    <div key={item} className="skeleton-accordion"></div>
-                ))}
-            </div>
-        </div>
-    )
-
-    if (error) {
-        return (
-            <>
-                <Header />
-                <div className="container py-5 text-center">
-                    <h3>Error Loading Product</h3>
-                    <p>{error}</p>
-                    <button className="btn btn-primary" onClick={getProductDetails}>
-                        Try Again
-                    </button>
-                </div>
-                <Footer />
-            </>
-        )
-    }
-
-    return (
-        <>
-            <Header />
-            <div className="py-3">
-                <div className="container">
-                    <nav className="breadcrumb">
-                        <a href="/">Home</a>
-                        <span>/</span>
-                        <a>Product</a>
-                        <span>/</span>
-                        <span className="active">
-                            {loading ? 'Loading...' : 
-                             (productData?.product?.categoryId[0]?.name_en || 'Product')}
-                        </span>
-                    </nav>
-                </div>
-            </div>
-            
-            <div className="productdetailspage pt-lg-4 pb-lg-5">
-                <div className="container">
-                    <div className="row">
-                        {/* Left Column - Product Images */}
-                        <div className="col-md-6 colleft">
-                            {loading ? (
-                                <ImageSkeleton />
-                            ) : (
-                                <div className="productshow">
-                                    <div className="productmainimg">
-                                        {productData.product.variants[selectedVariant]?.images?.length > 0 ? (
-                                            <img 
-                                                id="mainProductImage" 
-                                                src={productData.product.variants[selectedVariant].images[0].url} 
-                                                alt={productData.product.name_en} 
-                                            />
-                                        ) : (
-                                            <img 
-                                                id="mainProductImage" 
-                                                src="/assets/img/placeholder-product.jpg" 
-                                                alt="No image available" 
-                                            />
-                                        )}
-                                        <a className="favicon" href="javascript:void(0);">
-                                            <img src="/assets/img/heart.png" alt="Add to wishlist" />
-                                        </a>
-                                        <a className="tryonbtn" data-bs-toggle="modal" data-bs-target="#warning" href="javascript:void(0);">
-                                            <img src="/assets/img/tryon.png" alt="Try on" /> Try on
-                                        </a>
-                                    </div>
-                                    
-                                    {productData.product.variants[selectedVariant]?.images?.length > 1 && (
-                                        <div className="producthumbnail">
-                                            {productData.product.variants[selectedVariant].images.map((image, index) => (
-                                                <div key={index} className="thumbnailbox">
-                                                    <img 
-                                                        src={image.url} 
-                                                        alt={`Thumbnail ${index + 1}`} 
-                                                        onClick={() => document.getElementById('mainProductImage').src = image.url} 
-                                                    />
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                        
-                        {/* Right Column - Product Info */}
-                        <div className="col-md-6 colright">
-                            {loading ? (
-                                <InfoSkeleton />
-                            ) : (
-                                <div className="productright">
-                                    <div className="productdetilstop">
-                                        <div className="row align-items-center">
-                                            <div className="col">
-                                                <div className="sku mb-1">
-                                                    SKU#: {productData.product.productId}
-                                                </div>
-                                                <div className="prdtnamee mb-1">
-                                                    {productData.product.name_en}
-                                                </div>
-                                                <div className="prdtpriceee">
-                                                    {productData.product.variants[selectedVariant]?.discountPrice ? (
-                                                        <>
-                                                            <span className="original-price text-muted text-decoration-line-through me-2">
-                                                                {formatPrice(productData.product.variants[selectedVariant].price)}
-                                                            </span>
-                                                            <span className="discounted-price">
-                                                                {formatPrice(productData.product.variants[selectedVariant].discountPrice)}
-                                                            </span>
-                                                            <span className="discount-percentage text-success ms-2">
-                                                                ({productData.product.variants[selectedVariant].discountPercentage}% OFF)
-                                                            </span>
-                                                        </>
-                                                    ) : (
-                                                        formatPrice(productData.product.variants[selectedVariant]?.price || 0)
-                                                    )}
-                                                </div>
-                                            </div>
-                                            <div className="col-auto">
-                                                <a href="javascript:void(0);">
-                                                    <img src="/assets/img/upload.png" alt="Share" />
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="productdetilmid mb-4">
-                                        <div className="row mb-4">
-                                            <div className="col-md-12 mb-0">
-                                                <div className="row addtocartmodalmain">
-                                                    {/* Color Selection */}
-                                                    {productData.attributes && productData.attributes.length > 0 && (
-                                                        <div className="col-md-12 mb-3 border-bottom pb-3">
-                                                            <div className="row">
-                                                                <div className="col-md-12 mb-2">
-                                                                    <div className="cartoptionhead">
-                                                                        Select Color
-                                                                    </div>
-                                                                </div>
-                                                                <div className="col-md-12">
-                                                                    <div className="row flex-nowrap px-2" style={{overflowX: 'auto'}}>
-                                                                        {productData.attributes[0].values.map((color, index) => (
-                                                                            <div key={color._id} className="col-auto px-1">
-                                                                                <button 
-                                                                                    className={`cartcolor ${selectedColor === color._id ? 'active' : ''}`}
-                                                                                    style={{ 
-                                                                                        backgroundColor: color.name_en.toLowerCase(),
-                                                                                        border: selectedColor === color._id ? '2px solid #000' : '1px solid #ddd'
-                                                                                    }}
-                                                                                    onClick={() => handleColorSelect(color._id)}
-                                                                                    title={color.name_en}
-                                                                                />
-                                                                            </div>
-                                                                        ))}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                    
-                                                    {/* Size Selection - Placeholder as API doesn't provide size data */}
-                                                    <div className="col-md-12 mb-3">
-                                                        <div className="row">
-                                                            <div className="col-md-12 mb-2 d-flex align-items-center justify-content-between">
-                                                                <div className="cartoptionhead">
-                                                                    Select Size
-                                                                </div>
-                                                                <a className="sizeguide" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#sizeguide">
-                                                                    Size Guide
-                                                                </a>
-                                                            </div>
-                                                            <div className="col-md-12">
-                                                                <div className="row flex-nowrap px-2" style={{overflowX: 'auto'}}>
-                                                                    {['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((size, index) => (
-                                                                        <div key={index} className="col-auto px-1">
-                                                                            <button 
-                                                                                className={`selectsizee ${selectedSize === size ? 'active' : ''}`}
-                                                                                onClick={() => setSelectedSize(size)}
-                                                                            >
-                                                                                {size}
-                                                                            </button>
-                                                                        </div>
-                                                                    ))}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        
-                                        <div className="row">
-                                            <div className="col-md-6 mb-md-0 mb-3">
-                                                <button className="authbtns1 w-100">
-                                                    BUY NOW
-                                                </button>
-                                            </div>
-                                            <div className="col-md-6">
-                                                <button className="authbtns2 w-100">
-                                                    ADD TO CART
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="productdetbottom">
-                                        <div className="accordion" id="accordionExample">
-                                            {/* Product Details Accordion */}
-                                            <div className="accordion-item mb-3">
-                                                <h2 className="accordion-header" id="headingOne">
-                                                    <button className="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                                        Product Details
-                                                    </button>
-                                                </h2>
-                                                <div id="collapseOne" className="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
-                                                    <div className="accordion-body">
-                                                        {productData.product.categoryId && productData.product.categoryId.length > 0 && (
-                                                            <div className="d-flex justify-content-between pb-2">
-                                                                <span>Category</span>
-                                                                <span>{productData.product.categoryId[0].name_en}</span>
-                                                            </div>
-                                                        )}
-                                                        {productData.product.brandId && (
-                                                            <div className="d-flex justify-content-between pb-2">
-                                                                <span>Brand</span>
-                                                                <span>General</span>
-                                                            </div>
-                                                        )}
-                                                        {productData.product.origin && (
-                                                            <div className="d-flex justify-content-between pb-0">
-                                                                <span>Origin</span>
-                                                                <span>{productData.product.origin}</span>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            
-                                            {/* Description Accordion */}
-                                            <div className="accordion-item mb-3">
-                                                <h2 className="accordion-header" id="headingTwo">
-                                                    <button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                                        Description
-                                                    </button>
-                                                </h2>
-                                                <div id="collapseTwo" className="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-                                                    <div className="accordion-body">
-                                                        <p>{productData.product.description_en || 'No description available.'}</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            
-                                            {/* Specifications Accordion */}
-                                            {productData.product.specifications_en && (
-                                                <div className="accordion-item mb-3">
-                                                    <h2 className="accordion-header" id="headingThree">
-                                                        <button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-                                                            Specifications
-                                                        </button>
-                                                    </h2>
-                                                    <div id="collapseThree" className="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-                                                        <div className="accordion-body">
-                                                            <p>{productData.product.specifications_en}</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <Footer />
-    <div>
-  <div className="modal fade sizeguidemodal addtocartmodal" id="sizeguide" tabIndex={-1} aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div className="modal-dialog modal-dialog-centered">
-      <div className="modal-content"> 
-        <div className="modal-body position-relative"> 
-          <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" />
-          <div className="row pt-3">
-            <div className="col-md-6">
-              <div className="tryontable">
-                <div className="table-responsive">
-                  <table className="table">
-                    <thead>
-                      <tr>
-                        <th>STANDARD</th>
-                        <th>US SIZE</th>
-                        <th>EU SIZE</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>XXS</td>
-                        <td>4</td>
-                        <td>34</td>
-                      </tr>
-                      <tr>
-                        <td>XS</td>
-                        <td>6</td>
-                        <td>36</td>
-                      </tr>
-                      <tr>
-                        <td>S</td>
-                        <td>8</td>
-                        <td>38</td>
-                      </tr>
-                      <tr>
-                        <td>M</td>
-                        <td>10</td>
-                        <td>40</td>
-                      </tr>
-                      <tr>
-                        <td>L</td>
-                        <td>12</td>
-                        <td>42</td>
-                      </tr>
-                      <tr>
-                        <td>XL</td>
-                        <td>14</td>
-                        <td>44</td>
-                      </tr>
-                      <tr>
-                        <td>XXL</td>
-                        <td>16</td>
-                        <td>46</td>
-                      </tr>
-                      <tr>
-                        <td>3XL</td>
-                        <td>18</td>
-                        <td>48</td>
-                      </tr>
-                      <tr>
-                        <td>4XL</td>
-                        <td>16</td>
-                        <td>46</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-            <div className="col-md-6">
-              <div className="tryonimg">
-                <img src="/assets/img/tryonimg.png" alt />
-              </div>
-            </div>
-            <div className="col-md-12 mb-2 text-center">
-              <div className="noteee">*Please note the measurements may vary according to different brands and style.</div>
-            </div>
-          </div>
-        </div> 
+  // Skeleton loading components
+  const ImageSkeleton = () => (
+    <div className="skeleton-box">
+      <div className="skeleton-image"></div>
+      <div className="skeleton-thumbnails">
+        {[1, 2, 3, 4].map((item) => (
+          <div key={item} className="skeleton-thumbnail"></div>
+        ))}
       </div>
     </div>
-  </div>
-  <div className="modal fade commanmodal" id="warning" tabIndex={-1} aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div className="modal-dialog modal-dialog-centered">
-      <div className="modal-content"> 
-        <div className="modal-body position-relative">  
+  );
+
+  const InfoSkeleton = () => (
+    <div className="skeleton-info">
+      <div className="skeleton-line short"></div>
+      <div className="skeleton-line medium"></div>
+      <div className="skeleton-line long"></div>
+
+      <div className="skeleton-options">
+        <div className="skeleton-line short"></div>
+        <div className="skeleton-color-options">
+          {[1, 2, 3, 4].map((item) => (
+            <div key={item} className="skeleton-color"></div>
+          ))}
+        </div>
+      </div>
+
+      <div className="skeleton-options">
+        <div className="skeleton-line short"></div>
+        <div className="skeleton-size-options">
+          {[1, 2, 3, 4, 5].map((item) => (
+            <div key={item} className="skeleton-size"></div>
+          ))}
+        </div>
+      </div>
+
+      <div className="skeleton-buttons">
+        <div className="skeleton-button"></div>
+        <div className="skeleton-button"></div>
+      </div>
+
+      <div className="skeleton-accordions">
+        {[1, 2, 3].map((item) => (
+          <div key={item} className="skeleton-accordion"></div>
+        ))}
+      </div>
+    </div>
+  );
+
+  if (error) {
+    return (
+      <>
+        <Header />
+        <div className="container py-5 text-center">
+          <h3>Error Loading Product</h3>
+          <p>{error}</p>
+          <button className="btn btn-primary" onClick={getProductDetails}>
+            Try Again
+          </button>
+        </div>
+        <Footer />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Header />
+      <div className="py-3">
+        <div className="container">
+          <nav className="breadcrumb">
+            <Link to="/">Home</Link>
+            <span>/</span>
+            <a>Product</a>
+            <span>/</span>
+            <span className="active">
+              {loading
+                ? "Loading..."
+                : productData?.product?.categoryId?.[0]?.name_en || "Product"}
+            </span>
+          </nav>
+        </div>
+      </div>
+
+      <div className="productdetailspage pt-lg-4 pb-lg-5">
+        <div className="container">
           <div className="row">
-            <div className="col-md-12">
-              <div className="commanmodaltop">
-                <img src="/assets/img/warnning.png" alt />
-                <h2>Warning</h2>
-                <p>This feature lets you preview clothes on a virtual model for a better shopping experience.</p>
+            {/* Left Column - Product Images */}
+            <div className="col-md-6 colleft">
+              {loading ? (
+                <ImageSkeleton />
+              ) : (
+                <div className="productshow">
+                  <div className="productmainimg">
+                    {productData?.product?.variants?.[selectedVariant]?.images
+                      ?.length > 0 ? (
+                      <img
+                        id="mainProductImage"
+                        src={
+                          productData.product.variants[selectedVariant]
+                            .images[0].url
+                        }
+                        alt={productData.product.name_en}
+                      />
+                    ) : (
+                      <img
+                        id="mainProductImage"
+                        src="/assets/img/placeholder-product.jpg"
+                        alt="No image available"
+                      />
+                    )}
+                    <a className="favicon" href="javascript:void(0);">
+                      <img src="/assets/img/heart.png" alt="Add to wishlist" />
+                    </a>
+                    <a
+                      className="tryonbtn"
+                      data-bs-toggle="modal"
+                      data-bs-target="#warning"
+                      href="javascript:void(0);"
+                    >
+                      <img src="/assets/img/tryon.png" alt="Try on" /> Try on
+                    </a>
+                  </div>
+
+                  {productData?.product?.variants?.[selectedVariant]?.images
+                    ?.length > 1 && (
+                    <div className="producthumbnail">
+                      {productData.product.variants[selectedVariant].images.map(
+                        (image, index) => (
+                          <div key={index} className="thumbnailbox">
+                            <img
+                              src={image.url}
+                              alt={`Thumbnail ${index + 1}`}
+                              onClick={() =>
+                                (document.getElementById(
+                                  "mainProductImage"
+                                ).src = image.url)
+                              }
+                            />
+                          </div>
+                        )
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Right Column - Product Info */}
+            <div className="col-md-6 colright">
+              {loading ? (
+                <InfoSkeleton />
+              ) : (
+                <div className="productright">
+                  <div className="productdetilstop">
+                    <div className="row align-items-center">
+                      <div className="col">
+                        <div className="sku mb-1">
+                          SKU#: {productData?.product?.productId || "N/A"}
+                        </div>
+                        <div className="prdtnamee mb-1">
+                          {productData?.product?.name_en || "Product Name"}
+                        </div>
+                        <div className="prdtpriceee">
+                          {productData?.product?.variants?.[selectedVariant]
+                            ?.discountPrice ? (
+                            <>
+                              <span className="original-price text-muted text-decoration-line-through me-2">
+                                {formatPrice(
+                                  productData.product.variants[selectedVariant]
+                                    .price
+                                )}
+                              </span>
+                              <span className="discounted-price">
+                                {formatPrice(
+                                  productData.product.variants[selectedVariant]
+                                    .discountPrice
+                                )}
+                              </span>
+                              <span className="discount-percentage text-success ms-2">
+                                (
+                                {
+                                  productData.product.variants[selectedVariant]
+                                    .discountPercentage
+                                }
+                                % OFF)
+                              </span>
+                            </>
+                          ) : (
+                            formatPrice(
+                              productData?.product?.variants?.[selectedVariant]
+                                ?.price || 0
+                            )
+                          )}
+                        </div>
+                      </div>
+                      <div className="col-auto">
+                        <a href="javascript:void(0);">
+                          <img src="/assets/img/upload.png" alt="Share" />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="productdetilmid mb-4">
+                    <div className="row mb-4">
+                      <div className="col-md-12 mb-0">
+                        <div className="row addtocartmodalmain">
+                          {/* Color Selection */}
+                          {productData?.attributes &&
+                            productData.attributes.length > 0 && (
+                              <div className="col-md-12 mb-3 border-bottom pb-3">
+                                <div className="row">
+                                  <div className="col-md-12 mb-2">
+                                    <div className="cartoptionhead">
+                                      Select Color
+                                    </div>
+                                  </div>
+                                  <div className="col-md-12">
+                                    <div
+                                      className="row flex-nowrap px-2"
+                                      style={{ overflowX: "auto" }}
+                                    >
+                                      {productData.attributes[0].values.map(
+                                        (color, index) => (
+                                          <div
+                                            key={color._id}
+                                            className="col-auto px-1"
+                                          >
+                                            <button
+                                              className={`cartcolor ${
+                                                selectedColor === color._id
+                                                  ? "active"
+                                                  : ""
+                                              }`}
+                                              style={{
+                                                backgroundColor:
+                                                  color.name_en.toLowerCase(),
+                                                border:
+                                                  selectedColor === color._id
+                                                    ? "2px solid #000"
+                                                    : "1px solid #ddd",
+                                              }}
+                                              onClick={() =>
+                                                handleColorSelect(color._id)
+                                              }
+                                              title={color.name_en}
+                                            />
+                                          </div>
+                                        )
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+
+                          {/* Size Selection - Placeholder as API doesn't provide size data */}
+                          <div className="col-md-12 mb-3">
+                            <div className="row">
+                              <div className="col-md-12 mb-2 d-flex align-items-center justify-content-between">
+                                <div className="cartoptionhead">
+                                  Select Size
+                                </div>
+                                <a
+                                  className="sizeguide"
+                                  href="javascript:void(0);"
+                                  data-bs-toggle="modal"
+                                  data-bs-target="#sizeguide"
+                                >
+                                  Size Guide
+                                </a>
+                              </div>
+                              <div className="col-md-12">
+                                <div
+                                  className="row flex-nowrap px-2"
+                                  style={{ overflowX: "auto" }}
+                                >
+                                  {["XS", "S", "M", "L", "XL", "XXL"].map(
+                                    (size, index) => (
+                                      <div
+                                        key={index}
+                                        className="col-auto px-1"
+                                      >
+                                        <button
+                                          className={`selectsizee ${
+                                            selectedSize === size
+                                              ? "active"
+                                              : ""
+                                          }`}
+                                          onClick={() => setSelectedSize(size)}
+                                        >
+                                          {size}
+                                        </button>
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="row">
+                      <div className="col-md-6 mb-md-0 mb-3">
+                        <button className="authbtns1 w-100">BUY NOW</button>
+                      </div>
+                      <div className="col-md-6">
+                        <button className="authbtns2 w-100">ADD TO CART</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="productdetbottom">
+                    <div className="accordion" id="accordionExample">
+                      {/* Product Details Accordion */}
+                      <div className="accordion-item mb-3">
+                        <h2 className="accordion-header" id="headingOne">
+                          <button
+                            className="accordion-button"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#collapseOne"
+                            aria-expanded="true"
+                            aria-controls="collapseOne"
+                          >
+                            Product Details
+                          </button>
+                        </h2>
+                        <div
+                          id="collapseOne"
+                          className="accordion-collapse collapse show"
+                          aria-labelledby="headingOne"
+                          data-bs-parent="#accordionExample"
+                        >
+                          <div className="accordion-body">
+                            {productData?.product?.categoryId &&
+                              productData.product.categoryId.length > 0 && (
+                                <div className="d-flex justify-content-between pb-2">
+                                  <span>Category</span>
+                                  <span>
+                                    {productData.product.categoryId[0].name_en}
+                                  </span>
+                                </div>
+                              )}
+                            {productData?.product?.brandId && (
+                              <div className="d-flex justify-content-between pb-2">
+                                <span>Brand</span>
+                                <span>General</span>
+                              </div>
+                            )}
+                            {productData?.product?.origin && (
+                              <div className="d-flex justify-content-between pb-0">
+                                <span>Origin</span>
+                                <span>{productData.product.origin}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Description Accordion */}
+                      <div className="accordion-item mb-3">
+                        <h2 className="accordion-header" id="headingTwo">
+                          <button
+                            className="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#collapseTwo"
+                            aria-expanded="false"
+                            aria-controls="collapseTwo"
+                          >
+                            Description
+                          </button>
+                        </h2>
+                        <div
+                          id="collapseTwo"
+                          className="accordion-collapse collapse"
+                          aria-labelledby="headingTwo"
+                          data-bs-parent="#accordionExample"
+                        >
+                          <div className="accordion-body">
+                            <p>
+                              {productData?.product?.description_en ||
+                                "No description available."}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Specifications Accordion */}
+                      {productData?.product?.specifications_en && (
+                        <div className="accordion-item mb-3">
+                          <h2 className="accordion-header" id="headingThree">
+                            <button
+                              className="accordion-button collapsed"
+                              type="button"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapseThree"
+                              aria-expanded="false"
+                              aria-controls="collapseThree"
+                            >
+                              Specifications
+                            </button>
+                          </h2>
+                          <div
+                            id="collapseThree"
+                            className="accordion-collapse collapse"
+                            aria-labelledby="headingThree"
+                            data-bs-parent="#accordionExample"
+                          >
+                            <div className="accordion-body">
+                              <p>{productData.product.specifications_en}</p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        className="modal fade sizeguidemodal addtocartmodal"
+        id="sizeguide"
+        tabIndex={-1}
+        aria-labelledby="exampleModalLabel"
+        aria-hidden="true"
+      >
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content">
+            <div className="modal-body position-relative">
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              />
+              <div className="row pt-3">
+                <div className="col-md-6">
+                  <div className="tryontable">
+                    <div className="table-responsive">
+                      <table className="table">
+                        <thead>
+                          <tr>
+                            <th>STANDARD</th>
+                            <th>US SIZE</th>
+                            <th>EU SIZE</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>XXS</td>
+                            <td>4</td>
+                            <td>34</td>
+                          </tr>
+                          <tr>
+                            <td>XS</td>
+                            <td>6</td>
+                            <td>36</td>
+                          </tr>
+                          <tr>
+                            <td>S</td>
+                            <td>8</td>
+                            <td>38</td>
+                          </tr>
+                          <tr>
+                            <td>M</td>
+                            <td>10</td>
+                            <td>40</td>
+                          </tr>
+                          <tr>
+                            <td>L</td>
+                            <td>12</td>
+                            <td>42</td>
+                          </tr>
+                          <tr>
+                            <td>XL</td>
+                            <td>14</td>
+                            <td>44</td>
+                          </tr>
+                          <tr>
+                            <td>XXL</td>
+                            <td>16</td>
+                            <td>46</td>
+                          </tr>
+                          <tr>
+                            <td>3XL</td>
+                            <td>18</td>
+                            <td>48</td>
+                          </tr>
+                          <tr>
+                            <td>4XL</td>
+                            <td>16</td>
+                            <td>46</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-md-6">
+                  <div className="tryonimg">
+                    <img src="/assets/img/tryonimg.png" alt />
+                  </div>
+                </div>
+                <div className="col-md-12 mb-2 text-center">
+                  <div className="noteee">
+                    *Please note the measurements may vary according to
+                    different brands and style.
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="col-md-12 mt-4">
+          </div>
+        </div>
+      </div>
+      <div
+        className="modal fade commanmodal"
+        id="warning"
+        tabIndex={-1}
+        aria-labelledby="exampleModalLabel"
+        aria-hidden="true"
+      >
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content">
+            <div className="modal-body position-relative">
               <div className="row">
                 <div className="col-md-12">
-                  <a className="authbtns1" href="try-on.html">OKAY</a>
+                  <div className="commanmodaltop">
+                    <img src="/assets/img/warnning.png" alt />
+                    <h2>Warning</h2>
+                    <p>
+                      This feature lets you preview clothes on a virtual model
+                      for a better shopping experience.
+                    </p>
+                  </div>
+                </div>
+                <div className="col-md-12 mt-4">
+                  <div className="row">
+                    <div className="col-md-12">
+                      <a className="authbtns1" href="try-on.html">
+                        OKAY
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div> 
+        </div>
       </div>
-    </div>
-  </div>
-</div>
+      <Footer />
+      {/* Modal code remains the same */}
+      <div>{/* Modal content remains the same */}</div>
 
-            {/* Add CSS for skeleton loading */}
-            <style>
-                {`
+      {/* CSS styles remain the same */}
+      <style>
+        {`
                     .skeleton-box {
                         width: 100%;
                     }
@@ -633,9 +772,9 @@ const ProductDetails = () => {
                         color: #fff;
                     }
                 `}
-            </style>
-        </>
-    )
-}
+      </style>
+    </>
+  );
+};
 
-export default ProductDetails
+export default ProductDetails;
