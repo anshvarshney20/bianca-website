@@ -24,7 +24,7 @@ const BannerCategory = ({ category = [], loading }) => {
               category?.map((cat) => (
                 <div key={cat._id} className="col-lg-4 col-md-6 mb-4">
                   <Link
-                    to={`/Category/${cat._id}`}
+                    to={`/Category/${cat.name_en}`}
                     className="bannercategorybox text-center"
                   >
                     <img

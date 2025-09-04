@@ -16,7 +16,7 @@ const BestSellingProduct = ({ products, loading }) => {
                 <div className="commanhead">Best Selling Products</div>
               </div>
               <div className="col-auto">
-                <Link to="/SeeAll/Best-Selling-Products" className="seeallbtn">
+                <Link to="/Product/All/Best-Selling-Products" className="seeallbtn">
                   See all <img src="assets/img/seeall.png" alt="See all" />
                 </Link>
               </div>

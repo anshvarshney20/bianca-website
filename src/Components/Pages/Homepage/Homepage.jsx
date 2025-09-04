@@ -16,6 +16,8 @@ const Homepage = () => {
   const [products, setNewProducts] = useState([]);
   const [recommendedData, setRecommendedData] = useState([]);
   const [bestSellingData, setbestSellingData] = useState([]);
+  const [fashionData, setFashionData] = useState([]);
+  const [bannerData, setbannerData] = useState([]);
   const [trendingProduct, setTrendingProduct] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -112,6 +114,73 @@ const Homepage = () => {
       setLoading(false);
     }
   }, []);
+  const getbannerProduct = useCallback(async () => {
+    const payload = {
+      search: "",
+      type: "Product",
+      bannerType: "Hero",
+      categoryId: "",
+      page: 1,
+      pageSize: 10,
+    };
+
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await callMiddleWare({
+        method: "PATCH",
+        endpoint: "analytics/getBanners",
+        data: payload,
+      });
+
+      // Check if response has the expected structure
+      if (response.results.banners) {
+        setbannerData(response.results.banners); // Set the entire response, not just response.results.banners
+      } else {
+        setbannerData({ results: { banners: [] } }); // Set empty banners array if structure is unexpected
+        console.error("Unexpected API response structure");
+      }
+    } catch (error) {
+      console.error("Banner fetch error:", error?.message);
+      setError(error?.message);
+      setbannerData({ results: { banners: [] } }); // Set empty banners on error
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  const getBrandList = useCallback(async () => {
+    const payload = {
+      search: "",
+      page: 1,
+      pageSize: 10,
+      startDate: "",
+      endDate: "",
+    };
+
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await callMiddleWare({
+        method: "PATCH",
+        endpoint: "products/getBrandList",
+        data: payload,
+      });
+
+      // Check if response has the expected structure
+      if (response.results.brands) {
+        setFashionData(response.results.brands); // Set the entire response, not just response.results.banners
+      } else {
+        setFashionData([]); // Set empty banners array if structure is unexpected
+        console.error("Unexpected API response structure");
+      }
+    } catch (error) {
+      console.error("Banner fetch error:", error?.message);
+      setError(error?.message);
+      setbannerData({ results: { banners: [] } }); // Set empty banners on error
+    } finally {
+      setLoading(false);
+    }
+  }, []);
   const getTrendingProduct = useCallback(async () => {
     const payload = {
       page: 1,
@@ -149,6 +218,8 @@ const Homepage = () => {
           getRecommended(),
           getbestSellingProduct(),
           getTrendingProduct(),
+          getbannerProduct(),
+          getBrandList(),
         ]);
       } catch (error) {
         if (isMounted) {
@@ -168,19 +239,26 @@ const Homepage = () => {
     return () => {
       isMounted = false;
     };
-  }, [getNewArrivals, getCategory, getbestSellingProduct, getTrendingProduct]);
+  }, [
+    getNewArrivals,
+    getCategory,
+    getbestSellingProduct,
+    getTrendingProduct,
+    getbannerProduct,
+    getBrandList,
+  ]);
 
   return (
     <>
       <div>
         <Header />
-        <Banners />
+        <Banners bannerData={bannerData} loading={loading} />
         <BannerCategory category={category} loading={loading} />
         <NewArrivals products={products} loading={loading} />
         <BestSellingProduct products={bestSellingData} loading={loading} />
         <TrendingProduct products={trendingProduct} loading={loading} />
         <AIRecommendation products={recommendedData} loading={loading} />
-        <TopDesigner />
+        <TopDesigner fashionData={fashionData} loading={loading} />
         <HomeService />
         <Footer />
       </div>

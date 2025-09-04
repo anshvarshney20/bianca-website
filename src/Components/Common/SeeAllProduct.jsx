@@ -1,44 +1,41 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Header from "./HomeComponents/Header";
 import Footer from "./HomeComponents/Footer";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { callMiddleWare } from "../httpServices/webHttpServices";
 import Products from "../Pages/Products/Products";
 
 const SeeAllProduct = () => {
   const { name } = useParams();
   const [error, setError] = useState(null);
-
+  const location = useLocation();
+  const desginerData = location?.state?.desginerData
+  console.log(desginerData)
   const [products, setNewProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const getSeeAllProducts = useCallback(async () => {
     const payload = {
-      page: 1,
-      pageSize: 10,
+      // search: "",
+      // page: 1,
+      // pageSize: 10,
+      // sortBy: 0,
+      // isNew: true,
+      // month: 0,
+      // year: 0,
+      // type: "",
+      // wearingType: "string",
     };
 
     try {
       setLoading(true);
       setError(null);
-      let endpoint = "";
-
-      if (name === "Trending-Products") {
-        endpoint = "products/getTrendingProducts";
-      } else if (name === "Best-Selling-Products") {
-        endpoint = "products/getBestSellingProducts";
-      } else if (name === "New-Arrival") {
-        endpoint = "products/getNewProducts";
-      }
-
-      if (endpoint) {
-        const response = await callMiddleWare({
-          method: "PATCH",
-          endpoint,
-          data: payload,
-        });
-        setNewProducts(response?.results?.products || []);
-        setLoading(false);
-      }
+      const response = await callMiddleWare({
+        method: "PATCH",
+        endpoint: "products/getProducts",
+        data: payload,
+      });
+      setNewProducts(response?.results?.products || []);
+      setLoading(false);
     } catch (error) {
       console.error("New arrivals fetch error:", error?.message);
       setError(error?.message);
@@ -53,6 +50,16 @@ const SeeAllProduct = () => {
   return (
     <>
       <Header />
+ {location.pathname.startsWith('/Designer/') && (
+  <div className="designerbanner">
+    <div className="designerimg">
+      <img src={desginerData?.cover_image} alt="Cover" />
+    </div>
+    <div className="designerlogo">
+      <img src={desginerData?.logo} alt="Logo" style={{borderRadius:'50%'}}/>
+    </div>
+  </div>
+)}
 
       <div className="productpage padding pt-md-4 pt-0">
         <div className="container">
@@ -61,7 +68,7 @@ const SeeAllProduct = () => {
               <div className="row align-items-center productpagetop">
                 <div className="col-md-12 mb-4">
                   <div className="productpagehead d-flex align-items-center">
-                    <h2>{name}</h2> <span>1788 Items</span>
+                    <h2>{name}</h2> <span>{products?.length || 0} Items</span>
                   </div>
                 </div>
                 <div className="col-md-6 col-3">
@@ -356,7 +363,11 @@ const SeeAllProduct = () => {
                 </div>
                 <div className="col-md-9 productcol">
                   <div className="row">
-                      <Products products={products} loading={loading} classType={"col-small"}/>
+                    <Products
+                      products={products}
+                      loading={loading}
+                      classType={"col-small"}
+                    />
                   </div>
                 </div>
               </div>

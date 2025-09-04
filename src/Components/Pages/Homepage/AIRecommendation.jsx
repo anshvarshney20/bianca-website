@@ -3,12 +3,13 @@ import Slider from 'react-slick';
 import Products from '../Products/Products';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
+import { Link } from 'react-router-dom';
 
 const AIRecommendation = ({ products, loading }) => {
   // Slider configuration
   const sliderSettings = {
-    dots: true,
-    infinite: true,
+    dots: false,
+    infinite: false,
     speed: 500,
     slidesToShow: 4,
     slidesToScroll: 1,
@@ -52,11 +53,11 @@ const AIRecommendation = ({ products, loading }) => {
                 <div className="col">
                   <div className="commanhead">AI Recommendation</div>
                 </div>
-                {/* <div className="col-auto">
-                  <a className="seeallbtn" href="#">
+                <div className="col-auto">
+               <Link to="/Product/All/AI-Recommendation" className="seeallbtn">
                     See all <img src="/assets/img/seeall.png" alt="See all" />
-                  </a>
-                </div> */}
+                  </Link>
+                </div>
               </div>
             </div>
             <div className="col-md-12">

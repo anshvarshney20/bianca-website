@@ -223,7 +223,7 @@ h6 {
     margin: 0 auto;
 }
 .bannersection {
-    height: calc(100vh - 92px);
+    height: calc(100vh - 200px);
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -391,20 +391,39 @@ h6 {
 }
 .profilemenuss {
     position: absolute;
-  top: -10000000%;
-    background: #FFFFFF; 
-    width: 100%;
-    padding: 30px 0;
+    top: 62px;
     left: 0;
     right: 0;
-    transition: 0.3s ease-in-out;
-    z-index: -1;
-    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.15) !important;
+    width: 100%;
+    padding: 30px 0;
+    background: #fff;
 
+    /* bottom-only shadow */
+    box-shadow: 0 20px 15px rgba(0, 0, 0, 0.15);
+
+    /* hidden state */
+    transform: scaleY(0);
+    transform-origin: top center;
+    opacity: 0;
+    visibility: hidden;
+    z-index: -1;
+
+    /* smooth animation */
+    transition: transform 0.45s cubic-bezier(0.77, 0, 0.175, 1),
+                opacity 0.35s ease,
+                visibility 0.35s ease,
+                z-index 0s linear 0.45s; /* delay z-index reset until hidden */
 }
+
 .profilemenuss.active {
-  top: 62px;
+    transform: scaleY(1);
+    opacity: 1;
+    visibility: visible;
     z-index: 1;
+    transition: transform 0.45s cubic-bezier(0.77, 0, 0.175, 1),
+                opacity 0.35s ease,
+                visibility 0.35s ease,
+                z-index 0s;
 }
 
 .profilemenubox {
@@ -615,7 +634,7 @@ h6 {
     margin-left: 10px;
 }
 .bestselleingbox {
-    height: 433px;
+    height: 411px;
     width: 100%;
     position: relative;
     overflow: hidden;
@@ -666,11 +685,16 @@ h6 {
     border-radius: 20px;
     display: flex;
     align-items: center;
-    font-size: 22px;
+    font-size: 17px;
     color: #10181E;
+    justify-content: center;
 }
 .homeservicesbox span{
     margin-right: 20px;
+}
+.homeservices {
+    background-color: #F7F8F8;
+    padding: 40px 0;
 }
 .homeservicesbox span img {
     max-width: 51px;

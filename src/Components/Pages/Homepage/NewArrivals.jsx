@@ -16,7 +16,7 @@ const NewArrivals = ({products,loading}) => {
                   <div className="commanhead">New Arrivals</div>
                 </div>
                <div className="col-auto">
-            <Link to="/SeeAll/New-Arrival" className="seeallbtn">See all <img src="assets/img/seeall.png" alt /></Link>
+            <Link to="/Product/All/New-Arrival" className="seeallbtn">See all <img src="assets/img/seeall.png" alt /></Link>
           </div>
               </div>
             </div>

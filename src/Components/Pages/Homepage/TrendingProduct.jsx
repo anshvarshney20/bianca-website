@@ -39,7 +39,7 @@ const TrendingProduct = ({ products, loading }) => {
                 <div className="commanhead">Trending Products</div>
               </div>
               <div className="col-auto">
-                <Link to="/SeeAll/Trending-Products" className="seeallbtn">
+                <Link to="/Product/All/Trending-Products" className="seeallbtn">
                   See all <img src="assets/img/seeall.png" alt="See all products" />
                 </Link>
               </div>
