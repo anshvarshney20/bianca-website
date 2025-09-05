@@ -12,6 +12,7 @@ const SeeAllProduct = () => {
   const desginerData = location?.state?.desginerData
   console.log(desginerData)
   const [products, setNewProducts] = useState([]);
+  const [attributesData,setAttributesData] = useState([])
   const [loading, setLoading] = useState(false);
   const getSeeAllProducts = useCallback(async () => {
     const payload = {
@@ -44,22 +45,49 @@ const SeeAllProduct = () => {
     }
   }, []);
 
+  const getAttributes = async () => {
+    try {
+      const response = await callMiddleWare({
+        method: 'PATCH',
+        endpoint: 'products/getAttributes',
+      })
+      setAttributesData(response?.results?.attributes)
+    } catch (error) {
+      console.log(error?.message)
+    }
+  }
+  const getValues = async () => {
+    const payload = {
+
+    }
+    try {
+      const response = await callMiddleWare({
+        method: 'PATCH',
+        endpoint: 'products/getValues',
+        data: payload
+      })
+    } catch (error) {
+      console.log(error?.message)
+    }
+  }
   useEffect(() => {
+    getAttributes()
     getSeeAllProducts();
+    getValues()
   }, []);
   return (
     <>
       <Header />
- {location.pathname.startsWith('/Designer/') && (
-  <div className="designerbanner">
-    <div className="designerimg">
-      <img src={desginerData?.cover_image} alt="Cover" />
-    </div>
-    <div className="designerlogo">
-      <img src={desginerData?.logo} alt="Logo" style={{borderRadius:'50%'}}/>
-    </div>
-  </div>
-)}
+      {location.pathname.startsWith('/Designer/') && (
+        <div className="designerbanner">
+          <div className="designerimg">
+            <img src={desginerData?.cover_image} alt="Cover" />
+          </div>
+          <div className="designerlogo">
+            <img src={desginerData?.logo} alt="Logo" style={{ borderRadius: '50%' }} />
+          </div>
+        </div>
+      )}
 
       <div className="productpage padding pt-md-4 pt-0">
         <div className="container">

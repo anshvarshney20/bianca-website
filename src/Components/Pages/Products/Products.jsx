@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
-import { addCart, getCart, wishCart } from "../../app/serviceSlices/commonSlice";
+import { addCart, getCart, wishCart, wishListCart } from "../../app/serviceSlices/commonSlice";
 
 const Products = ({ classType, products, loading }) => {
   const dispatch = useDispatch();
@@ -111,6 +111,30 @@ const getProductData = (item) => {
       toast.error("Failed to update wishlist");
     }
   };
+    const handleRemoveWishlist = async (product, variant) => {
+    if (!product?._id || !variant?._id) {
+      toast.error("Invalid product or variant");
+      return;
+    }
+
+    try {
+      await dispatch(
+        wishCart({
+          productId: product._id,
+          variantId: variant._id,
+        })
+      );
+
+      // Refresh wishlist after removal
+      const payload = { page: 1, pageSize: 50 };
+      await dispatch(wishListCart({ payload }));
+
+      toast.success("Removed from Wishlist");
+    } catch (error) {
+      console.error("Remove wishlist error:", error);
+      toast.error("Failed to remove from Wishlist");
+    }
+  };
 
   return (
     <>
@@ -182,7 +206,7 @@ console.log(item?.name_en)
                           
                       }
                       alt="wishlist"
-                      onClick={() => addToWishlist(product, variant)}
+                      onClick={() => handleRemoveWishlist(product, variant)}
                       style={{ cursor: "pointer" }}
                     />
                   </a>              
