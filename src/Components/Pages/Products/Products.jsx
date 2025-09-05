@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { addCart, getCart, wishCart, wishListCart } from "../../app/serviceSlices/commonSlice";
 
@@ -9,7 +9,10 @@ const Products = ({ classType, products, loading }) => {
   const location = useLocation()
   const navigate = useNavigate();
   const [wishlistStatus, setWishlistStatus] = useState({});
-
+  const {isUserLoggedIn } = useSelector((state) => ({
+    isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+  }));
+console.log(isUserLoggedIn)
   // ✅ Normalize product/variant structure
  // ✅ Normalize product/variant structure
 const getProductData = (item) => {
@@ -65,52 +68,57 @@ const getProductData = (item) => {
     }
   };
 
-  const addToWishlist = async (product, variant) => {
-    if (!variant || !variant._id) {
-      toast.error("Please select a variant");
-      return;
-    }
+ const addToWishlist = async (product, variant) => {
+  if (!variant || !variant._id) {
+    toast.error("Please select a variant");
+    return;
+  }
+  console.log(product)
 
-    try {
-      const getAuthentication = localStorage.getItem("bianca_web_token");
-      if (getAuthentication) {
-        setWishlistStatus((prev) => ({
-          ...prev,
-          [variant._id]: !prev[variant._id],
-        }));
+  try {
 
-        const result = await dispatch(
-          wishCart({
-            productId: product?._id,
-            variantId: variant._id,
-          })
-        );
-
-        if (result?.error) {
-          setWishlistStatus((prev) => ({
-            ...prev,
-            [variant._id]: !prev[variant._id],
-          }));
-          toast.error(result?.message || "Failed to update wishlist");
-        } else {
-          toast.success(
-            wishlistStatus[variant._id]
-              ? "Removed from Wishlist"
-              : "Added to Wishlist"
-          );
-        }
-      } else {
-        navigate("/Authentication");
-      }
-    } catch (error) {
-      console.log(error?.message);
+    // check properly: token must exist and not be "null" or empty
+    if (isUserLoggedIn) {
       setWishlistStatus((prev) => ({
         ...prev,
         [variant._id]: !prev[variant._id],
       }));
-      toast.error("Failed to update wishlist");
+
+      const result = await dispatch(
+        wishCart({
+          productId: product?._id,
+          variantId: variant._id,
+        })
+      );
+
+      if (result?.error) {
+        // revert if failed
+        setWishlistStatus((prev) => ({
+          ...prev,
+          [variant._id]: !prev[variant._id],
+        }));
+        toast.error(result?.message || "Failed to update wishlist");
+      } else {
+        toast.success(
+          wishlistStatus[variant._id]
+            ? "Removed from Wishlist"
+            : "Added to Wishlist"
+        );
+      }
+    } else {
+      // no valid token -> redirect
+      navigate("*");
     }
-  };
+  } catch (error) {
+    console.log(error?.message);
+    setWishlistStatus((prev) => ({
+      ...prev,
+      [variant._id]: !prev[variant._id],
+    }));
+    toast.error("Failed to update wishlist");
+  }
+};
+
     const handleRemoveWishlist = async (product, variant) => {
     if (!product?._id || !variant?._id) {
       toast.error("Invalid product or variant");
@@ -273,20 +281,7 @@ console.log(item?.name_en)
                   </div>
 
                   {/* 🔹 Add to Cart */}
-              {
-                location?.pathname.startsWith('/MyWishlists') ? (
-    // <button
-    //                 className="addtocart"
-    //                 onClick={() => handleAddtoCart(product, variant)}
-    //                 disabled={
-    //                   !variant || !variant._id || variant?.isAddedInCart
-    //                 }
-    //               >
-    //                 <img src="/assets/img/deletebtn.png" alt="bag" />{" "}
-    //                Remove to Cart
-    //               </button>
-    null
-                ):(
+           
                       <button
                     className="addtocart"
                     onClick={() => handleAddtoCart(product, variant)}
@@ -297,8 +292,7 @@ console.log(item?.name_en)
                     <img src="/assets/img/bag.png" alt="bag" />{" "}
                     {variant?.isAddedInCart ? "ADDED TO CART" : "ADD TO CART"}
                   </button>
-                )
-              }
+             
                 </div>
               </div>
             </div>

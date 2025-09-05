@@ -13,17 +13,17 @@ const Footer = () => {
             <p>Stay up to date with Bianca Nera’s latest collection.</p>
             <div className="emailbox position-relative mb-3">
               <input type="text" placeholder="Enter Email" className="form-control" />
-              <button className="btnsubmit"><img src="assets/img/footerarrow.png" alt /></button>
+              <button className="btnsubmit"><img src="/assets/img/footerarrow.png" alt /></button>
             </div>
             <div className="socialicons d-flex align-items-center">
               <a className="footericons me-3" href="javascript:;">
-                <img src="assets/img/instagram.png" alt />
+                <img src="/assets/img/instagram.png" alt />
               </a>
               <a className="footericons me-3" href="javascript:;">
-                <img src="assets/img/twitter.png" alt />
+                <img src="/assets/img/twitter.png" alt />
               </a>
               <a className="footericons me-3" href="javascript:;">
-                <img src="assets/img/facebook.png" alt />
+                <img src="/assets/img/facebook.png" alt />
               </a>
             </div>
           </div>
@@ -69,7 +69,7 @@ const Footer = () => {
             <div className="row align-items-center mb-3">
               <div className="col-md-auto mb-md-0 mb-2">
                 <a className="footericons" href="javascript:;">
-                  <img src="assets/img/call.png" alt />
+                  <img src="/assets/img/call.png" alt />
                 </a>
               </div>
               <div className="col ps-md-0">
@@ -79,7 +79,7 @@ const Footer = () => {
             <div className="row align-items-center mb-md-3">
               <div className="col-md-auto mb-md-0 mb-2">
                 <a className="footericons" href="javascript:;">
-                  <img src="assets/img/mail.png" alt />
+                  <img src="/assets/img/mail.png" alt />
                 </a>
               </div>
               <div className="col ps-md-0">
