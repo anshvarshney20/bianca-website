@@ -6,6 +6,7 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import Swal from 'sweetalert2';
+import { Link } from 'react-router-dom';
 
 const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
   // Password visibility state
@@ -297,7 +298,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                           className="eyebtn"
                           onClick={() => setShowPassword(!showPassword)}
                         >
-                          <img src={`assets/img/${showPassword ? 'eye-slash' : 'eye'}.png`} alt="Toggle visibility" />
+                          <img src={`assets/img/${showPassword ? 'eye-slash.svg' : 'eye.png'}`} alt="Toggle visibility" />
                         </button>
                         {errors.password && (
                           <div className="invalid-feedback d-block">
@@ -329,7 +330,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                           className="eyebtn"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         >
-                          <img src={`assets/img/${showConfirmPassword ? 'eye-slash' : 'eye'}.png`} alt="Toggle visibility" />
+                          <img src={`assets/img/${showConfirmPassword ? 'eye-slash.svg' : 'eye.png'}`} alt="Toggle visibility" />
                         </button>
                         {errors.confirmPassword && (
                           <div className="invalid-feedback d-block">
@@ -375,7 +376,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                             <input
                               {...field}
                               type="date"
-                              className={`form-control px-3 ${errors.dob ? 'is-invalid' : ''}`}
+                              className={`form-control pe-5 ps-3 ${errors.dob ? 'is-invalid' : ''}`}
                               placeholder="Date of Birth"
                               max={new Date().toISOString().split('T')[0]} // Prevent future dates
                             />
@@ -406,7 +407,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                                     onChange={(e) => field.onChange(e.target.checked)}
                                   />
                                   <span className="checkmark" />
-                                  I Agree to the <a href="#">Terms</a> & <a href="#">Privacy Policy</a>
+                                  I Agree to the  <Link to={`/Content/${"TermsAndConditions"}`}>Terms</Link> &  <Link  to={`/Content/${"PrivacyPolicy"}`}>Privacy Policy</Link>
                                 </label>
                               )}
                             />
