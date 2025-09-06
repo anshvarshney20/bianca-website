@@ -138,12 +138,12 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
         data: payload,
       });
 
-      if (response || response?.error) {
+      if (response && response?.error) {
         Swal.fire({
           toast: true,
           icon: "error",
           position: "top-end",
-          title: response.data?.message || "Failed to resend OTP",
+          title: response?.message || "Failed to resend OTP",
           showConfirmButton: false,
           timerProgressBar: true,
           timer: 3000,
@@ -153,8 +153,8 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
           toast: true,
           icon: "success",
           position: "top-end",
-          title: response.data?.message || "OTP resent successfully",
-          text: `Your OTP is: ${response?.data?.results?.otp}`,
+          title: response?.message || "OTP resent successfully",
+          text: `Your OTP is: ${response?.results?.otp}`,
           showConfirmButton: false,
           timerProgressBar: true,
           timer: 3000,
