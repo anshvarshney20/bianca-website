@@ -21,7 +21,7 @@ const NewArrivals = ({products,loading}) => {
               </div>
             </div>
             <div className="col-md-12">
-              <div className="row productrow">
+              <div className="row productrow ">
                 
                 <Products products={products} loading={loading} classType={"col-medium"}/>
 

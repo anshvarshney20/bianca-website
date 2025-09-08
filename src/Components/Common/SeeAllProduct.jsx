@@ -39,10 +39,7 @@ const SeeAllProduct = () => {
       "page": 1,
       "pageSize": 10,
       filterIds: selectedFilters.length > 0 ? selectedFilters : [
-        {
-          "attributeId": "",
-          "valueId": ""
-        }
+        
       ]
     }
     try {

@@ -178,7 +178,7 @@ const Products = ({ classType, products, loading }) => {
             <div
               className={
                 classType === "col-medium"
-                  ? "col-auto"
+                  ? "col-auto py-3"
                   : classType === "col-large"
                     ? "col-lg-4 col-md-4 mb-md-0 mb-4"
                     : classType === "col-small"
