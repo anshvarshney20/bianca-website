@@ -142,10 +142,10 @@ const Products = ({ classType, products, loading }) => {
               classType === "col-medium"
                 ? "col-auto"
                 : classType === "col-large"
-                ? "col-lg-4 col-md-4 mb-md-0 mb-4"
-                : classType === "col-small"
-                ? "col-lg-3 col-md-4 mb-4"
-                : ""
+                  ? "col-lg-4 col-md-4 mb-md-0 mb-4"
+                  : classType === "col-small"
+                    ? "col-lg-3 col-md-4 mb-4"
+                    : ""
             }
             key={i}
           >
@@ -180,10 +180,10 @@ const Products = ({ classType, products, loading }) => {
                 classType === "col-medium"
                   ? "col-auto"
                   : classType === "col-large"
-                  ? "col-lg-4 col-md-4 mb-md-0 mb-4"
-                  : classType === "col-small"
-                  ? "col-lg-3 col-md-4 mb-4"
-                  : ""
+                    ? "col-lg-4 col-md-4 mb-md-0 mb-4"
+                    : classType === "col-small"
+                      ? "col-lg-3 col-md-4 mb-4"
+                      : ""
               }
               key={product._id}
             >
@@ -216,36 +216,36 @@ const Products = ({ classType, products, loading }) => {
                 </div>
                 <div className="productcommandetails">
                   {/* 🔹 Colors */}
-                <div className="colorboxes d-flex align-items-center mb-2">
-  {(
-    product?.allCombinations || item?.allCombinations || []
-  )
-    ?.filter((c) => c?.attributeId?.name_en === "Colour")
-    ?.slice(0, 3) // show only first 3
-    ?.map((c) => (
-      <div
-        key={c._id}
-        className="cb_cmn"
-        title={c?.valueId?.name_en}
-        style={{
-          background: c?.valueId?.name_en?.toLowerCase() || "#ccc",
-        }}
-      />
-    ))}
+                  <div className="colorboxes d-flex align-items-center mb-2">
+                    {(
+                      product?.allCombinations || item?.allCombinations || []
+                    )
+                      ?.filter((c) => c?.attributeId?.name_en === "Colour")
+                      ?.slice(0, 3) // show only first 3
+                      ?.map((c) => (
+                        <div
+                          key={c._id}
+                          className="cb_cmn"
+                          title={c?.valueId?.name_en}
+                          style={{
+                            background: c?.valueId?.name_en?.toLowerCase() || "#ccc",
+                          }}
+                        />
+                      ))}
 
-  {/* Show +X more if exceeds 3 */}
-  {(product?.allCombinations || item?.allCombinations)?.filter(
-    (c) => c?.attributeId?.name_en === "Colour"
-  ).length > 3 && (
-    <span className="ms-2">
-      +
-      {(
-        product?.allCombinations || item?.allCombinations
-      )?.filter((c) => c?.attributeId?.name_en === "Colour").length - 3}{" "}
-      more
-    </span>
-  )}
-</div>
+                    {/* Show +X more if exceeds 3 */}
+                    {(product?.allCombinations || item?.allCombinations)?.filter(
+                      (c) => c?.attributeId?.name_en === "Colour"
+                    ).length > 3 && (
+                        <span className="ms-2">
+                          +
+                          {(
+                            product?.allCombinations || item?.allCombinations
+                          )?.filter((c) => c?.attributeId?.name_en === "Colour").length - 3}{" "}
+                          more
+                        </span>
+                      )}
+                  </div>
 
 
                   {/* 🔹 Product Name */}
@@ -253,9 +253,9 @@ const Products = ({ classType, products, loading }) => {
                     <div className="productname">
                       {(product?.name_en || item?.name_en)
                         ? ((product?.name_en || item?.name_en).length > 23
-                            ? (product?.name_en || item?.name_en).slice(0, 23) +
-                              "..."
-                            : product?.name_en || item?.name_en)
+                          ? (product?.name_en || item?.name_en).slice(0, 23) +
+                          "..."
+                          : product?.name_en || item?.name_en)
                         : ""}
                     </div>
                   </Link>

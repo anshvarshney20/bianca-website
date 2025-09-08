@@ -15,16 +15,43 @@ const SeeAllProduct = () => {
   const [attributesData, setAttributesData] = useState([]);
   const [attributeValues, setAttributeValues] = useState({});
   const [loading, setLoading] = useState(false);
+  const [selectedFilters, setSelectedFilters] = useState([]); // Track selected filters
+
+  // Handle filter selection
+  const handleFilterChange = (attributeId, valueId, isChecked) => {
+    setSelectedFilters(prev => {
+      if (isChecked) {
+        // Add filter
+        return [...prev, { attributeId, valueId }];
+      } else {
+        // Remove filter
+        return prev.filter(
+          filter => !(filter.attributeId === attributeId && filter.valueId === valueId)
+        );
+      }
+    });
+  };
 
   // ─── Get Products ────────────────────────────
   const getSeeAllProducts = useCallback(async () => {
+    const payload = {
+      "search": "",
+      "page": 1,
+      "pageSize": 10,
+      filterIds: selectedFilters.length > 0 ? selectedFilters : [
+        {
+          "attributeId": "",
+          "valueId": ""
+        }
+      ]
+    }
     try {
       setLoading(true);
       setError(null);
       const response = await callMiddleWare({
         method: "PATCH",
         endpoint: "products/getProducts",
-        data: {}, // add filters later
+        data: payload,
       });
       setNewProducts(response?.results?.products || []);
     } catch (error) {
@@ -33,7 +60,7 @@ const SeeAllProduct = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedFilters]); // Add selectedFilters as dependency
 
   // ─── Get Attributes ────────────────────────────
   const getAttributes = async () => {
@@ -55,7 +82,7 @@ const SeeAllProduct = () => {
   // ─── Get Values of attribute ────────────────────────────
   const getValues = async (attributeId) => {
     try {
-      const payload = { attributeIds: [attributeId],type:attributeId   };
+      const payload = { attributeIds: [attributeId], type: attributeId };
       const response = await callMiddleWare({
         method: "PATCH",
         endpoint: "products/getValues",
@@ -72,8 +99,11 @@ const SeeAllProduct = () => {
 
   useEffect(() => {
     getAttributes();
-    getSeeAllProducts();
   }, []);
+
+  useEffect(() => {
+    getSeeAllProducts();
+  }, [getSeeAllProducts]); // This will refetch when selectedFilters change
 
   return (
     <>
@@ -146,14 +176,16 @@ const SeeAllProduct = () => {
                               >
                                 <div className="customcheckbox">
                                   <label className="custom-checkbox">
-                                    <input type="checkbox" />
+                                    <input 
+                                      type="checkbox" 
+                                      onChange={(e) => 
+                                        handleFilterChange(attr._id, val._id, e.target.checked)
+                                      } 
+                                    />
                                     <span className="checkmark" />
-                                    {val?.name_en}
+                                    {val?.name_en || val?.value}
                                   </label>
                                 </div>
-                                  {/* <div className="productquantity">
-                                    {val?.count || 0}
-                                  </div> */}
                               </div>
                             ))}
                           </div>
