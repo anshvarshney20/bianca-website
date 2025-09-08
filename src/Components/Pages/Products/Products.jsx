@@ -216,23 +216,40 @@ const Products = ({ classType, products, loading }) => {
                 </div>
                 <div className="productcommandetails">
                   {/* 🔹 Colors */}
-                  <div className="colorboxes d-flex align-items-center mb-2">
-                    {(product?.allCombinations || item?.allCombinations)
-                      ?.filter((c) => c?.attributeId?.name_en === "Colour")
-                      ?.map((c) => (
-                        <div
-                          key={c._id}
-                          className="cb_cmn"
-                          title={c?.valueId?.name_en}
-                          style={{
-                            background: c?.valueId?.name_en?.toLowerCase() || "#ccc",
-                          }}
-                        />
-                      ))}
-                  </div>
+                <div className="colorboxes d-flex align-items-center mb-2">
+  {(
+    product?.allCombinations || item?.allCombinations || []
+  )
+    ?.filter((c) => c?.attributeId?.name_en === "Colour")
+    ?.slice(0, 3) // show only first 3
+    ?.map((c) => (
+      <div
+        key={c._id}
+        className="cb_cmn"
+        title={c?.valueId?.name_en}
+        style={{
+          background: c?.valueId?.name_en?.toLowerCase() || "#ccc",
+        }}
+      />
+    ))}
+
+  {/* Show +X more if exceeds 3 */}
+  {(product?.allCombinations || item?.allCombinations)?.filter(
+    (c) => c?.attributeId?.name_en === "Colour"
+  ).length > 3 && (
+    <span className="ms-2">
+      +
+      {(
+        product?.allCombinations || item?.allCombinations
+      )?.filter((c) => c?.attributeId?.name_en === "Colour").length - 3}{" "}
+      more
+    </span>
+  )}
+</div>
+
 
                   {/* 🔹 Product Name */}
-                  <Link to={`/Product/${product?._id}`}>
+                  <Link to={`/Product/${product?._id || item?._id}`}>
                     <div className="productname">
                       {(product?.name_en || item?.name_en)
                         ? ((product?.name_en || item?.name_en).length > 23
