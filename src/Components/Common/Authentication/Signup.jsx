@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -6,13 +6,18 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import Swal from 'sweetalert2';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
   // Password visibility state
   const [showPassword, setShowPassword] = useState(false);
+    const { pathname } = useLocation();
+  
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+    useEffect(() => {
+      window.scrollTo(0, 0);
+    }, [pathname]);
   
   // Validation schema
   const schema = yup.object().shape({
