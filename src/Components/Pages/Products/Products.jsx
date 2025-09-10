@@ -93,7 +93,7 @@ dispatch(wishListCart())
           );
         }
       } else {
-        navigate("/Authentication");
+        navigate("*");
       }
     } catch (error) {
       console.error(error?.message);
