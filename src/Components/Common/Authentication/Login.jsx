@@ -394,7 +394,8 @@ const Login = ({ navigateTo }) => {
         dispatch(getProfile());
         navigate("/");
       } else {
-        throw new Error(resultAction.payload?.message || "Login failed");
+        console.log(resultAction)
+        throw new Error(resultAction.payload || "Login failed");
       }
     } catch (error) {
       showToast(
