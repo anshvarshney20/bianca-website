@@ -224,7 +224,7 @@ h6 {
     margin: 0 auto;
 }
 .bannersection {
-    height: calc(100vh - 92px);
+height: calc(100vh - 200px);
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;

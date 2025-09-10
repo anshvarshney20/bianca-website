@@ -31,7 +31,7 @@ export async function callMiddleWare({
         })
         .catch((error) => {
             // Check for 401 Unauthorized
-            if (error.response?.status === 401 && error.response?.status === 403) {
+            if (error) {
                 // Logout logic
                 localStorage.removeItem("bianca_web_token");
             

@@ -37,9 +37,9 @@ const Banners = ({ bannerData, loading }) => {
           <div className="row justify-content-end">
             <div className="col-md-6">
               <div className="bannercontent text-center">
-                <h1>BE A QUEEN</h1>
-                <h2>LUXURIOUS EVENING <br /> DRESS COLLECTION</h2>
-                <a href="#shop">SHOP NOW</a>
+                <h1></h1>
+                <h2></h2>
+                <a href="#shop"></a>
               </div>
             </div>
           </div>
@@ -59,8 +59,18 @@ const Banners = ({ bannerData, loading }) => {
     <div className="row justify-content-end">
       <div className="col-md-6">
         <div className="bannercontent text-center">
-          <h1>{banner?.title_en}</h1>
-          <h2>{banner?.description_en}</h2>
+<h1>
+  {banner?.title_en?.length > 30
+    ? banner?.title_en.slice(0, 30) + "..."
+    : banner?.title_en}
+</h1>
+
+<h2>
+  {banner?.description_en?.length > 60
+    ? banner?.description_en.slice(0, 60) + "..."
+    : banner?.description_en}
+</h2>
+
           <a href="javascript:;">SHOP NOW</a>
         </div>
       </div>

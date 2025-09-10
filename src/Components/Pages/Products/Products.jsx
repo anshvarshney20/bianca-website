@@ -49,7 +49,7 @@ const Products = ({ classType, products, loading }) => {
         await dispatch(addCart(cartItem));
         dispatch(getCart());
       } else {
-        navigate("/Authentication");
+        navigate("*");
       }
     } catch (error) {
       console.error("Add to cart error:", error);
