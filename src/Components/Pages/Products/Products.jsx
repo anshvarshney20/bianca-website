@@ -62,7 +62,7 @@ const Products = ({ classType, products, loading }) => {
       toast.error("Invalid variant");
       return;
     }
-
+console.log(product,variant)
     try {
       if (isUserLoggedIn) {
         // 🔹 Optimistic UI update
@@ -73,11 +73,11 @@ const Products = ({ classType, products, loading }) => {
 
         const result = await dispatch(
           wishCart({
-            productId: product._id,
+            productId: product,
             variantId: variant._id,
           })
         );
-
+dispatch(wishListCart())
         if (result?.error) {
           // rollback if API fails
           setWishlistStatus((prev) => ({
@@ -208,7 +208,7 @@ const Products = ({ classType, products, loading }) => {
                             : "/assets/img/heart.png"
                         }
                         alt="wishlist"
-                        onClick={() => addToWishlist(product, variant)}
+                        onClick={() => addToWishlist(item?._id, variant)}
                         style={{ cursor: "pointer" }}
                       />
                     </a>

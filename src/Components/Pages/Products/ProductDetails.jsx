@@ -251,13 +251,13 @@ const ProductDetails = () => {
                             ?.discountPrice ? (
                             <>
                               <span className="original-price text-muted text-decoration-line-through me-2">
-                                {Math.round(
+                              ${Math.round(
                                   productData.product.variants[selectedVariant]
                                     .price
                                 )}
                               </span>
                               <span className="discounted-price">
-                                {Math.round(
+                              ${Math.round(
                                   productData.product.variants[selectedVariant]
                                     .discountPrice
                                 )}
@@ -265,8 +265,8 @@ const ProductDetails = () => {
                               <span className="discount-percentage text-success ms-2">
                                 (
                                 {
-                                  productData.product.variants[selectedVariant]
-                                    .discountPercentage
+                                  Math.round(productData.product.variants[selectedVariant]
+                                    .discountPercentage)
                                 }
                                 % OFF)
                               </span>

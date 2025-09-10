@@ -31,7 +31,7 @@ export async function callMiddleWare({
         })
         .catch((error) => {
             // Check for 401 Unauthorized
-            if (error.response?.status === 401) {
+            if (error.response?.status === 401 && error.response?.status === 403) {
                 // Logout logic
                 localStorage.removeItem("bianca_web_token");
             
@@ -46,7 +46,7 @@ export async function callMiddleWare({
                     timer: 3000,
                 });
                 // Optionally redirect to login
-                // window.location.href = "/home"; // Adjust your login route as needed
+                window.location.href = "/"; // Adjust your login route as needed
                 return; // Optional: Stop further code
             }
             Swal.fire({
