@@ -15,12 +15,12 @@ const Header = () => {
   const [showProfile, setShowProfile] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [openFilters, setOpenFilters] = useState({}); // track multiple filter toggles
-  const { cart, profile, isUserLoggedIn,wishList } = useSelector((state) => ({
+  const { cart, profile, isUserLoggedIn, wishList } = useSelector((state) => ({
     cart: state?.commonSlice?.cartState,
     profile: state?.commonSlice?.profile,
     isLoading: state?.getCartSlices?.isLoading,
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
-    wishList:state?.commonSlice?.wishState?.wishList?.length
+    wishList: state?.commonSlice?.wishState?.wishList?.length
   }));
   // Toggle functions
   console.log(wishList)
@@ -33,14 +33,14 @@ const Header = () => {
   const toggleFilter = (id) => {
     setOpenFilters((prev) => ({ ...prev, [id]: !prev[id] }));
   };
-const handleLogout = () => {
-  document.getElementById("close").click()
-  // Close the modal (Bootstrap takes care of it via data-bs-dismiss)
-  setShowProfile(false); // directly close the profile menu
-setShowMenu(false)
-  dispatch(logoutProfile());
-  toast.success("Logout successful");
-};
+  const handleLogout = () => {
+    document.getElementById("close").click()
+    // Close the modal (Bootstrap takes care of it via data-bs-dismiss)
+    setShowProfile(false); // directly close the profile menu
+    setShowMenu(false)
+    dispatch(logoutProfile());
+    toast.success("Logout successful");
+  };
 
 
   return (
@@ -177,7 +177,7 @@ setShowMenu(false)
                       }
                     }}
                   >
-                                               <span>{wishList || 0}</span>
+                    <span>{wishList || 0}</span>
                     <img src="/assets/img/fav.png" alt="" />
                   </a>
                 </div>
@@ -195,7 +195,7 @@ setShowMenu(false)
                       }
                     }}
                   >
-                                               <span>                      {cart?.carts?.products?.length || 0}</span>
+                    <span>                      {cart?.carts?.products?.length || 0}</span>
                     <img src="/assets/img/cart.png" alt="" />
                   </a>
                 </div>
@@ -256,12 +256,18 @@ setShowMenu(false)
                   </div>
                 </div>
                 <div className="col-auto">
-                  <a className="headericons barsbtn" onClick={toggleMenu} href="#">
+                  <a className="headericons barsbtn" onClick={(e) => {
+                      e.preventDefault();
+                      if (profile) {
+                        toggleMenu()
+                      } else {
+                        navigate("*");
+                      }
+                    }} href="#">
                     <img src="/assets/img/barss.png" alt />
                   </a>
-                 {
-                  profile && (
-                     <div className={`mainmenu ${showMenu ? "active" : ""}`}>
+
+                  <div className={`mainmenu ${showMenu ? "active" : ""}`}>
                     <div className="container d-lg-block d-md-none d-none">
                       <nav>
                         <div className="nav nav-tabs" id="nav-tab" role="tablist">
@@ -459,53 +465,50 @@ setShowMenu(false)
                         </div>
                       </div>
                     </div>
-                 {profile && (
-  <div className="container px-3 d-lg-none d-md-block d-block">
-    <div className="profilemenuinner">
-      <Link to="/MyProfile" className="profilemenubox">
-        <span><img src="/assets/img/profileicon1.png" alt="" /></span>
-        My Profile
-      </Link>
-      <Link to="/MyOrders" className="profilemenubox">
-        <span><img src="/assets/img/profileicon2.png" alt="" /></span>
-        My Orders
-      </Link>
-      <Link to="/MyCoupons" className="profilemenubox">
-        <span><img src="/assets/img/profileicon3.png" alt="" /></span>
-        My Coupons
-      </Link>
-      <Link to="/MyLoyaltyPoints" className="profilemenubox">
-        <span><img src="/assets/img/profileicon4.png" alt="" /></span>
-        My Loyalty Points
-      </Link>
-      <Link to="/SavedAddress" className="profilemenubox">
-        <span><img src="/assets/img/profileicon5.png" alt="" /></span>
-        Saved Address
-      </Link>
-      <Link to="/Career" className="profilemenubox">
-        <span><img src="/assets/img/profileicon6.png" alt="" /></span>
-        Career
-      </Link>
-      <Link to="/HelpSupport" className="profilemenubox">
-        <span><img src="/assets/img/profileicon7.png" alt="" /></span>
-        Help &amp; Support
-      </Link>
-      <a
-        className="profilemenubox"
-        href="javascript:;"
-        data-bs-toggle="modal"
-        data-bs-target="#logout"
-      >
-        <span><img src="/assets/img/profileicon8.png" alt="" /></span>
-        Logout
-      </a>
-    </div>
-  </div>
-)}
+                    <div className="container px-3 d-lg-none d-md-block d-block">
+                      <div className="profilemenuinner">
+                        <Link to="/MyProfile" className="profilemenubox">
+                          <span><img src="/assets/img/profileicon1.png" alt="" /></span>
+                          My Profile
+                        </Link>
+                        <Link to="/MyOrders" className="profilemenubox">
+                          <span><img src="/assets/img/profileicon2.png" alt="" /></span>
+                          My Orders
+                        </Link>
+                        <Link to="/MyCoupons" className="profilemenubox">
+                          <span><img src="/assets/img/profileicon3.png" alt="" /></span>
+                          My Coupons
+                        </Link>
+                        <Link to="/MyLoyaltyPoints" className="profilemenubox">
+                          <span><img src="/assets/img/profileicon4.png" alt="" /></span>
+                          My Loyalty Points
+                        </Link>
+                        <Link to="/SavedAddress" className="profilemenubox">
+                          <span><img src="/assets/img/profileicon5.png" alt="" /></span>
+                          Saved Address
+                        </Link>
+                        <Link to="/Career" className="profilemenubox">
+                          <span><img src="/assets/img/profileicon6.png" alt="" /></span>
+                          Career
+                        </Link>
+                        <Link to="/HelpSupport" className="profilemenubox">
+                          <span><img src="/assets/img/profileicon7.png" alt="" /></span>
+                          Help &amp; Support
+                        </Link>
+                        <a
+                          className="profilemenubox"
+                          href="javascript:;"
+                          data-bs-toggle="modal"
+                          data-bs-target="#logout"
+                        >
+                          <span><img src="/assets/img/profileicon8.png" alt="" /></span>
+                          Logout
+                        </a>
+                      </div>
+                    </div>
 
                   </div>
-                  )
-                 }
+
                 </div>
               </div>
             </div>
