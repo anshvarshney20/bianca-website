@@ -5,7 +5,7 @@ import Products from "../Products/Products";
 const TrendingProduct = ({ products, loading }) => {
   // Handle the nested API response structure
   const productList = products?.products || products || [];
-  const displayedProducts = productList.slice(0, 3);
+  const displayedProducts = productList.slice(0, 10);
 
   // Helper function to get valid CSS color from color name
   const getColorValue = (colorName) => {
@@ -52,7 +52,7 @@ const TrendingProduct = ({ products, loading }) => {
                 <Products products={products} loading={loading} classType={"col-large"}/>
                 </div>
               </div>
-              <div className="col-lg-5 mb-lg-0 mb-md-4 mb-4">
+              {/* <div className="col-lg-5 mb-lg-0 mb-md-4 mb-4">
                 <div className="bestselleingbox">
                   <img src="assets/img/bestselleing.png" alt="Bestsellers promotion" />
                   <div className="bestselleingtext">
@@ -60,7 +60,7 @@ const TrendingProduct = ({ products, loading }) => {
                     <h3>Extra 15% Off</h3>
                   </div>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
