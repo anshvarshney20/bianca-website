@@ -193,6 +193,7 @@ h6 {
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
 }
 .headericons img {
     max-width: 22px;
@@ -223,7 +224,7 @@ h6 {
     margin: 0 auto;
 }
 .bannersection {
-    height: calc(100vh - 200px);
+    height: calc(100vh - 92px);
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -297,23 +298,38 @@ h6 {
 .bannercategorybox:hover img{
     transform: scale(1.3) rotate(5deg);
 }
-.showsearchbox.active {
-    top: 0px;
-} 
 .showsearchbox {
     position: absolute;
+    top: 0;
     left: 0;
     right: 0;
-    top: -10000000%;
-    transition: 0.3s ease-in-out;
-    height: auto;
     width: 100%;
+    height: auto;
+    padding: 20px 0;
     background-color: #fff;
     z-index: 2;
-    padding: 20px 0;
-    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.15) !important;
 
+    /* bottom-only shadow */
+    box-shadow: 0 20px 15px rgba(0, 0, 0, 0.15);
+
+    /* hidden state */
+    transform: scaleY(0);
+    transform-origin: top center;
+    opacity: 0;
+    visibility: hidden;
+
+    /* smooth animation */
+    transition: transform 0.45s cubic-bezier(0.77, 0, 0.175, 1),
+                opacity 0.35s ease, 
+                visibility 0.35s ease;
 }
+
+.showsearchbox.active {
+    transform: scaleY(1);
+    opacity: 1;
+    visibility: visible;
+}
+
 .searchtop {
     border-bottom: 1px solid #808080;
     position: relative;
@@ -456,21 +472,35 @@ h6 {
 .profilemenuinner .profilemenubox:last-child {
     margin-right: 0;
 }
-.mainmenu.active {
-    top: 62px;
-}
 .mainmenu {
-    top: -1000000%;
     position: absolute;
+    top: 62px;
     left: 0;
     right: 0;
     z-index: 2;
     width: 100%;
     padding: 20px 0px;
     background-color: #fff;
-    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.15) !important;
 
-    transition: 0.3s ease-in-out;
+    /* bottom-only shadow */
+    box-shadow: 0 20px 15px rgba(0, 0, 0, 0.15);
+
+    /* hidden state */
+    transform: scaleY(0);
+    transform-origin: top center;
+    opacity: 0;
+    visibility: hidden;
+
+    /* smooth animation */
+    transition: transform 0.45s cubic-bezier(0.77, 0, 0.175, 1),
+                opacity 0.35s ease,
+                visibility 0.35s ease;
+}
+
+.mainmenu.active {
+    transform: scaleY(1);
+    opacity: 1;
+    visibility: visible;
 }
 .mainmenu .nav-tabs {
     border-bottom: 1px solid #E5E5E5;
@@ -676,8 +706,9 @@ h6 {
 .aisliderbox .productcommandetails {
     padding: 6px 12px 12px;
 }
-.homeservices{
+.homeservices {
     background-color: #F7F8F8;
+    padding: 40px 0;
 }
 .homeservicesbox {
     background: #FFFFFF;
@@ -691,10 +722,6 @@ h6 {
 }
 .homeservicesbox span{
     margin-right: 20px;
-}
-.homeservices {
-    background-color: #F7F8F8;
-    padding: 40px 0;
 }
 .homeservicesbox span img {
     max-width: 51px;
@@ -912,7 +939,7 @@ h6 {
     border: 0;
     padding: 0;
     background-color: transparent;
-    right: 36px;
+    right: 14px;
     top: 7px;
 }
 .eyebtn img{
@@ -2571,7 +2598,46 @@ right: 12px;
     color: #089E60;
     font-size: 16px;
 }
-
+.sortbydropdown button {
+    border: 0;
+    border: 1px solid #E5E5E5;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 10px;
+    padding: 0 12px;
+    background-color: transparent;
+    font-size: 14px;
+}
+.sortbydropdown button img {
+    max-width: 25px;
+    margin: 0 -6px 0 4px;
+}
+.sortbydropdown .dropdown-menu {
+    border: 0;
+    border-radius: 6px;
+    padding: 14px 13px;
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15) !important;
+    top: 9px !important; 
+}
+.colorboxes {
+    min-height: 40px;
+    margin-bottom: 0 !important;
+}
+.headericons span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50px;
+    height: 20px;
+    width: 20px;
+    background-color: #25D366;
+    color: #fff;
+    position: absolute;
+    right: -4px;
+    font-size: 13px;
+    top: -1px;
+}
 @media (max-width:1279px) {
     .container {
         max-width: 1140px;

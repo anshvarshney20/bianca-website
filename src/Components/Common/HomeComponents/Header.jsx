@@ -15,14 +15,15 @@ const Header = () => {
   const [showProfile, setShowProfile] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [openFilters, setOpenFilters] = useState({}); // track multiple filter toggles
-  const { cart, profile, isUserLoggedIn } = useSelector((state) => ({
+  const { cart, profile, isUserLoggedIn,wishList } = useSelector((state) => ({
     cart: state?.commonSlice?.cartState,
     profile: state?.commonSlice?.profile,
     isLoading: state?.getCartSlices?.isLoading,
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+    wishList:state?.commonSlice?.wishListState
   }));
   // Toggle functions
-  console.log(profile)
+  console.log(wishList)
 
   const toggleProfile = () => setShowProfile(!showProfile);
   const toggleMenu = () => setShowMenu(!showMenu);
@@ -32,13 +33,14 @@ const Header = () => {
   const toggleFilter = (id) => {
     setOpenFilters((prev) => ({ ...prev, [id]: !prev[id] }));
   };
-  const handleLogout = () => {
-    document.getElementById('close').click()
-    setShowProfile(false)
-    dispatch(logoutProfile());
+const handleLogout = () => {
+  // Close the modal (Bootstrap takes care of it via data-bs-dismiss)
+  setShowProfile(false); // directly close the profile menu
 
-    toast.success("Logout successful");
-  };
+  dispatch(logoutProfile());
+  toast.success("Logout successful");
+};
+
 
   return (
     <>
@@ -174,6 +176,7 @@ const Header = () => {
                       }
                     }}
                   >
+                                               <span>0</span>
                     <img src="/assets/img/fav.png" alt="" />
                   </a>
                 </div>
@@ -191,6 +194,7 @@ const Header = () => {
                       }
                     }}
                   >
+                                               <span>                      {cart?.carts?.products?.length || 0}</span>
                     <img src="/assets/img/cart.png" alt="" />
                   </a>
                 </div>
@@ -468,7 +472,7 @@ const Header = () => {
                         </a>
                         <a className="profilemenubox" href="my-loyalty-points.html">
                           <span><img src="/assets/img/profileicon4.png" alt /></span>
-                          My Loyalty Points
+                          My Loyalty Pointss
                         </a>
                         <a className="profilemenubox" href="saved-address.html">
                           <span><img src="/assets/img/profileicon5.png" alt /></span>

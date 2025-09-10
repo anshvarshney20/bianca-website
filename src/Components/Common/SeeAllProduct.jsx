@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Header from "./HomeComponents/Header";
 import Footer from "./HomeComponents/Footer";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { callMiddleWare } from "../httpServices/webHttpServices";
 import Products from "../Pages/Products/Products";
 
@@ -10,12 +10,70 @@ const SeeAllProduct = () => {
   const [error, setError] = useState(null);
   const location = useLocation();
   const desginerData = location?.state?.desginerData;
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [products, setNewProducts] = useState([]);
   const [attributesData, setAttributesData] = useState([]);
   const [attributeValues, setAttributeValues] = useState({});
   const [loading, setLoading] = useState(false);
-  const [selectedFilters, setSelectedFilters] = useState([]); // Track selected filters
+  const SORT_BY_OPTIONS = [
+    {
+      id: 1,
+      name: 'New Arrivals ',
+    },
+    {
+      id: 2,
+      name: 'Name (A-Z)',
+    },
+    {
+      id: 3,
+      name: 'Name (Z-A)',
+    },
+    {
+      id: 4,
+      name: 'Price: Low to High',
+    },
+    {
+      id: 5,
+      name: 'Price: High to Low',
+    },
+  ];
+  // Initialize selectedFilters from URL params
+  const [selectedFilters, setSelectedFilters] = useState(() => {
+    const params = [];
+    searchParams.forEach((value, key) => {
+      if (key.startsWith('filter_')) {
+        const attributeId = key.replace('filter_', '');
+        value.split(',').forEach(valueId => {
+          if (valueId) {
+            params.push({ attributeId, valueId });
+          }
+        });
+      }
+    });
+    return params;
+  });
+
+  // Update URL when filters change
+  useEffect(() => {
+    const newParams = new URLSearchParams();
+    
+    // Group filters by attributeId
+    const filtersByAttribute = {};
+    selectedFilters.forEach(filter => {
+      if (!filtersByAttribute[filter.attributeId]) {
+        filtersByAttribute[filter.attributeId] = [];
+      }
+      filtersByAttribute[filter.attributeId].push(filter.valueId);
+    });
+    
+    // Add filters to URL params
+    Object.entries(filtersByAttribute).forEach(([attributeId, valueIds]) => {
+      newParams.set(`filter_${attributeId}`, valueIds.join(','));
+    });
+    
+    setSearchParams(newParams);
+  }, [selectedFilters, setSearchParams]);
 
   // Handle filter selection
   const handleFilterChange = (attributeId, valueId, isChecked) => {
@@ -32,16 +90,23 @@ const SeeAllProduct = () => {
     });
   };
 
+  // Check if a filter is selected (for checkbox checked state)
+  const isFilterSelected = (attributeId, valueId) => {
+    return selectedFilters.some(
+      filter => filter.attributeId === attributeId && filter.valueId === valueId
+    );
+  };
+
   // ─── Get Products ────────────────────────────
   const getSeeAllProducts = useCallback(async () => {
     const payload = {
       "search": "",
       "page": 1,
       "pageSize": 10,
-      filterIds: selectedFilters.length > 0 ? selectedFilters : [
-        
-      ]
-    }
+      filterIds: selectedFilters,
+      sortBy:SORT_BY_OPTIONS
+    };
+    
     try {
       setLoading(true);
       setError(null);
@@ -57,7 +122,7 @@ const SeeAllProduct = () => {
     } finally {
       setLoading(false);
     }
-  }, [selectedFilters]); // Add selectedFilters as dependency
+  }, [selectedFilters]);
 
   // ─── Get Attributes ────────────────────────────
   const getAttributes = async () => {
@@ -100,7 +165,7 @@ const SeeAllProduct = () => {
 
   useEffect(() => {
     getSeeAllProducts();
-  }, [getSeeAllProducts]); // This will refetch when selectedFilters change
+  }, [getSeeAllProducts]);
 
   return (
     <>
@@ -175,6 +240,7 @@ const SeeAllProduct = () => {
                                   <label className="custom-checkbox">
                                     <input 
                                       type="checkbox" 
+                                      checked={isFilterSelected(attr._id, val._id)}
                                       onChange={(e) => 
                                         handleFilterChange(attr._id, val._id, e.target.checked)
                                       } 

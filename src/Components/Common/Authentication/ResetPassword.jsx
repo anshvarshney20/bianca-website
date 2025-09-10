@@ -109,7 +109,7 @@ const ResetPassword = ({ navigateTo, phoneNumber }) => {
              <button
                           type="button"
                           className="eyebtn"
-                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          onClick={() => setShowPassword(!showConfirmPassword)}
                         >
                           <img src={`/assets/img/${showConfirmPassword ? 'eye-slash.svg' : 'eye.png'}`} alt="Toggle visibility" />
                         </button>
@@ -137,7 +137,7 @@ const ResetPassword = ({ navigateTo, phoneNumber }) => {
               <button
                           type="button"
                           className="eyebtn"
-                          onClick={() => setShowPassword(!showPassword)}
+                          onClick={() => setShowConfirmPassword(!showPassword)}
                         >
                           <img src={`/assets/img/${showPassword ? 'eye-slash.svg' : 'eye.png'}`} alt="Toggle visibility" />
                         </button>
