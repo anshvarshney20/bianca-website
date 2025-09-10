@@ -1,18 +1,26 @@
 import React, { useEffect, useState } from "react";
 import Header from "../../Common/HomeComponents/Header";
 import Footer from "../../Common/HomeComponents/Footer";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
+import toast from "react-hot-toast";
+import { useDispatch, useSelector } from "react-redux";
+import { wishCart, wishListCart } from "../../app/serviceSlices/commonSlice";
 
 const ProductDetails = () => {
+    const dispatch = useDispatch()
+  const navigate = useNavigate()
   const { id } = useParams();
+    const [wishlistStatus, setWishlistStatus] = useState({});
   const [productData, setProductData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedVariant, setSelectedVariant] = useState(0);
   const [selectedColor, setSelectedColor] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
-
+  const { isUserLoggedIn } = useSelector((state) => ({
+    isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+  }));
   const getProductDetails = async () => {
     try {
       setLoading(true);
@@ -73,7 +81,80 @@ const ProductDetails = () => {
       setSelectedVariant(variantIndex);
     }
   };
+  const addToWishlist = async (product, variant) => {
+    if (!variant || !variant._id) {
+      toast.error("Invalid variant");
+      return;
+    }
+console.log(product,variant)
+    try {
+      if (isUserLoggedIn) {
+        // 🔹 Optimistic UI update
+        setWishlistStatus((prev) => ({
+          ...prev,
+          [variant._id]: !prev[variant._id],
+        }));
 
+        const result = await dispatch(
+          wishCart({
+            productId: product,
+            variantId: variant._id,
+          })
+        );
+dispatch(wishListCart())
+        if (result?.error) {
+          // rollback if API fails
+          setWishlistStatus((prev) => ({
+            ...prev,
+            [variant._id]: !prev[variant._id],
+          }));
+          toast.error(result?.message || "Failed to update wishlist");
+        } else {
+          toast.success(
+            wishlistStatus[variant._id]
+              ? "Removed from Wishlist"
+              : "Added to Wishlist"
+          );
+        }
+      } else {
+        navigate("*");
+      }
+    } catch (error) {
+      console.error(error?.message);
+      toast.error("Failed to update wishlist");
+    }
+  };
+
+  const handleRemoveWishlist = async (product, variant) => {
+    if (!product?._id || !variant?._id) {
+      toast.error("Invalid product or variant");
+      return;
+    }
+
+    try {
+      // 🔹 Instant UI update
+      setWishlistStatus((prev) => ({
+        ...prev,
+        [variant._id]: false,
+      }));
+
+      await dispatch(
+        wishCart({
+          productId: product._id,
+          variantId: variant._id,
+        })
+      );
+
+      // Refresh wishlist from server (optional)
+      const payload = { page: 1, pageSize: 50 };
+      await dispatch(wishListCart({ payload }));
+
+      toast.success("Removed from Wishlist");
+    } catch (error) {
+      console.error("Remove wishlist error:", error);
+      toast.error("Failed to remove from Wishlist");
+    }
+  };
   // Format price with currency symbol
   const formatPrice = (price) => {
     return new Intl.NumberFormat("en-US", {
@@ -194,9 +275,28 @@ const ProductDetails = () => {
                         alt="No image available"
                       />
                     )}
-                    <a className="favicon" href="javascript:void(0);">
-                      <img src="/assets/img/heart.png" alt="Add to wishlist" />
-                    </a>
+                    <a
+  className="favicon"
+  onClick={() =>
+    addToWishlist(
+      productData?._id, 
+      productData?.product?.variants?.[selectedVariant]
+    )
+  }
+>
+  <img
+    src={
+      wishlistStatus[
+        productData?.product?.variants?.[selectedVariant]?._id
+      ]
+        ? "/assets/img/liked.png"
+        : "/assets/img/heart.png"
+    }
+    alt="wishlist"
+    style={{ cursor: "pointer" }}
+  />
+</a>
+
                     <a
                       className="tryonbtn"
                       data-bs-toggle="modal"

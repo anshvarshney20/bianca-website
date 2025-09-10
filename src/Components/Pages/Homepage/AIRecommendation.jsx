@@ -67,7 +67,7 @@ const AIRecommendation = ({ products, loading }) => {
                 <Slider {...sliderSettings} className="product-slider">
                   {products.map((product, index) => (
                     <div key={index} className="px-2">
-                        <div className="col-auto" >
+                        <div className="col-medium" >
                        <Products                         products={[product]}  loading={loading} classType={"col-medium"}/>
                       </div>
                     </div>

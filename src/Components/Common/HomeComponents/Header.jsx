@@ -259,7 +259,9 @@ setShowMenu(false)
                   <a className="headericons barsbtn" onClick={toggleMenu} href="#">
                     <img src="/assets/img/barss.png" alt />
                   </a>
-                  <div className={`mainmenu ${showMenu ? "active" : ""}`}>
+                 {
+                  profile && (
+                     <div className={`mainmenu ${showMenu ? "active" : ""}`}>
                     <div className="container d-lg-block d-md-none d-none">
                       <nav>
                         <div className="nav nav-tabs" id="nav-tab" role="tablist">
@@ -502,6 +504,8 @@ setShowMenu(false)
 )}
 
                   </div>
+                  )
+                 }
                 </div>
               </div>
             </div>
