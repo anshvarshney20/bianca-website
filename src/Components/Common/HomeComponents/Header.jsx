@@ -20,7 +20,7 @@ const Header = () => {
     profile: state?.commonSlice?.profile,
     isLoading: state?.getCartSlices?.isLoading,
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
-    wishList:state?.commonSlice?.wishListState
+    wishList:state?.commonSlice?.wishState?.wishList?.length
   }));
   // Toggle functions
   console.log(wishList)
@@ -176,7 +176,7 @@ const handleLogout = () => {
                       }
                     }}
                   >
-                                               <span>0</span>
+                                               <span>{wishList}</span>
                     <img src="/assets/img/fav.png" alt="" />
                   </a>
                 </div>
