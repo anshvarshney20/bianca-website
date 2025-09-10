@@ -45,35 +45,25 @@ const AIRecommendation = ({ products, loading }) => {
 
   return (
     <>
-      <div className="ai_recommdation padding">
+ <div className="newrrivals padding pt-0">
         <div className="container">
-          <div className="row ai_recommdation_row">
+          <div className="row">
             <div className="col-md-12 mb-4">
-              <div className="row align-items-center">
+              <div className="row">
                 <div className="col">
                   <div className="commanhead">AI Recommendation</div>
                 </div>
-                <div className="col-auto">
-               <Link to="/Product/All/AI-Recommendation" className="seeallbtn">
-                    See all <img src="/assets/img/seeall.png" alt="See all" />
-                  </Link>
-                </div>
+               <div className="col-auto">
+            <Link to="/Product/All/New-Arrival" className="seeallbtn">See all <img src="assets/img/seeall.png" alt /></Link>
+          </div>
               </div>
             </div>
             <div className="col-md-12">
-              {loading ? (
-                <div>Loading recommendations...</div>
-              ) : (
-                <Slider {...sliderSettings} className="product-slider">
-                  {products.map((product, index) => (
-                    <div key={index} className="px-2">
-                        <div className="col-medium" >
-                       <Products                         products={[product]}  loading={loading} classType={"col-medium"}/>
-                      </div>
-                    </div>
-                  ))}
-                </Slider>
-              )}
+              <div className="row productrow ">
+                
+                <Products products={products} loading={loading} classType={"col-medium"}/>
+
+              </div>
             </div>
           </div>
         </div>
