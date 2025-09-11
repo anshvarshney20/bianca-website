@@ -5,6 +5,7 @@
   import { wishListCart } from '../../app/serviceSlices/commonSlice';
   import { useInView } from "react-intersection-observer";
   import Products from '../Products/Products';
+import { Link } from 'react-router-dom';
   const MyWishlist = () => {
     const [page, setPage] = useState(1);
 
@@ -57,7 +58,9 @@
   <>
   <Header/>
 
-    <div className="mywishlist padding pt-md-4 pt-0">
+{
+  wishState?.wishList?.length > 0 ? (
+ <div className="mywishlist padding pt-md-4 pt-0">
     <div className="container">
       <div className="row">
         <div className="col-md-12 mb-4">
@@ -81,6 +84,27 @@
       </div>
     </div>
   </div>
+
+  ) :(
+ <div className="authpages padding">
+  <div className="container">
+    <div className="row justify-content-center">
+      <div className="col-md-4 px-5">
+        <div className="loginbox">
+          <img src="assets/img/login.png" alt /> 
+          <h2>No Wishlist Yet</h2>
+          <p>Looks like you haven’t made a shopping list yet. Let’s get started!</p>
+          <Link className="authbtns1" to="/">SHOP NOW</Link>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  )
+}
+   
+       
+
 
   <Footer/>
   </>
