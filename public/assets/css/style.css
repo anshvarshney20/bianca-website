@@ -2894,7 +2894,7 @@ right: 12px;
         background-position: -220px;
     }
     .bannercontent {
-        background-color: #ffffffb3;
+        /* background-color: #ffffffb3; */
         padding: 20px 20px;
         border-radius: 8px;
     }
