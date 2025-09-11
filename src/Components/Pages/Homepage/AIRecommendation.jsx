@@ -45,23 +45,23 @@ const AIRecommendation = ({ products, loading }) => {
 
   return (
     <>
- <div className="newrrivals padding pt-0">
+      <div className="ai_recommdation padding pt-0">
         <div className="container">
-          <div className="row">
+          <div className="row ai_recommdation_row">
             <div className="col-md-12 mb-4">
               <div className="row">
                 <div className="col">
                   <div className="commanhead">AI Recommendation</div>
                 </div>
-               <div className="col-auto">
-            <Link to="/Product/All/New-Arrival" className="seeallbtn">See all <img src="assets/img/seeall.png" alt /></Link>
-          </div>
+                <div className="col-auto">
+                  <Link to="/Product/All/New-Arrival" className="seeallbtn">See all <img src="assets/img/seeall.png" alt /></Link>
+                </div>
               </div>
             </div>
             <div className="col-md-12">
               <div className="row productrow ">
-                
-                <Products products={products} loading={loading} classType={"col-medium"}/>
+
+                <Products products={products} loading={loading} classType={"col-medium"} />
 
               </div>
             </div>

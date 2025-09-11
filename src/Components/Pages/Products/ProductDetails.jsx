@@ -49,6 +49,17 @@ const ProductDetails = () => {
             response.results.variants[0].combination[0].valueId._id
           );
         }
+        
+        // Set initial size if available
+        if (
+          response.results.variants[0].combination &&
+          response.results.variants[0].combination[1] &&
+          response.results.variants[0].combination[1].valueId
+        ) {
+          setSelectedSize(
+            response.results.variants[0].combination[1].valueId._id
+          );
+        }
       }
     } catch (error) {
       console.error(error?.message);
@@ -69,24 +80,103 @@ const ProductDetails = () => {
     // Add null/undefined check for productData and its variants
     if (!productData || !productData.variants) return;
 
-    // Find variant with this color
-    const variantIndex = productData.variants.findIndex(
-      (variant) =>
-        variant.combination &&
-        variant.combination[0] &&
-        variant.combination[0].valueId &&
-        variant.combination[0].valueId._id === colorId
-    );
+    // Find variant with this color and selected size (if any)
+    let variantIndex = -1;
+    
+    if (selectedSize) {
+      // Try to find variant with both selected color and size
+      variantIndex = productData.variants.findIndex(
+        (variant) =>
+          variant.combination &&
+          variant.combination.some(
+            (comb) =>
+              comb.valueId &&
+              comb.valueId._id === colorId &&
+              comb.attributeId.name_en === "Colour"
+          ) &&
+          variant.combination.some(
+            (comb) =>
+              comb.valueId &&
+              comb.valueId._id === selectedSize &&
+              comb.attributeId.name_en === "Size"
+          )
+      );
+    }
+    
+    // If no variant found with both color and size, find one with just the color
+    if (variantIndex === -1) {
+      variantIndex = productData.variants.findIndex(
+        (variant) =>
+          variant.combination &&
+          variant.combination.some(
+            (comb) =>
+              comb.valueId &&
+              comb.valueId._id === colorId &&
+              comb.attributeId.name_en === "Colour"
+          )
+      );
+    }
+    
     if (variantIndex !== -1) {
       setSelectedVariant(variantIndex);
     }
   };
+
+  // Handle size selection
+  const handleSizeSelect = (sizeId) => {
+    setSelectedSize(sizeId);
+
+    // Add null/undefined check for productData and its variants
+    if (!productData || !productData.variants) return;
+
+    // Find variant with this size and selected color (if any)
+    let variantIndex = -1;
+    
+    if (selectedColor) {
+      // Try to find variant with both selected size and color
+      variantIndex = productData.variants.findIndex(
+        (variant) =>
+          variant.combination &&
+          variant.combination.some(
+            (comb) =>
+              comb.valueId &&
+              comb.valueId._id === sizeId &&
+              comb.attributeId.name_en === "Size"
+          ) &&
+          variant.combination.some(
+            (comb) =>
+              comb.valueId &&
+              comb.valueId._id === selectedColor &&
+              comb.attributeId.name_en === "Colour"
+          )
+      );
+    }
+    
+    // If no variant found with both size and color, find one with just the size
+    if (variantIndex === -1) {
+      variantIndex = productData.variants.findIndex(
+        (variant) =>
+          variant.combination &&
+          variant.combination.some(
+            (comb) =>
+              comb.valueId &&
+              comb.valueId._id === sizeId &&
+              comb.attributeId.name_en === "Size"
+          )
+      );
+    }
+    
+    if (variantIndex !== -1) {
+      setSelectedVariant(variantIndex);
+    }
+  };
+
   const addToWishlist = async (product, variant) => {
     if (!variant || !variant._id) {
       toast.error("Invalid variant");
       return;
     }
-console.log(product,variant)
+
     try {
       if (isUserLoggedIn) {
         // 🔹 Optimistic UI update
@@ -101,7 +191,8 @@ console.log(product,variant)
             variantId: variant._id,
           })
         );
-dispatch(wishListCart())
+        dispatch(wishListCart())
+
         if (result?.error) {
           // rollback if API fails
           setWishlistStatus((prev) => ({
@@ -162,6 +253,38 @@ dispatch(wishListCart())
       currency: "USD",
       minimumFractionDigits: 2,
     }).format(price);
+  };
+
+  // Get available sizes from the product data
+  const getAvailableSizes = () => {
+    if (!productData) return [];
+    
+    // Try to get sizes from attributes
+    if (productData.attributes && productData.attributes.length > 1) {
+      const sizeAttribute = productData.attributes.find(
+        attr => attr.name_en === "Size" || attr._id === "67f77f4d2089d1071ab81841"
+      );
+      if (sizeAttribute) return sizeAttribute.values;
+    }
+    
+    // Fallback: extract sizes from variants
+    const sizes = [];
+    const seenSizes = new Set();
+    
+    if (productData.product?.variants) {
+      productData.product.variants.forEach(variant => {
+        if (variant.combination) {
+          variant.combination.forEach(comb => {
+            if (comb.attributeId?.name_en === "Size" && comb.valueId && !seenSizes.has(comb.valueId._id)) {
+              sizes.push(comb.valueId);
+              seenSizes.add(comb.valueId._id);
+            }
+          });
+        }
+      });
+    }
+    
+    return sizes;
   };
 
   // Skeleton loading components
@@ -276,26 +399,26 @@ dispatch(wishListCart())
                       />
                     )}
                     <a
-  className="favicon"
-  onClick={() =>
-    addToWishlist(
-      productData?._id, 
-      productData?.product?.variants?.[selectedVariant]
-    )
-  }
->
-  <img
-    src={
-      wishlistStatus[
-        productData?.product?.variants?.[selectedVariant]?._id
-      ]
-        ? "/assets/img/liked.png"
-        : "/assets/img/heart.png"
-    }
-    alt="wishlist"
-    style={{ cursor: "pointer" }}
-  />
-</a>
+                      className="favicon"
+                      onClick={() =>
+                        addToWishlist(
+                          productData?.product?._id, 
+                          productData?.product?.variants?.[selectedVariant]
+                        )
+                      }
+                    >
+                      <img
+                        src={
+                          wishlistStatus[
+                            productData?.product?.variants?.[selectedVariant]?._id
+                          ]
+                            ? "/assets/img/liked.png"
+                            : "/assets/img/heart.png"
+                        }
+                        alt="wishlist"
+                        style={{ cursor: "pointer" }}
+                      />
+                    </a>
 
                     <a
                       className="tryonbtn"
@@ -351,23 +474,23 @@ dispatch(wishListCart())
                             ?.discountPrice ? (
                             <>
                               <span className="original-price text-muted text-decoration-line-through me-2">
-                              ${Math.round(
+                                ${Math.round(
                                   productData.product.variants[selectedVariant]
                                     .price
                                 )}
                               </span>
                               <span className="discounted-price">
-                              ${Math.round(
+                                ${Math.round(
                                   productData.product.variants[selectedVariant]
                                     .discountPrice
                                 )}
                               </span>
                               <span className="discount-percentage text-success ms-2">
                                 (
-                                {
-                                  Math.round(productData.product.variants[selectedVariant]
-                                    .discountPercentage)
-                                }
+                                {Math.round(
+                                  productData.product.variants[selectedVariant]
+                                    .discountPercentage
+                                )}
                                 % OFF)
                               </span>
                             </>
@@ -440,7 +563,7 @@ dispatch(wishListCart())
                               </div>
                             )}
 
-                          {/* Size Selection - Placeholder as API doesn't provide size data */}
+                          {/* Size Selection - Now using actual sizes from API */}
                           <div className="col-md-12 mb-3">
                             <div className="row">
                               <div className="col-md-12 mb-2 d-flex align-items-center justify-content-between">
@@ -461,21 +584,21 @@ dispatch(wishListCart())
                                   className="row flex-nowrap px-2"
                                   style={{ overflowX: "auto" }}
                                 >
-                                  {["XS", "S", "M", "L", "XL", "XXL"].map(
+                                  {getAvailableSizes().map(
                                     (size, index) => (
                                       <div
-                                        key={index}
+                                        key={size._id}
                                         className="col-auto px-1"
                                       >
                                         <button
                                           className={`selectsizee ${
-                                            selectedSize === size
+                                            selectedSize === size._id
                                               ? "active"
                                               : ""
                                           }`}
-                                          onClick={() => setSelectedSize(size)}
+                                          onClick={() => handleSizeSelect(size._id)}
                                         >
-                                          {size}
+                                          {size.name_en}
                                         </button>
                                       </div>
                                     )

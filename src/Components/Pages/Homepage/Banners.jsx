@@ -71,7 +71,7 @@ const Banners = ({ bannerData, loading }) => {
     : banner?.description_en}
 </h2>
 
-          <a href="javascript:;">SHOP NOW</a>
+          {/* <a href="javascript:;">SHOP NOW</a> */}
         </div>
       </div>
     </div>
