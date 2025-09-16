@@ -13,6 +13,7 @@ const Cart = lazy(() => import("./Components/Pages/Cart/Cart"));
 const Authentication = lazy(() =>
   import("./Components/Common/Authentication/Authentications")
 );
+const MyOrders = lazy(() => import("./Components/Pages/Profile/MyOrders")); 
 const NotFound = lazy(() => import("./Components/Common/NotFound"));
 const ContentManagement = lazy(() =>
   import("./Components/Common/ContentManagement")
@@ -21,6 +22,7 @@ const ContentManagement = lazy(() =>
 const ProductDetails = lazy(() =>
   import("./Components/Pages/Products/ProductDetails")
 );
+const SavedAddress = lazy(() => import("./Components/Pages/Profile/SavedAddress"));
 const SeeAll = lazy(() => import("./Components/Common/SeeAllProduct"));
 function App() {
   return (
@@ -37,6 +39,8 @@ function App() {
         <Route path="/MyProfile" element={<MyProfile />} />
         <Route path="/Cart" element={<Cart />} />
         <Route path="/Category/:name" element={<SeeAll />} />
+        <Route path="/MyOrders" element={<MyOrders />} />
+        <Route path="/SavedAddress" element={<SavedAddress />} />
                 <Route path="/Designer/:name" element={<SeeAll />} />
       </Routes>
       <ScrollToTop />

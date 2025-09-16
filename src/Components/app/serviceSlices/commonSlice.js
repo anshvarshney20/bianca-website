@@ -11,33 +11,42 @@ export const getAddress = createAsyncThunk("common/getAddress", async (_, thunkA
       method: "get",
       endpoint: "user/getAddress",
     });
-    return response.results;
+    return response?.results || [];
   } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.data?.message || error.message);
+    const errorMsg = error.response?.data?.message || error.message;
+    toast.error(errorMsg);
+    return thunkAPI.rejectWithValue(errorMsg);
   }
 });
+
 export const getProfile = createAsyncThunk("common/getProfile", async (_, thunkAPI) => {
   try {
     const response = await callMiddleWare({
       method: "get",
       endpoint: "user/getMyProfile",
     });
-    return response.results.user;
+    return response?.results?.user || null;
   } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.message || error.message);
+    const errorMsg = error.response?.message || error.message;
+    toast.error(errorMsg);
+    return thunkAPI.rejectWithValue(errorMsg);
   }
 });
+
 export const getCart = createAsyncThunk("common/getCart", async (_, thunkAPI) => {
   try {
     const response = await callMiddleWare({
       method: "get",
       endpoint: "products/getMyCart",
     });
-    return response.results;
+    return response?.results || [];
   } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.data?.message || error.message);
+    const errorMsg = error.response?.data?.message || error.message;
+    toast.error(errorMsg);
+    return thunkAPI.rejectWithValue(errorMsg);
   }
 });
+
 export const userLogin = createAsyncThunk(
   "auth/userLogin",
   async ({ data }, { rejectWithValue }) => {
@@ -49,17 +58,21 @@ export const userLogin = createAsyncThunk(
       });
 
       if (res?.error) {
-        return rejectWithValue(res?.message || "Login failed");
+        const errorMsg = res?.message || "Login failed";
+        toast.error(errorMsg);
+        return rejectWithValue(errorMsg);
       }
 
+      toast.success("Login successful!");
       return res;
     } catch (error) {
-      return rejectWithValue(
-        error.response?.message || error.message || "Login error"
-      );
+      const errorMsg = error.response?.message || error.message || "Login error";
+      toast.error(errorMsg);
+      return rejectWithValue(errorMsg);
     }
   }
 );
+
 export const wishCart = createAsyncThunk("common/wishCart", async (data, thunkAPI) => {
   try {
     const response = await callMiddleWare({
@@ -67,11 +80,14 @@ export const wishCart = createAsyncThunk("common/wishCart", async (data, thunkAP
       endpoint: "products/addProductInWishList",
       data,
     });
-    return response.results;
+    return response?.results || [];
   } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.data?.message || error.message);
+    const errorMsg = error.response?.data?.message || error.message;
+    toast.error(errorMsg);
+    return thunkAPI.rejectWithValue(errorMsg);
   }
 });
+
 export const wishListCart = createAsyncThunk("common/wishListCart", async (data, thunkAPI) => {
   try {
     const response = await callMiddleWare({
@@ -79,11 +95,14 @@ export const wishListCart = createAsyncThunk("common/wishListCart", async (data,
       endpoint: "products/getMyWishList",
       data,
     });
-    return response.results;
+    return response?.results || [];
   } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.data?.message || error.message);
+    const errorMsg = error.response?.data?.message || error.message;
+    toast.error(errorMsg);
+    return thunkAPI.rejectWithValue(errorMsg);
   }
 });
+
 export const giftCardsLists = createAsyncThunk("common/giftCards", async (data, thunkAPI) => {
   try {
     const response = await callMiddleWare({
@@ -91,11 +110,14 @@ export const giftCardsLists = createAsyncThunk("common/giftCards", async (data, 
       endpoint: "products/getGiftCards",
       data,
     });
-    return response.results;
+    return response?.results || [];
   } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.data?.message || error.message);
+    const errorMsg = error.response?.data?.message || error.message;
+    toast.error(errorMsg);
+    return thunkAPI.rejectWithValue(errorMsg);
   }
 });
+
 export const addCart = createAsyncThunk("common/addCart", async (data, thunkAPI) => {
   try {
     const response = await callMiddleWare({
@@ -103,12 +125,19 @@ export const addCart = createAsyncThunk("common/addCart", async (data, thunkAPI)
       endpoint: "products/addToCart",
       data,
     });
-    if (!response?.error) {
-      toast.success(response?.message)
-      return response.results;
+    
+    if (response?.error) {
+      const errorMsg = response?.message || "Failed to add to cart";
+      toast.error(errorMsg);
+      return thunkAPI.rejectWithValue(errorMsg);
     }
+    
+    toast.success(response?.message || "Added to cart successfully");
+    return response?.results || [];
   } catch (error) {
-    return thunkAPI.rejectWithValue(error.response?.message || error.message);
+    const errorMsg = error.response?.message || error.message;
+    toast.error(errorMsg);
+    return thunkAPI.rejectWithValue(errorMsg);
   }
 });
 
@@ -120,12 +149,12 @@ const initialState = {
   error: null,
   address: null,
   profile: null,
-  cartState: "",
   isUserLoggedIn: false,
   wishListState: 0,
   wishState: [],
-  cartState:0,
-  giftCards:[]
+  cartState: 0, // Fixed: removed duplicate property
+  giftCards: [],
+  screenState: 'Cart'
 };
 
 // ─── SLICE ─────────────────────────────────────────────────
@@ -142,8 +171,12 @@ const commonSlice = createSlice({
       state.wishListState = 0;
       state.wishState = [];
       state.address = null;
-      state.cartState = ""
-      state.giftCards = []
+      state.cartState = 0;
+      state.giftCards = [];
+      state.screenState = 'Cart';
+    },
+    setScreenState: (state, action) => {
+      state.screenState = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -166,5 +199,5 @@ const commonSlice = createSlice({
 
 // ─── EXPORTS ───────────────────────────────────────────────
 
-export const { logoutProfile } = commonSlice.actions;
+export const { logoutProfile, setScreenState } = commonSlice.actions;
 export default commonSlice.reducer;

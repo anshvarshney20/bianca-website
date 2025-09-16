@@ -135,7 +135,7 @@ const Homepage = () => {
 
       // Check if response has the expected structure
       if (response.results.banners) {
-        setbannerData(response.results.banners); // Set the entire response, not just response.results.banners
+        setbannerData(response.results.banners || []); // Set the entire response, not just response.results.banners
       } else {
         setbannerData({ results: { banners: [] } }); // Set empty banners array if structure is unexpected
         console.error("Unexpected API response structure");

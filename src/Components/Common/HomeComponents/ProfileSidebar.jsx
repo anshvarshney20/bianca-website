@@ -54,7 +54,7 @@ const ProfileSidebar = () => {
           Settings
         </NavLink>
 
-        <NavLink to="/AboutUs">
+        <NavLink to="/Content/AboutUs">
           <span>
             <img src="/assets/img/sidebaricon8.png" alt="about" />
           </span>

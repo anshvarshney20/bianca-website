@@ -16,4 +16,5 @@ export const serviceAdmin = ({
   id = "",
   data = null,
   params = null,
+  
 }) => callMiddleWare({ method, endpoint, id, data, params });

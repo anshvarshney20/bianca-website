@@ -101,7 +101,7 @@ const COLOUR_MAP = {
       toast.error("Please select a variant");
       return;
     }
-
+console.log(product)
     try {
       const cartItem = {
         productId: product?._id,
@@ -111,12 +111,10 @@ const COLOUR_MAP = {
 
       const getAuthentication = localStorage.getItem("bianca_web_token");
 
-      if (getAuthentication) {
+     
         await dispatch(addCart(cartItem));
         dispatch(getCart());
-      } else {
-        navigate("*");
-      }
+     
     } catch (error) {
       console.error("Add to cart error:", error);
       toast.error(error?.message || "Something went wrong");
@@ -346,7 +344,7 @@ dispatch(wishListCart())
                   {/* 🔹 Add to Cart */}
                   <button
                     className="addtocart"
-                    onClick={() => handleAddtoCart(product, variant)}
+                    onClick={() => handleAddtoCart(item, variant)}
                     disabled={!variant || !variant._id || variant?.isAddedInCart}
                   >
                     <img src="/assets/img/bag.png" alt="bag" />{" "}

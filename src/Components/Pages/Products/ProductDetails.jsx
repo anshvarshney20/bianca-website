@@ -8,10 +8,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { wishCart, wishListCart } from "../../app/serviceSlices/commonSlice";
 
 const ProductDetails = () => {
-    const dispatch = useDispatch()
+  const dispatch = useDispatch()
   const navigate = useNavigate()
   const { id } = useParams();
-    const [wishlistStatus, setWishlistStatus] = useState({});
+  const [wishlistStatus, setWishlistStatus] = useState({});
   const [productData, setProductData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -22,71 +22,71 @@ const ProductDetails = () => {
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
   }));
   const COLOUR_MAP = {
-  Red: '#FF0000',
-  Green: '#008000',
-  Blue: '#0000FF',
-  Yellow: '#FFFF00',
-  Orange: '#FFA500',
-  Purple: '#800080',
-  Pink: '#FFC0CB',
-  Brown: '#A52A2A',
-  Black: '#000000',
-  White: '#FFFFFF',
-  Gray: '#808080',
-  Grey: '#808080',
-  LightGray: '#D3D3D3',
-  LightGrey: '#D3D3D3',
-  DarkGray: '#A9A9A9',
-  DarkGrey: '#A9A9A9',
-  Cyan: '#00FFFF',
-  Magenta: '#FF00FF',
-  Maroon: '#800000',
-  Navy: '#000080',
-  Teal: '#008080',
-  Lime: '#00FF00',
-  Olive: '#808000',
-  Beige: '#F5F5DC',
-  Ivory: '#FFFFF0',
-  Coral: '#FF7F50',
-  Salmon: '#FA8072',
-  Gold: '#FFD700',
-  Silver: '#C0C0C0',
-  Bronze: '#CD7F32',
-  Mint: '#98FF98',
-  Turquoise: '#40E0D0',
-  Indigo: '#4B0082',
-  Lavender: '#E6E6FA',
-  Peach: '#FFE5B4',
-  Khaki: '#F0E68C',
-  Chocolate: '#D2691E',
-  Crimson: '#DC143C',
-  Plum: '#DDA0DD',
-  'Sky Blue': '#87CEEB',
-  Aquamarine: '#7FFFD4',
-  Azure: '#F0FFFF',
-  SlateGray: '#708090',
-  'Light Blue': '#ADD8E6',
-  'Dark Blue': '#00008B',
-  'Light Green': '#90EE90',
-  'Dark Green': '#006400',
-  'Light Pink': '#FFB6C1',
-  'Hot Pink': '#FF69B4',
-  Copper: '#B87333',
-  'Dark Beige': '#D8B89E',
-  'Dark Fuchsia': '#8C006A',
-  'Dark Olive': '#556B2F',
-  Kiwi: '#8EE53F',
-  Kurkumi: '#F4A300',
-  Linen: '#FAF0E6',
-  Melon: '#FDBCB4',
-  'Of White': '#F8F8FF',
-  Petroli: '#1D4459',
-  'Rose Gold': '#B76E79',
-  Simo: '#9E7B77',
-  Tiffany: '#0ABAB5',
-  Tutti: '#A2D5C6',
-  Vinous: '#9E1B32',
-};
+    Red: '#FF0000',
+    Green: '#008000',
+    Blue: '#0000FF',
+    Yellow: '#FFFF00',
+    Orange: '#FFA500',
+    Purple: '#800080',
+    Pink: '#FFC0CB',
+    Brown: '#A52A2A',
+    Black: '#000000',
+    White: '#FFFFFF',
+    Gray: '#808080',
+    Grey: '#808080',
+    LightGray: '#D3D3D3',
+    LightGrey: '#D3D3D3',
+    DarkGray: '#A9A9A9',
+    DarkGrey: '#A9A9A9',
+    Cyan: '#00FFFF',
+    Magenta: '#FF00FF',
+    Maroon: '#800000',
+    Navy: '#000080',
+    Teal: '#008080',
+    Lime: '#00FF00',
+    Olive: '#808000',
+    Beige: '#F5F5DC',
+    Ivory: '#FFFFF0',
+    Coral: '#FF7F50',
+    Salmon: '#FA8072',
+    Gold: '#FFD700',
+    Silver: '#C0C0C0',
+    Bronze: '#CD7F32',
+    Mint: '#98FF98',
+    Turquoise: '#40E0D0',
+    Indigo: '#4B0082',
+    Lavender: '#E6E6FA',
+    Peach: '#FFE5B4',
+    Khaki: '#F0E68C',
+    Chocolate: '#D2691E',
+    Crimson: '#DC143C',
+    Plum: '#DDA0DD',
+    'Sky Blue': '#87CEEB',
+    Aquamarine: '#7FFFD4',
+    Azure: '#F0FFFF',
+    SlateGray: '#708090',
+    'Light Blue': '#ADD8E6',
+    'Dark Blue': '#00008B',
+    'Light Green': '#90EE90',
+    'Dark Green': '#006400',
+    'Light Pink': '#FFB6C1',
+    'Hot Pink': '#FF69B4',
+    Copper: '#B87333',
+    'Dark Beige': '#D8B89E',
+    'Dark Fuchsia': '#8C006A',
+    'Dark Olive': '#556B2F',
+    Kiwi: '#8EE53F',
+    Kurkumi: '#F4A300',
+    Linen: '#FAF0E6',
+    Melon: '#FDBCB4',
+    'Of White': '#F8F8FF',
+    Petroli: '#1D4459',
+    'Rose Gold': '#B76E79',
+    Simo: '#9E7B77',
+    Tiffany: '#0ABAB5',
+    Tutti: '#A2D5C6',
+    Vinous: '#9E1B32',
+  };
 
   const getProductDetails = async () => {
     try {
@@ -116,7 +116,7 @@ const ProductDetails = () => {
             response.results.variants[0].combination[0].valueId._id
           );
         }
-        
+
         // Set initial size if available
         if (
           response.results.variants[0].combination &&
@@ -149,7 +149,7 @@ const ProductDetails = () => {
 
     // Find variant with this color and selected size (if any)
     let variantIndex = -1;
-    
+
     if (selectedSize) {
       // Try to find variant with both selected color and size
       variantIndex = productData.variants.findIndex(
@@ -169,7 +169,7 @@ const ProductDetails = () => {
           )
       );
     }
-    
+
     // If no variant found with both color and size, find one with just the color
     if (variantIndex === -1) {
       variantIndex = productData.variants.findIndex(
@@ -183,7 +183,7 @@ const ProductDetails = () => {
           )
       );
     }
-    
+
     if (variantIndex !== -1) {
       setSelectedVariant(variantIndex);
     }
@@ -198,7 +198,7 @@ const ProductDetails = () => {
 
     // Find variant with this size and selected color (if any)
     let variantIndex = -1;
-    
+
     if (selectedColor) {
       // Try to find variant with both selected size and color
       variantIndex = productData.variants.findIndex(
@@ -218,7 +218,7 @@ const ProductDetails = () => {
           )
       );
     }
-    
+
     // If no variant found with both size and color, find one with just the size
     if (variantIndex === -1) {
       variantIndex = productData.variants.findIndex(
@@ -232,7 +232,7 @@ const ProductDetails = () => {
           )
       );
     }
-    
+
     if (variantIndex !== -1) {
       setSelectedVariant(variantIndex);
     }
@@ -325,7 +325,7 @@ const ProductDetails = () => {
   // Get available sizes from the product data
   const getAvailableSizes = () => {
     if (!productData) return [];
-    
+
     // Try to get sizes from attributes
     if (productData.attributes && productData.attributes.length > 1) {
       const sizeAttribute = productData.attributes.find(
@@ -333,11 +333,11 @@ const ProductDetails = () => {
       );
       if (sizeAttribute) return sizeAttribute.values;
     }
-    
+
     // Fallback: extract sizes from variants
     const sizes = [];
     const seenSizes = new Set();
-    
+
     if (productData.product?.variants) {
       productData.product.variants.forEach(variant => {
         if (variant.combination) {
@@ -350,7 +350,7 @@ const ProductDetails = () => {
         }
       });
     }
-    
+
     return sizes;
   };
 
@@ -469,7 +469,7 @@ const ProductDetails = () => {
                       className="favicon"
                       onClick={() =>
                         addToWishlist(
-                          productData?.product?._id, 
+                          productData?.product?._id,
                           productData?.product?.variants?.[selectedVariant]
                         )
                       }
@@ -499,24 +499,24 @@ const ProductDetails = () => {
 
                   {productData?.product?.variants?.[selectedVariant]?.images
                     ?.length > 1 && (
-                    <div className="producthumbnail">
-                      {productData.product.variants[selectedVariant].images.map(
-                        (image, index) => (
-                          <div key={index} className="thumbnailbox">
-                            <img
-                              src={image.url}
-                              alt={`Thumbnail ${index + 1}`}
-                              onClick={() =>
+                      <div className="producthumbnail">
+                        {productData.product.variants[selectedVariant].images.map(
+                          (image, index) => (
+                            <div key={index} className="thumbnailbox">
+                              <img
+                                src={image.url}
+                                alt={`Thumbnail ${index + 1}`}
+                                onClick={() =>
                                 (document.getElementById(
                                   "mainProductImage"
                                 ).src = image.url)
-                              }
-                            />
-                          </div>
-                        )
-                      )}
-                    </div>
-                  )}
+                                }
+                              />
+                            </div>
+                          )
+                        )}
+                      </div>
+                    )}
                 </div>
               )}
             </div>
@@ -603,16 +603,15 @@ const ProductDetails = () => {
                                             className="col-auto px-1"
                                           >
                                             <button
-                                              className={`cartcolor ${
-                                                selectedColor === color._id
+                                              className={`cartcolor ${selectedColor === color._id
                                                   ? "active"
                                                   : ""
-                                              }`}
-                                             style={{
-  backgroundColor: COLOUR_MAP[color.name_en] || '#CCCCCC', // fallback grey
-  border:
-    selectedColor === color._id ? "2px solid #000" : "1px solid #ddd",
-}}
+                                                }`}
+                                              style={{
+                                                backgroundColor: COLOUR_MAP[color.name_en] || '#CCCCCC', // fallback grey
+                                                border:
+                                                  selectedColor === color._id ? "2px solid #000" : "1px solid #ddd",
+                                              }}
 
                                               onClick={() =>
                                                 handleColorSelect(color._id)
@@ -656,11 +655,10 @@ const ProductDetails = () => {
                                         className="col-auto px-1"
                                       >
                                         <button
-                                          className={`selectsizee ${
-                                            selectedSize === size._id
+                                          className={`selectsizee ${selectedSize === size._id
                                               ? "active"
                                               : ""
-                                          }`}
+                                            }`}
                                           onClick={() => handleSizeSelect(size._id)}
                                         >
                                           {size.name_en}

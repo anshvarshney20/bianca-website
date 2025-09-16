@@ -389,8 +389,7 @@ const Login = ({ navigateTo }) => {
           res.results?.token || ""
         );
         localStorage.setItem("bianca_web_language", "English");
-
-        toast.success("Login successful");
+        // toast.success("Login successful");
         dispatch(getProfile());
         navigate("/");
       } else {
