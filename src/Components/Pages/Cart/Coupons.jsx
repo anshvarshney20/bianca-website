@@ -4,11 +4,12 @@ import { setScreenState } from '../../app/serviceSlices/commonSlice';
 
 const Coupons = ({selectedAddress,makeDefaultAddress}) => {
     const dispatch = useDispatch();
-    const { cartState } = useSelector((state) => ({
+    const { cartState,screenState } = useSelector((state) => ({
         cartState: state?.commonSlice?.cartState,
+        screenState:state?.commonSlice?.screenState || 'Cart',
     }));
     // Normalize cart products safely
-
+console.log(screenState)
 
     const subtotal = cartState?.carts?.price;
 
@@ -62,6 +63,16 @@ const Coupons = ({selectedAddress,makeDefaultAddress}) => {
                     </div>
                   </div>
                 </div>
+                                {screenState === "Cart" && (
+                                  <div className="mt-4">
+                                    <a
+                                      className="authbtns2 w-100"
+  onClick={() => dispatch(setScreenState('Address'))}
+                                    >
+                                      Continue to Checkout
+                                    </a>
+                                  </div>
+                                )}
                 {selectedAddress && (
                                   <div className="mt-4">
                                     <a

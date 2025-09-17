@@ -24,6 +24,9 @@ const ProductDetails = lazy(() =>
 );
 const SavedAddress = lazy(() => import("./Components/Pages/Profile/SavedAddress"));
 const SeeAll = lazy(() => import("./Components/Common/SeeAllProduct"));
+const MyLoyaltyPoints = lazy(() => import("./Components/Pages/Profile/MyLoyaltyPoints"));
+const Setting = lazy(() => import("./Components/Pages/Profile/Setting"));
+const Career = lazy(() => import("./Components/Pages/Profile/Career"));
 function App() {
   return (
     <Suspense fallback={<Loader />}>
@@ -38,6 +41,9 @@ function App() {
         <Route path="/MyCoupons" element={<MyCoupons />} />
         <Route path="/MyProfile" element={<MyProfile />} />
         <Route path="/Cart" element={<Cart />} />
+        <Route path="/Settings" element={<Setting />} />
+        <Route path="/Career" element={<Career />} />
+        <Route path="/MyLoyaltyPoints" element={<MyLoyaltyPoints />} />
         <Route path="/Category/:name" element={<SeeAll />} />
         <Route path="/MyOrders" element={<MyOrders />} />
         <Route path="/SavedAddress" element={<SavedAddress />} />

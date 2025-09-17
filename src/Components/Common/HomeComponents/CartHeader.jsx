@@ -2,12 +2,14 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { setScreenState } from '../../app/serviceSlices/commonSlice'
+import { Toaster } from 'react-hot-toast'
 
 const CartHeader = () => {
   const dispatch = useDispatch()
   const screenState = useSelector((state) => state.commonSlice?.screenState || 'Cart')
 
   return (
+    <>
     <header className="headermain border-bottom">
       <div className="container">
         <div className="row align-items-center">
@@ -86,6 +88,8 @@ const CartHeader = () => {
         </div>
       </div>
     </header>
+          <Toaster position="bottom-center" reverseOrder={false} />
+          </>
   )
 }
 

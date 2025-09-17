@@ -5,6 +5,7 @@ import CartHeader from '../../Common/HomeComponents/CartHeader';
 import CartProfile from './CartProfile';
 import Address from './Address';
 import Payment from './Payment';
+import OrderConfirm from './OrderConfirm';
 
 const Cart = () => {
   // FIX: read screenState from commonSlice (was returning the entire store)
@@ -25,6 +26,8 @@ const Cart = () => {
       {screenState === "Cart" && <CartProfile />}
       {screenState === "Address" && <Address />}
       {screenState === "Payment" && <Payment />}
+            {screenState === "Confirmation" && <OrderConfirm />}
+                        {screenState === "Failed" && <OrderConfirm />}
       <Footer />
     </>
   );

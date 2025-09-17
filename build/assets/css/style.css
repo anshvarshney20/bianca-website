@@ -537,7 +537,6 @@ height: calc(100vh - 345px);
     width: 100%;
     height: 266px; 
     border-radius: 5px;
-    /* border: 1px solid; */
     overflow: hidden;
     position: relative;
 }
@@ -639,7 +638,7 @@ height: calc(100vh - 345px);
 }
 .favicon {
     backdrop-filter: blur(36.64784622192383px);
-    background: #f9fcff4d;
+    background: #10181E4D;
     position: absolute;
     right: 10px;
     top: 10px;
@@ -2639,6 +2638,29 @@ right: 12px;
     font-size: 13px;
     top: -1px;
 }
+.topdesignerlogo img {
+    max-width: 150px;
+}
+.couponbtns .form-control {
+    height: 33px;
+    border: 0;
+    padding: 0;
+    box-shadow: unset !important;
+}
+.couponbtns button{
+    background-color: transparent;
+}
+.allcoupons .modal-dialog {
+    max-width: 800px;
+}
+.mycouponmain.applied {
+      border: 2px solid #28a745;
+      background: #f6fff6;
+   }
+   .mycouponmain.applied .couponapplybtn {
+      color: #28a745;
+      font-weight: bold;
+   }
 @media (max-width:1279px) {
     .container {
         max-width: 1140px;
@@ -2887,6 +2909,16 @@ right: 12px;
     .Couponsdetails {
         font-size: 13px;
     }
+    .mainmenu .nav-tabs {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+        overflow-x: auto;
+        padding-bottom: 8px;
+    }
+    .menuproductflex .col-md-3 {
+        width: 33%;
+        padding: 0 10px;
+    }
 }
 @media (max-width:767px) {
     .bannersection {
@@ -2894,7 +2926,7 @@ right: 12px;
         background-position: -220px;
     }
     .bannercontent {
-        /* background-color: #ffffffb3; */
+        background-color: #ffffffb3;
         padding: 20px 20px;
         border-radius: 8px;
     }
@@ -3006,9 +3038,8 @@ right: 12px;
         font-size: 12px; 
         text-align: center;
     }
-    
-    .logohead img {
-        max-width: 126px;
+     .logohead img {
+        max-width: 144px;
     }
     .searchtop .form-control {
         height: 40px;
@@ -3381,7 +3412,7 @@ right: 12px;
     .carreerpost {
         font-size: 15px;
     }
-      .mainmenu .nav-tabs .nav-link {
+    .mainmenu .nav-tabs .nav-link {
         font-size: 14px;
         border: 0;
         padding: 7px 9px;
@@ -3395,15 +3426,4 @@ right: 12px;
     .mainmenu , .profilemenuss{
          top: 102px;
     }
-    .allcoupons .modal-dialog {
-    max-width: 800px;
-}
-.mycouponmain.applied {
-      border: 2px solid #28a745;
-      background: #f6fff6;
-   }
-   .mycouponmain.applied .couponapplybtn {
-      color: #28a745;
-      font-weight: bold;
-   }
 } 

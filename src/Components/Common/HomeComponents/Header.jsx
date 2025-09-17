@@ -66,6 +66,7 @@ const toggleMenu = () => {
     dispatch(logoutProfile());
     toast.success("Logout successful");
         document.getElementById("close").click();
+        navigate("/Authentication");
 
   };
 
@@ -403,7 +404,7 @@ const getRecentSearchHistory = async () => {
                     </div>
                   </div>
                 </div>
-
+ca
                 {/* Menu Toggle */}
                 <div className="col-auto">
                   <a className="headericons barsbtn" onClick={(e) => {
@@ -425,7 +426,6 @@ const getRecentSearchHistory = async () => {
                           <button className="nav-link active" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home" type="button" role="tab" aria-controls="nav-home" aria-selected="true">Best Sellers</button>
                           <button className="nav-link" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-profile" type="button" role="tab" aria-controls="nav-profile" aria-selected="false">All Products</button>
                           <button className="nav-link" id="nav-contact-tab" data-bs-toggle="tab" data-bs-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact" aria-selected="false">All Categories</button>
-                          <button className="nav-link" id="nav-Instagram-tab" data-bs-toggle="tab" data-bs-target="#nav-Instagram" type="button" role="tab" aria-controls="nav-Instagram" aria-selected="false">Instagram Collection</button>
                         </div>
                       </nav>
                       <div className="tab-content" id="nav-tabContent">

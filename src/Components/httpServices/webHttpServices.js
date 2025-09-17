@@ -32,7 +32,7 @@ console.log(deviceId)
             return response.data;
         })
         .catch((error) => {
-            if (error?.response?.status === 401) { // ✅ fixed check
+            if (error?.response?.status === 401 || error?.response?.status === 403) { // ✅ fixed check
                 localStorage.removeItem("bianca_web_token");
 
                 Swal.fire({

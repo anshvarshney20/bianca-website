@@ -1,2 +1,0 @@
-"use strict";(self.webpackChunkbiance_website=self.webpackChunkbiance_website||[]).push([[299],{7299:(e,s,a)=>{a.r(s),a.d(s,{default:()=>b});a(5043);var t=a(579);const b=()=>(0,t.jsx)(t.Fragment,{})}}]);
-//# sourceMappingURL=299.9cdc4e5c.chunk.js.map

@@ -11,11 +11,12 @@ import Coupons from './Coupons';
 import toast from 'react-hot-toast';
 
 const CartProfile = () => {
-      const { cartState, data, isLoading,screenState } = useSelector((state) => ({
+      const { cartState, data, isLoading,screenState,isUserLoggedIn } = useSelector((state) => ({
     cartState: state?.commonSlice?.cartState,
     data: state?.getProfileCalling?.data,
     isLoading: state?.getCartSlices?.isLoading,
     screenState: state?.commonSlice?.screenState,
+    isUserLoggedIn: state?.authSlice?.isUserLoggedIn,
   }));
   const dispatch = useDispatch();
   console.log(cartState)
@@ -167,12 +168,16 @@ dispatch(getCart())
                     </div>
                   </div>
                 </div>
-                 <div class="samedesignborder mb-3">
+                {
+                  isUserLoggedIn && (
+                     <div class="samedesignborder mb-3">
                      <div class="loginbottom d-md-flex justify-content-between align-items-center">
                         <p>Login to see items from your existing bag and wishlist</p>
                         <Link to="/Authentication" >LOGIN NOW</Link>
                      </div>
                   </div>
+                  )
+                }
               </div>
 
             <Coupons/>
