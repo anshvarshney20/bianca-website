@@ -100,7 +100,9 @@ dispatch(getCart())
                         </div>
                       ) : (
                         cartProducts.map((item) => {
+                          console.log(item)
                           const pid = item?.productId || {};
+                          const productId = item?.productId?._id || "";
                           const vid = item?.variantId || {};
                           const img =
                             vid?.images?.[0]?.url ||
@@ -123,7 +125,7 @@ dispatch(getCart())
 
                                 <div className="col mb-md-0 mb-3">
                                   <div className="cartproductcontent">
-                                    <a className="cartproduct mb-1" href="javascript:;">{name}</a>
+                                     <Link to={`/Product/${productId}`} className="cartproduct mb-1" href="javascript:;">{name}</Link>
                                     <span>{sku}</span>
                                     <div className="pricecart mb-1">
                                       $ {formatPrice(price)} {vid?.discountPrice ? <del>$ {formatPrice(vid.discountPrice)}</del> : null}

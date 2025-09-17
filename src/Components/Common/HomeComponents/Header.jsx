@@ -404,7 +404,7 @@ const getRecentSearchHistory = async () => {
                     </div>
                   </div>
                 </div>
-ca
+
                 {/* Menu Toggle */}
                 <div className="col-auto">
                   <a className="headericons barsbtn" onClick={(e) => {

@@ -1,6 +1,7 @@
 import React from 'react'
 import { useDispatch, useSelector } from 'react-redux';
 import { setScreenState } from '../../app/serviceSlices/commonSlice';
+import { callMiddleWare } from '../../httpServices/webHttpServices';
 
 const Coupons = ({selectedAddress,makeDefaultAddress}) => {
     const dispatch = useDispatch();
@@ -18,6 +19,17 @@ console.log(screenState)
     const grandTotal = subtotal - discounts + tax;
 
     const formatPrice = (n) => (Number(n) ? Number(n).toFixed(2) : "0.00");
+    const getAllCoupons = async() => {
+try {
+    const response = await callMiddleWare({ 
+        method: "GET",
+        endpoint: "coupons/getAllCoupons",
+    });
+    console.log(response)
+} catch (error) {
+    
+}
+    }
     return (
         <>
             <div className="col-lg-5">

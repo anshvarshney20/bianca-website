@@ -15,7 +15,7 @@ const CartHeader = () => {
         <div className="row align-items-center">
           {/* Logo */}
           <div className="col-md-auto text-md-start text-center mb-md-0 mb-3">
-            <Link className="logohead" to="/">
+            <Link className="logohead" to="/"   onClick={() => dispatch(setScreenState(''))}>
               <img src="assets/img/logo.png" alt="logo" />
             </Link>
           </div>
