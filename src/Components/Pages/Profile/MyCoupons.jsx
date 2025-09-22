@@ -1,228 +1,208 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Header from '../../Common/HomeComponents/Header'
 import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar'
 import Footer from '../../Common/HomeComponents/Footer'
+import { callMiddleWare } from '../../httpServices/webHttpServices'
 
 const MyCoupons = () => {
+  const [coupons, setCoupons] = useState([])
+  const [filteredCoupons, setFilteredCoupons] = useState([])
+  const [searchTerm, setSearchTerm] = useState('')
+  const [filterStatus, setFilterStatus] = useState('all') // all, valid, expired
+
+  const getMyCoupons = async () => {
+    try {
+      const response = await callMiddleWare({
+        method: "PATCH",
+        endpoint: "/products/getCoupons",
+        data: { page: 1, pageSize: 100 },
+      })
+      setCoupons(response?.results?.coupons || [])
+      setFilteredCoupons(response?.results?.coupons || [])
+    } catch (error) {
+      console.log(error?.message)
+    }
+  }
+
+  useEffect(() => {
+    getMyCoupons()
+  }, [])
+
+  // Filter coupons based on search term and status
+  useEffect(() => {
+    let result = coupons
+    
+    // Filter by search term
+    if (searchTerm) {
+      result = result.filter(coupon => 
+        coupon.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        coupon.description_en.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    }
+    
+    // Filter by status
+    if (filterStatus === 'valid') {
+      result = result.filter(coupon => coupon.isValid)
+    } else if (filterStatus === 'expired') {
+      result = result.filter(coupon => !coupon.isValid)
+    }
+    
+    setFilteredCoupons(result)
+  }, [searchTerm, filterStatus, coupons])
+
+  const formatDate = (dateString) => {
+    const options = { year: 'numeric', month: 'short', day: 'numeric' }
+    return new Date(dateString).toLocaleDateString(undefined, options)
+  }
+
+  const copyCouponCode = (code) => {
+    navigator.clipboard.writeText(code)
+    // You could add a toast notification here to indicate successful copy
+    alert(`Coupon code "${code}" copied to clipboard!`)
+  }
+
+  const handleSearch = (e) => {
+    setSearchTerm(e.target.value)
+  }
+
+  const handleFilterChange = (status) => {
+    setFilterStatus(status)
+  }
+
   return (
-<>
-  <Header />
-            <div className="myprofilepage py-lg-5 py-md-4 py-4">
-                <div className="container">
-                    <div className="row">
-                        <ProfileSidebar />
-               <div className="col-auto profilerightcol">
-  <div className="profilerightpart">
-    <div className="row mb-md-4 mb-2 align-items-center">
-      <div className="col">
-        <div className="profileheadings">
-          <h2>My Coupons</h2> 
-        </div>
-      </div>
-      <div className="col-md-auto mt-md-0 mt-2 proflebtns">
-        <div className="row">
-          <div className="col-md-auto">
-            <form className="profileheadsearch" action="#">
-              <input type="search" className="form-control" placeholder="Search for products, brands and more" />
-            </form>
-          </div>
-          <div className="col-md-auto mt-md-0 mt-2">
-            <div className="dropdown filterdropdown">
-              <button className type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
-                <img src="assets/img/filtyer.png" alt /> Filter
-              </button>
-              <ul className="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                <li><a className="dropdown-item" href="#">Action</a></li>
-                <li><a className="dropdown-item" href="#">Another action</a></li>
-                <li><a className="dropdown-item" href="#">Something else here</a></li>
-              </ul>
-            </div>
-          </div>
-        </div> 
-      </div>
-    </div>
-    <div className="row">
-      {/* Buy 1 Get 1 Free */}
-      <div className="col-md-6 mb-4 d-flex align-items-stretch">
-        <div className="mycouponmain">
-          <div className="row border-bottom mb-2 pb-3 align-items-center mx-0">
-            <div className="col-auto ps-0">
-              <div className="Couponsicon">
-                <img src="assets/img/profileicon3.png" alt />
-              </div>
-            </div>
-            <div className="col ps-0">
-              <div className="coupontitle">Buy 1 Get 1 Free!</div>
-            </div>
-            <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
-              <a className="couponcopybtn" href="javascript:;">Copy</a>
-            </div>
-          </div>
-          <div className="Couponsdetails">Shop now and save big on your Wishlist products. Limited time offer!</div>
-        </div>
-      </div>
-      {/* 20% Off First Order */}
-      <div className="col-md-6 mb-4 d-flex align-items-stretch">
-        <div className="mycouponmain">
-          <div className="row border-bottom mb-2 pb-3 align-items-center mx-0">
-            <div className="col-auto ps-0">
-              <div className="Couponsicon">
-                <img src="assets/img/profileicon3.png" alt />
-              </div>
-            </div>
-            <div className="col ps-0">
-              <div className="coupontitle">20% Off Your First Order!</div>
-            </div>
-            <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
-              <a className="couponcopybtn" href="javascript:;">Copy</a>
-            </div>
-          </div>
-          <div className="Couponsdetails">Sign up today and receive a discount on your first purchase. Don’t miss out!</div>
-        </div>
-      </div>
-      {/* Exclusive Members Only */}
-      <div className="col-md-6 mb-4 d-flex align-items-stretch">
-        <div className="mycouponmain">
-          <div className="row border-bottom mb-2 pb-3 align-items-center mx-0">
-            <div className="col-auto ps-0">
-              <div className="Couponsicon">
-                <img src="assets/img/profileicon3.png" alt />
-              </div>
-            </div>
-            <div className="col ps-0">
-              <div className="coupontitle">Exclusive Members Only Sale!</div>
-            </div>
-            <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
-              <a className="couponcopybtn" href="javascript:;">Copy</a>
-            </div>
-          </div>
-          <div className="Couponsdetails">Become a member and get access to exclusive discounts and promotions.</div>
-        </div>
-      </div>
-      {/* Refer & Get $10 Off */}
-      <div className="col-md-6 mb-4 d-flex align-items-stretch">
-        <div className="mycouponmain">
-          <div className="row border-bottom mb-2 pb-3 align-items-center mx-0">
-            <div className="col-auto ps-0">
-              <div className="Couponsicon">
-                <img src="assets/img/profileicon3.png" alt />
-              </div>
-            </div>
-            <div className="col ps-0">
-              <div className="coupontitle">Refer a Friend and Get $10 Off!</div>
-            </div>
-            <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
-              <a className="couponcopybtn" href="javascript:;">Copy</a>
-            </div>
-          </div>
-          <div className="Couponsdetails">Invite your friends and enjoy rewards for both you and them!</div>
-        </div>
-      </div>
-      {/* Free Shipping */}
-      <div className="col-md-6 mb-4 d-flex align-items-stretch">
-        <div className="mycouponmain">
-          <div className="row border-bottom mb-2 pb-3 align-items-center mx-0">
-            <div className="col-auto ps-0">
-              <div className="Couponsicon">
-                <img src="assets/img/profileicon3.png" alt />
-              </div>
-            </div>
-            <div className="col ps-0">
-              <div className="coupontitle">Free Shipping on Orders Over $50!</div>
-            </div>
-            <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
-              <a className="couponcopybtn" href="javascript:;">Copy</a>
-            </div>
-          </div>
-          <div className="Couponsdetails">Enjoy free shipping on all orders over $50. Perfect time to stock up!</div>
-        </div>
-      </div>
-      {/* Flash Sale */}
-      <div className="col-md-6 mb-4 d-flex align-items-stretch">
-        <div className="mycouponmain">
-          <div className="row border-bottom mb-2 pb-3 align-items-center mx-0">
-            <div className="col-auto ps-0">
-              <div className="Couponsicon">
-                <img src="assets/img/profileicon3.png" alt />
-              </div>
-            </div>
-            <div className="col ps-0">
-              <div className="coupontitle">Flash Sale: 50% Off</div>
-            </div>
-            <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
-              <a className="couponcopybtn" href="javascript:;">Copy</a>
-            </div>
-          </div>
-          <div className="Couponsdetails">Hurry, our flash sale is on! Get 50% off on select items for a limited time.</div>
-        </div>
-      </div>
-      {/* New Arrivals */}
-      <div className="col-md-6 mb-4 d-flex align-items-stretch">
-        <div className="mycouponmain">
-          <div className="row border-bottom mb-2 pb-3 align-items-center mx-0">
-            <div className="col-auto ps-0">
-              <div className="Couponsicon">
-                <img src="assets/img/profileicon3.png" alt />
-              </div>
-            </div>
-            <div className="col ps-0">
-              <div className="coupontitle">New Arrivals: Check Out W</div>
-            </div>
-            <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
-              <a className="couponcopybtn" href="javascript:;">Copy</a>
-            </div>
-          </div>
-          <div className="Couponsdetails">Explore our latest arrivals and find your new favorites before they’re gone!</div>
-        </div>
-      </div>
-      {/* Seasonal Clearance */}
-      <div className="col-md-6 mb-4 d-flex align-items-stretch">
-        <div className="mycouponmain">
-          <div className="row border-bottom mb-2 pb-3 align-items-center mx-0">
-            <div className="col-auto ps-0">
-              <div className="Couponsicon">
-                <img src="assets/img/profileicon3.png" alt />
-              </div>
-            </div>
-            <div className="col ps-0">
-              <div className="coupontitle">Seasonal Clearance: Up to 70% Off!</div>
-            </div>
-            <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
-              <a className="couponcopybtn" href="javascript:;">Copy</a>
-            </div>
-          </div>
-          <div className="Couponsdetails">Don’t miss our seasonal clearance sale with massive discounts on last season’s stock.</div>
-        </div>
-      </div>
-      {/* Loyalty Rewards */}
-      <div className="col-md-6 mb-4 d-flex align-items-stretch">
-        <div className="mycouponmain">
-          <div className="row border-bottom mb-2 pb-3 align-items-center mx-0">
-            <div className="col-auto ps-0">
-              <div className="Couponsicon">
-                <img src="assets/img/profileicon3.png" alt />
-              </div>
-            </div>
-            <div className="col ps-0">
-              <div className="coupontitle">Loyalty Rewards: Earn Points</div>
-            </div>
-            <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
-              <a className="couponcopybtn" href="javascript:;">Copy</a>
-            </div>
-          </div>
-          <div className="Couponsdetails">Sign up for our loyalty program and earn points for every dollar spent, redeemable for discounts!</div>
-        </div>
-      </div>
-    </div>
-  </div>  
-</div>
-
-
+    <>
+      <Header />
+      <div className="myprofilepage py-lg-5 py-md-4 py-4">
+        <div className="container">
+          <div className="row">
+            <ProfileSidebar />
+            <div className="col-auto profilerightcol">
+              <div className="profilerightpart">
+                <div className="row mb-md-4 mb-2 align-items-center">
+                  <div className="col">
+                    <div className="profileheadings">
+                      <h2>My Coupons</h2>
                     </div>
+                  </div>
+                  <div className="col-md-auto mt-md-0 mt-2 proflebtns">
+                    <div className="row">
+                      <div className="col-md-auto">
+                        <form className="profileheadsearch" onSubmit={(e) => e.preventDefault()}>
+                          <input 
+                            type="search" 
+                            className="form-control" 
+                            placeholder="Search coupons..." 
+                            value={searchTerm}
+                            onChange={handleSearch}
+                          />
+                        </form>
+                      </div>
+                      {/* <div className="col-md-auto mt-md-0 mt-2">
+                        <div className="dropdown filterdropdown">
+                          <button 
+                            className="btn btn-outline-secondary dropdown-toggle" 
+                            type="button" 
+                            id="dropdownMenuButton1" 
+                            data-bs-toggle="dropdown" 
+                            aria-expanded="false"
+                          >
+                            <img src="assets/img/filtyer.png" alt="filter" /> Filter
+                          </button>
+                          <ul className="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                            <li>
+                              <button 
+                                className={`dropdown-item ${filterStatus === 'all' ? 'active' : ''}`}
+                                onClick={() => handleFilterChange('all')}
+                              >
+                                All Coupons
+                              </button>
+                            </li>
+                            <li>
+                              <button 
+                                className={`dropdown-item ${filterStatus === 'valid' ? 'active' : ''}`}
+                                onClick={() => handleFilterChange('valid')}
+                              >
+                                Valid Only
+                              </button>
+                            </li>
+                            <li>
+                              <button 
+                                className={`dropdown-item ${filterStatus === 'expired' ? 'active' : ''}`}
+                                onClick={() => handleFilterChange('expired')}
+                              >
+                                Expired
+                              </button>
+                            </li>
+                          </ul>
+                        </div>
+                      </div> */}
+                    </div>
+                  </div>
                 </div>
+                
+                {filteredCoupons.length === 0 ? (
+                  <div className="text-center py-5">
+                    <h4>No coupons found</h4>
+                    <p className="text-muted">
+                      {coupons.length === 0 
+                        ? "You don't have any coupons yet." 
+                        : "Try adjusting your search or filter criteria."}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="row">
+                    {filteredCoupons.map(coupon => (
+                      <div key={coupon._id} className="col-md-6 mb-4 d-flex align-items-stretch">
+                        <div className={`mycouponmain ${coupon.isValid ? 'valid-coupon' : 'expired-coupon'}`}>
+                          <div className="row border-bottom mb-2 pb-3 align-items-center mx-0">
+                            <div className="col-auto ps-0">
+                              <div className="Couponsicon">
+                                <img src="assets/img/profileicon3.png" alt="coupon" />
+                              </div>
+                            </div>
+                            <div className="col ps-0">
+                              <div className="coupontitle">{coupon.name}</div>
+                              <div className="coupon-discount">
+                                {coupon.amount} {coupon.minOrder ? `on orders above ${coupon.minOrder}` : ''}
+                              </div>
+                            </div>
+                            <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
+                              <button 
+                                className={`couponcopybtn ${!coupon.isValid ? 'disabled' : ''}`} 
+                                onClick={() => copyCouponCode(coupon.name)}
+                                disabled={!coupon.isValid}
+                              >
+                                {coupon.isValid ? 'Copy' : 'Expired'}
+                              </button>
+                            </div>
+                          </div>
+                          <div className="Couponsdetails">
+                            <p>{coupon.description_en}</p>
+                            <div className="coupon-validity">
+                              <small>
+                                Valid: {formatDate(coupon.valid_from)} - {formatDate(coupon.valid_till)}
+                              </small>
+                            </div>
+                            {coupon.limit && (
+                              <div className="coupon-usage">
+                                <small>
+                                  {coupon.used} of {coupon.limit} used
+                                </small>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-            <Footer />
-</>
+          </div>
+        </div>
+      </div>
+      <Footer />
+    </>
   )
 }
 

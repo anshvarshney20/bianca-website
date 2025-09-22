@@ -5,120 +5,95 @@ import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { callMiddleWare } from "../httpServices/webHttpServices";
 import Products from "../Pages/Products/Products";
 
+const BASE_URL = process.env.REACT_APP_BASE_URL || ""; // update your base URL if needed
+
 const SeeAllProduct = () => {
   const { name } = useParams();
-  const [error, setError] = useState(null);
   const location = useLocation();
-  const desginerData = location?.state?.desginerData;
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [designerData, setDesignerData] = useState(location?.state?.desginerData || null);
 
+  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setNewProducts] = useState([]);
   const [attributesData, setAttributesData] = useState([]);
   const [attributeValues, setAttributeValues] = useState({});
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
   const SORT_BY_OPTIONS = [
-    {
-      id: 1,
-      name: 'New Arrivals ',
-    },
-    {
-      id: 2,
-      name: 'Name (A-Z)',
-    },
-    {
-      id: 3,
-      name: 'Name (Z-A)',
-    },
-    {
-      id: 4,
-      name: 'Price: Low to High',
-    },
-    {
-      id: 5,
-      name: 'Price: High to Low',
-    },
+    { id: 1, name: "New Arrivals" },
+    { id: 2, name: "Name (A-Z)" },
+    { id: 3, name: "Name (Z-A)" },
+    { id: 4, name: "Price: Low to High" },
+    { id: 5, name: "Price: High to Low" },
   ];
-  // Initialize selectedFilters from URL params
+
+  // ─── Filters from URL ────────────────────────────
   const [selectedFilters, setSelectedFilters] = useState(() => {
     const params = [];
     searchParams.forEach((value, key) => {
-      if (key.startsWith('filter_')) {
-        const attributeId = key.replace('filter_', '');
-        value.split(',').forEach(valueId => {
-          if (valueId) {
-            params.push({ attributeId, valueId });
-          }
+      if (key.startsWith("filter_")) {
+        const attributeId = key.replace("filter_", "");
+        value.split(",").forEach((valueId) => {
+          if (valueId) params.push({ attributeId, valueId });
         });
       }
     });
     return params;
   });
 
-  // Update URL when filters change
   useEffect(() => {
     const newParams = new URLSearchParams();
-    
-    // Group filters by attributeId
     const filtersByAttribute = {};
-    selectedFilters.forEach(filter => {
+
+    selectedFilters.forEach((filter) => {
       if (!filtersByAttribute[filter.attributeId]) {
         filtersByAttribute[filter.attributeId] = [];
       }
       filtersByAttribute[filter.attributeId].push(filter.valueId);
     });
-    
-    // Add filters to URL params
+
     Object.entries(filtersByAttribute).forEach(([attributeId, valueIds]) => {
-      newParams.set(`filter_${attributeId}`, valueIds.join(','));
+      newParams.set(`filter_${attributeId}`, valueIds.join(","));
     });
-    
+
     setSearchParams(newParams);
   }, [selectedFilters, setSearchParams]);
 
-  // Handle filter selection
   const handleFilterChange = (attributeId, valueId, isChecked) => {
-    setSelectedFilters(prev => {
-      if (isChecked) {
-        // Add filter
-        return [...prev, { attributeId, valueId }];
-      } else {
-        // Remove filter
-        return prev.filter(
-          filter => !(filter.attributeId === attributeId && filter.valueId === valueId)
-        );
-      }
-    });
-  };
-
-  // Check if a filter is selected (for checkbox checked state)
-  const isFilterSelected = (attributeId, valueId) => {
-    return selectedFilters.some(
-      filter => filter.attributeId === attributeId && filter.valueId === valueId
+    setSelectedFilters((prev) =>
+      isChecked
+        ? [...prev, { attributeId, valueId }]
+        : prev.filter(
+            (f) => !(f.attributeId === attributeId && f.valueId === valueId)
+          )
     );
   };
 
+  const isFilterSelected = (attributeId, valueId) =>
+    selectedFilters.some(
+      (f) => f.attributeId === attributeId && f.valueId === valueId
+    );
+
   // ─── Get Products ────────────────────────────
   const getSeeAllProducts = useCallback(async () => {
-    const payload = {
-      "search": "",
-      "page": 1,
-      "pageSize": 10,
-      filterIds: selectedFilters,
-      sortBy:SORT_BY_OPTIONS
-    };
-    
     try {
       setLoading(true);
       setError(null);
       const response = await callMiddleWare({
         method: "PATCH",
         endpoint: "products/getProducts",
-        data: payload,
+        data: {
+          search: "",
+          page: 1,
+          pageSize: 10,
+          filterIds: selectedFilters,
+          sortBy: SORT_BY_OPTIONS,
+        },
       });
       setNewProducts(response?.results?.products || []);
-    } catch (error) {
-      console.error("New arrivals fetch error:", error?.message);
-      setError(error?.message);
+    } catch (err) {
+      console.error("Products fetch error:", err?.message);
+      setError(err?.message);
     } finally {
       setLoading(false);
     }
@@ -134,30 +109,44 @@ const SeeAllProduct = () => {
       const attrs = response?.results?.attributes || [];
       setAttributesData(attrs);
 
-      // fetch values for each attribute
       attrs.forEach((attr) => getValues(attr._id));
-    } catch (error) {
-      console.log(error?.message);
+    } catch (err) {
+      console.error(err?.message);
     }
   };
 
-  // ─── Get Values of attribute ────────────────────────────
   const getValues = async (attributeId) => {
     try {
-      const payload = { attributeIds: [attributeId], type: attributeId };
       const response = await callMiddleWare({
         method: "PATCH",
         endpoint: "products/getValues",
-        data: payload,
+        data: { attributeIds: [attributeId], type: attributeId },
       });
       setAttributeValues((prev) => ({
         ...prev,
         [attributeId]: response?.results?.values || [],
       }));
-    } catch (error) {
-      console.log(error?.message);
+    } catch (err) {
+      console.error(err?.message);
     }
   };
+
+  // ─── Fetch Designer Fallback ────────────────────────────
+  useEffect(() => {
+    if (!designerData && name) {
+      (async () => {
+        try {
+          const response = await callMiddleWare({
+            method: "GET",
+            endpoint: `designer/${name}`,
+          });
+          setDesignerData(response?.results || null);
+        } catch (err) {
+          console.error("Designer fetch error:", err.message);
+        }
+      })();
+    }
+  }, [designerData, name]);
 
   useEffect(() => {
     getAttributes();
@@ -170,14 +159,26 @@ const SeeAllProduct = () => {
   return (
     <>
       <Header />
-      {location.pathname.startsWith("/Designer/") && (
+
+      {designerData && (
         <div className="designerbanner">
           <div className="designerimg">
-            <img src={desginerData?.cover_image} alt="Cover" />
+            <img
+              src={
+                designerData?.cover_image
+                  ? `${BASE_URL}${designerData.cover_image}`
+                  : "/images/default-cover.jpg"
+              }
+              alt="Cover"
+            />
           </div>
           <div className="designerlogo">
             <img
-              src={desginerData?.logo}
+              src={
+                designerData?.logo
+                  ? `${BASE_URL}${designerData.logo}`
+                  : "/images/default-logo.png"
+              }
               alt="Logo"
               style={{ borderRadius: "50%" }}
             />
@@ -193,7 +194,7 @@ const SeeAllProduct = () => {
               <div className="row align-items-center productpagetop">
                 <div className="col-md-12 mb-4">
                   <div className="productpagehead d-flex align-items-center">
-                    <h2>{name}</h2>{" "}
+                    <h2>{name}</h2>
                     <span>{products?.length || 0} Items</span>
                   </div>
                 </div>
@@ -204,7 +205,7 @@ const SeeAllProduct = () => {
                   <div className="sortby">
                     <span>Sort By:</span>
                     <select id="sort" className="sort-select form-select">
-                      <option value="recommended" selected>
+                      <option value="recommended" defaultValue>
                         Recommended
                       </option>
                       <option value="newest">Newest</option>
@@ -238,12 +239,19 @@ const SeeAllProduct = () => {
                               >
                                 <div className="customcheckbox">
                                   <label className="custom-checkbox">
-                                    <input 
-                                      type="checkbox" 
-                                      checked={isFilterSelected(attr._id, val._id)}
-                                      onChange={(e) => 
-                                        handleFilterChange(attr._id, val._id, e.target.checked)
-                                      } 
+                                    <input
+                                      type="checkbox"
+                                      checked={isFilterSelected(
+                                        attr._id,
+                                        val._id
+                                      )}
+                                      onChange={(e) =>
+                                        handleFilterChange(
+                                          attr._id,
+                                          val._id,
+                                          e.target.checked
+                                        )
+                                      }
                                     />
                                     <span className="checkmark" />
                                     {val?.name_en || val?.value}

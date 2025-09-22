@@ -10,6 +10,7 @@ import Banners from "./Banners";
 import BannerCategory from "./BannerCategory";
 import HomeService from "./HomeService";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
+import ChatBot from "react-chatbotify";
 
 const Homepage = () => {
   const [category, setCategory] = useState([]);
@@ -248,6 +249,42 @@ const Homepage = () => {
     getBrandList,
   ]);
 
+  const settings = {
+    isOpen: true,
+    general: {
+      primaryColor: '#42b0c5',
+      secondaryColor: '#491d8d',
+      fontFamily: 'Arial, sans-serif',
+      embedded: true
+    },
+    audio: {
+      disabled: false,
+    },
+    chatHistory: {
+      storageKey: "concepts_settings"
+    }
+    // other sections
+  };
+    const styles = {
+    headerStyle: {
+      background: '#000000ff',
+      color: '#ffffff',
+      padding: '10px',
+    },
+    chatWindowStyle: {
+      backgroundColor: '#f2f2f2',
+    },
+    // ...other styles
+  };
+    const flow = {
+    "start": {
+        message: "Hello there!",
+        path: "end"
+    },
+    "end": {
+        message: "See you, goodbye!"
+    }
+  }
   return (
     <>
       <div>
@@ -260,6 +297,8 @@ const Homepage = () => {
         <AIRecommendation products={recommendedData} loading={loading} />
         <TopDesigner fashionData={fashionData} loading={loading} />
         <HomeService />
+            <ChatBot styles={styles} flow={flow}/>
+
         <Footer />
       </div>
     </>

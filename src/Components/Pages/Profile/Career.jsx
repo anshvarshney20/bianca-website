@@ -1,188 +1,393 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Header from '../../Common/HomeComponents/Header'
 import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar'
 import Footer from '../../Common/HomeComponents/Footer'
+import { callMiddleWare } from '../../httpServices/webHttpServices'
+import { Link } from 'react-router-dom'
 
 const Career = () => {
+  const [jobs, setJobs] = useState([])
+  const [jobRequests, setJobRequests] = useState([])
+  const [loading, setLoading] = useState({
+    jobs: true,
+    requests: true
+  })
+  const [error, setError] = useState({
+    jobs: null,
+    requests: null
+  })
+  const [activeTab, setActiveTab] = useState('available-jobs')
+
+  // Fetch available jobs
+  const getCareerJobs = async () => {
+    try {
+      setLoading(prev => ({...prev, jobs: true}))
+      setError(prev => ({...prev, jobs: null}))
+      
+      const response = await callMiddleWare({
+        method: 'PATCH',
+        endpoint: '/analytics/getJobs',
+        data: {
+          "search": "",
+          "page": 1,
+          "pageSize": 10
+        }
+      })
+      
+      if (response && response.results.jobs) {
+        setJobs(response.results.jobs)
+      }
+    } catch (error) {
+      console.error('Jobs error:', error)
+      setError(prev => ({...prev, jobs: error?.message || "Failed to fetch jobs"}))
+    } finally {
+      setLoading(prev => ({...prev, jobs: false}))
+    }
+  }
+
+  // Fetch job requests
+  const getJobRequests = async () => {
+    try {
+      setLoading(prev => ({...prev, requests: true}))
+      setError(prev => ({...prev, requests: null}))
+      
+      const response = await callMiddleWare({
+        method: 'PATCH',
+        endpoint: '/analytics/getJobRequests'
+      })
+      
+      if (response.results && response.results.jobs) {
+        setJobRequests(response.results.jobs)
+      }
+    } catch (error) {
+      console.error('Job requests error:', error)
+      setError(prev => ({...prev, requests: error?.message || "Failed to fetch job requests"}))
+    } finally {
+      setLoading(prev => ({...prev, requests: false}))
+    }
+  }
+
+  useEffect(() => {
+    getCareerJobs()
+    
+    // Only fetch job requests when the tab is active
+    if (activeTab === 'my-job-requests') {
+      getJobRequests()
+    }
+  }, [activeTab])
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab)
+  }
+
+  // Function to get job type class based on mode
+  const getJobTypeClass = (mode) => {
+    switch (mode) {
+      case 'remote': return 'Remote'
+      case 'hybrid': return 'Hybrid'
+      case 'onsite': return 'On-site'
+      default: return 'Full time'
+    }
+  }
+
+  // Function to get status badge class
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case 'Accepted': return 'requestacceptet'
+      case 'Interviewing': return 'requestacceptet interviewing'
+      case 'Rejected': return 'requestacceptet rejected'
+      default: return 'requestacceptet'
+    }
+  }
+
+  // Format date for display
+  const formatDate = (dateString) => {
+    const options = { day: 'numeric', month: 'long', year: 'numeric' }
+    return new Date(dateString).toLocaleDateString('en-US', options)
+  }
+
+  // Skeleton loading component for jobs
+  const JobSkeleton = () => (
+    <div className="col-md-6 mb-3">
+      <div className="careersbox position-relative d-block skeleton-container">
+        <div className="skeleton-text" style={{width: '70%', height: '24px'}}></div>
+        <div className="skeleton-text mt-2" style={{width: '50%', height: '18px'}}></div>
+        <div className="d-flex mt-3">
+          <div className="skeleton-pill me-2" style={{width: '80px', height: '28px'}}></div>
+          <div className="skeleton-pill" style={{width: '80px', height: '28px'}}></div>
+        </div>
+      </div>
+    </div>
+  )
+
+  // Skeleton loading component for job requests
+  const JobRequestSkeleton = () => (
+    <div className="col-md-6 mb-3">
+      <div className="careersbox position-relative d-block skeleton-container">
+        <div className="skeleton-pill mb-2" style={{width: '100px', height: '24px'}}></div>
+        <div className="skeleton-text" style={{width: '80%', height: '24px'}}></div>
+        <div className="skeleton-text mt-2" style={{width: '60%', height: '18px'}}></div>
+      </div>
+    </div>
+  )
+
+  // Job item component
+  const JobItem = ({ job }) => (
+    <div className="col-md-6 mb-3">
+      <Link to={`/Career/${job._id}`} className="careersbox position-relative d-block">
+        <div className="carreerpost">{job.profile_en || "Position"}</div>
+        <div className="location">Location: <span>{job.location || "Not specified"}</span></div>
+        <div className="d-flex mt-3">
+          <div className="jobtype">Full time</div>
+          <div className="jobtype">{getJobTypeClass(job.mode)}</div>
+        </div>
+        {/* Expiration badge logic can be added here based on job data */}
+      </Link>
+    </div>
+  )
+
+  // Job request item component
+  const JobRequestItem = ({ request }) => (
+    <div className="col-md-6 mb-3">
+      <div className="careersbox position-relative d-block">
+        <div className={getStatusBadgeClass(request.status)}>{request.status}</div>
+        <div className="carreerpost">{request.jobId?.profile_en || "Position not specified"}</div>
+        <div className="location">Applied: <span>{formatDate(request.appliedDate || new Date())}</span></div>
+        <div className="mt-2">
+          <small className="text-muted">Request ID: {request._id}</small>
+        </div>
+      </div>
+    </div>
+  )
+
   return (
-<>
-  <Header />
-            <div className="myprofilepage py-lg-5 py-md-4 py-4">
-                <div className="container">
-                    <div className="row">
-                        <ProfileSidebar />
-   <div className="col-auto profilerightcol">
-  <div className="profilerightpart">
-    <div className="row mb-md-4 mb-2 align-items-center">
-      <div className="col">
-        <div className="profileheadings">
-          <h2>Careers</h2>
-          <p>Unlock endless opportunities to learn, grow, and build a successful.</p>
-        </div>
-      </div>
-    </div>
-    <div className="row">
-      <div className="careerstabs">
-        <nav>
-          <div className="nav nav-tabs" id="nav-tab" role="tablist">
-            <button className="nav-link active" id="nav-home1-tab" data-bs-toggle="tab" data-bs-target="#nav-home1" type="button" role="tab" aria-controls="nav-home1" aria-selected="true">Available Jobs</button>
-            <button className="nav-link" id="nav-profile1-tab" data-bs-toggle="tab" data-bs-target="#nav-profile1" type="button" role="tab" aria-controls="nav-profile1" aria-selected="false">My Job Request</button> 
-          </div>
-        </nav>
-        <div className="tab-content mt-4" id="nav-tabContent">
-          <div className="tab-pane fade show active" id="nav-home1" role="tabpanel" aria-labelledby="nav-home1-tab">
-            <div className="row">
-              {/* Senior Product Designer */}
-              <div className="col-md-6 mb-3">
-                <a href="career-details.html" className="careersbox position-relative d-block">
-                  <div className="carreerpost">Senior Product Designer</div>
-                  <div className="location">Location: <span>Qatar</span></div>
-                  <div className="d-flex mt-3">
-                    <div className="jobtype">Full time</div>
-                    <div className="jobtype">Remote</div>
+    <>
+      <Header />
+      <div className="myprofilepage py-lg-5 py-md-4 py-4">
+        <div className="container">
+          <div className="row">
+            <ProfileSidebar />
+            <div className="col-auto profilerightcol">
+              <div className="profilerightpart">
+                <div className="row mb-md-4 mb-2 align-items-center">
+                  <div className="col">
+                    <div className="profileheadings">
+                      <h2>Careers</h2>
+                      <p>Unlock endless opportunities to learn, grow, and build a successful career.</p>
+                    </div>
                   </div>
-                </a>
-              </div>
-              {/* Senior Product Designer with Expires Soon */}
-              <div className="col-md-6 mb-3">
-                <a href="career-details.html" className="careersbox position-relative d-block">
-                  <div className="carreerpost">Senior Product Designer</div>
-                  <div className="location">Location: <span>Qatar</span></div>
-                  <div className="d-flex mt-3">
-                    <div className="jobtype">Full time</div>
-                    <div className="jobtype">Remote</div>
-                  </div>
-                  <span className="badge bg-warning text-dark position-absolute"><img src="assets/img/info.png" alt /> Expires Soon</span>
-                </a>
-              </div>
-              {/* Junior UX Researcher */}
-              <div className="col-md-6 mb-3">
-                <a href="career-details.html" className="careersbox position-relative d-block">
-                  <div className="carreerpost">Junior UX Researcher</div>
-                  <div className="location">Location: <span>Canada</span></div>
-                  <div className="d-flex mt-3">
-                    <div className="jobtype">Part time</div>
-                    <div className="jobtype">On-site</div>
-                  </div>
-                </a>
-              </div>
-              {/* Lead UI Developer */}
-              <div className="col-md-6 mb-3">
-                <a href="career-details.html" className="careersbox position-relative d-block">
-                  <div className="carreerpost">Lead UI Developer</div>
-                  <div className="location">Location: <span>Germany</span></div>
-                  <div className="d-flex mt-3">
-                    <div className="jobtype">Full time</div>
-                    <div className="jobtype">Hybrid</div>
-                  </div>
-                </a>
-              </div>
-              {/* Graphic Designer with Expires Soon */}
-              <div className="col-md-6 mb-3">
-                <a href="career-details.html" className="careersbox position-relative d-block">
-                  <div className="carreerpost">Graphic Designer</div>
-                  <div className="location">Location: <span>USA</span></div>
-                  <div className="d-flex mt-3">
-                    <div className="jobtype">Contract</div>
-                    <div className="jobtype">Remote</div>
-                  </div>
-                  <span className="badge bg-warning text-dark position-absolute"><img src="assets/img/info.png" alt />Expires Soon</span>
-                </a>
-              </div>
-              {/* Senior Product Manager with Applied */}
-              <div className="col-md-6 mb-3">
-                <a href="career-details.html" className="careersbox position-relative d-block">
-                  <div className="carreerpost">Senior Product Manager</div>
-                  <div className="location">Location: <span>Australia</span></div>
-                  <div className="d-flex mt-3">
-                    <div className="jobtype">Full time</div>
-                    <div className="jobtype">On-site</div>
-                  </div>
-                  <span className="badge bg-success position-absolute"><img src="assets/img/tickkk.png" alt /> Applied</span>
-                </a>
-              </div>
-              {/* UX/UI Designer */}
-              <div className="col-md-6 mb-3">
-                <a href="career-details.html" className="careersbox position-relative d-block">
-                  <div className="carreerpost">UX/UI Designer</div>
-                  <div className="location">Location: <span>UK</span></div>
-                  <div className="d-flex mt-3">
-                    <div className="jobtype">Freelance</div>
-                    <div className="jobtype">Remote</div>
-                  </div>
-                </a>
-              </div>
-              {/* Data Analyst */}
-              <div className="col-md-6 mb-3">
-                <a href="career-details.html" className="careersbox position-relative d-block">
-                  <div className="carreerpost">Data Analyst</div>
-                  <div className="location">Location: <span>Singapore</span></div>
-                  <div className="d-flex mt-3">
-                    <div className="jobtype">Full time</div>
-                    <div className="jobtype">On-site</div>
-                  </div>
-                </a>
-              </div>
-            </div>
-          </div>
-          <div className="tab-pane fade" id="nav-profile1" role="tabpanel" aria-labelledby="nav-profile1-tab">
-            <div className="row">
-              <div className="col-md-6 mb-3">
-                <a href="#" className="careersbox position-relative d-block">
-                  <div className="requestacceptet">Accepted</div>
-                  <div className="carreerpost">Senior Product Manager</div>
-                  <div className="location">Applied: <span>20 July, 2025</span></div>
-                </a>
-              </div>
-              <div className="col-md-6 mb-3">
-                <a href="#" className="careersbox position-relative d-block">
-                  <div className="requestacceptet">Accepted</div>
-                  <div className="carreerpost">Senior Product Manager</div>
-                  <div className="location">Applied: <span>20 July, 2025</span></div>
-                </a>
-              </div>
-              <div className="col-md-6 mb-3">
-                <a href="#" className="careersbox position-relative d-block">
-                  <div className="requestacceptet">Accepted</div>
-                  <div className="carreerpost">Junior Product Designer</div>
-                  <div className="location">Applied: <span>20 July, 2025</span></div>
-                </a>
-              </div>
-              <div className="col-md-6 mb-3">
-                <a href="#" className="careersbox position-relative d-block">
-                  <div className="requestacceptet">Interviewing</div>
-                  <div className="carreerpost">Mid-level UX Designer</div>
-                  <div className="location">Applied: <span>20 July, 2025</span></div>
-                </a>
-              </div>
-              {/* Lead UX Researcher */}
-              <div className="col-md-6 mb-3">
-                <a href="#" className="careersbox position-relative d-block">
-                  <div className="requestacceptet">Accepted</div>
-                  <div className="carreerpost">Lead UX Researcher</div>
-                  <div className="location">Applied: <span>20 July, 2025</span></div>
-                </a>
-              </div>
-              {/* Product Marketing Specialist */}
-              <div className="col-md-6 mb-3">
-                <a href="#" className="careersbox position-relative d-block">
-                  <div className="requestacceptet">Accepted</div>
-                  <div className="carreerpost">Product Marketing Specialist</div>
-                  <div className="location">Applied: <span>20 July, 2025</span></div>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-  </div>
                 </div>
+                <div className="row">
+                  <div className="careerstabs">
+                    <nav>
+                      <div className="nav nav-tabs" id="nav-tab" role="tablist">
+                        <button 
+                          className={`nav-link ${activeTab === 'available-jobs' ? 'active' : ''}`}
+                          onClick={() => handleTabChange('available-jobs')}
+                          type="button"
+                        >
+                          Available Jobs
+                        </button>
+                        <button 
+                          className={`nav-link ${activeTab === 'my-job-requests' ? 'active' : ''}`}
+                          onClick={() => handleTabChange('my-job-requests')}
+                          type="button"
+                        >
+                          My Job Requests
+                        </button>
+                      </div>
+                    </nav>
+                    
+                    <div className="tab-content mt-4" id="nav-tabContent">
+                      {/* Available Jobs Tab */}
+                      <div 
+                        className={`tab-pane fade ${activeTab === 'available-jobs' ? 'show active' : ''}`} 
+                        role="tabpanel"
+                      >
+                        {error.jobs ? (
+                          <div className="alert alert-danger" role="alert">
+                            {error.jobs}
+                            <button 
+                              className="btn btn-sm btn-outline-danger ms-3"
+                              onClick={getCareerJobs}
+                            >
+                              Try Again
+                            </button>
+                          </div>
+                        ) : loading.jobs ? (
+                          <div className="row">
+                            {[...Array(6)].map((_, index) => (
+                              <JobSkeleton key={index} />
+                            ))}
+                          </div>
+                        ) : jobs.length > 0 ? (
+                          <div className="row">
+                            {jobs.map(job => (
+                              <JobItem key={job._id} job={job} />
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-5">
+                            <h4>No jobs available at the moment</h4>
+                            <p>Please check back later for new opportunities.</p>
+                          </div>
+                        )}
+                      </div>
+                      
+                      {/* My Job Requests Tab */}
+                      <div 
+                        className={`tab-pane fade ${activeTab === 'my-job-requests' ? 'show active' : ''}`} 
+                        role="tabpanel"
+                      >
+                        {error.requests ? (
+                          <div className="alert alert-danger" role="alert">
+                            {error.requests}
+                            <button 
+                              className="btn btn-sm btn-outline-danger ms-3"
+                              onClick={getJobRequests}
+                            >
+                              Try Again
+                            </button>
+                          </div>
+                        ) : loading.requests ? (
+                          <div className="row">
+                            {[...Array(4)].map((_, index) => (
+                              <JobRequestSkeleton key={index} />
+                            ))}
+                          </div>
+                        ) : jobRequests.length > 0 ? (
+                          <div className="row">
+                            {jobRequests.map(request => (
+                              <JobRequestItem key={request._id} request={request} />
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-5">
+                            <h4>No job applications yet</h4>
+                            <p>Apply to jobs to see your applications here.</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <Footer />
-</>
+          </div>
+        </div>
+      </div>
+      <Footer />
+      
+      <style jsx>{`
+        .skeleton-container {
+          padding: 20px;
+          border-radius: 8px;
+          background-color: #fff;
+        }
+        
+        .skeleton-text {
+          background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+          background-size: 200% 100%;
+          animation: loading 1.5s infinite;
+          border-radius: 4px;
+        }
+        
+        .skeleton-pill {
+          background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+          background-size: 200% 100%;
+          animation: loading 1.5s infinite;
+          border-radius: 20px;
+        }
+        
+        .requestacceptet {
+          display: inline-block;
+          padding: 4px 12px;
+          background-color: #d4edda;
+          color: #155724;
+          border-radius: 4px;
+          font-size: 12px;
+          margin-bottom: 10px;
+        }
+        
+        .requestacceptet.interviewing {
+          background-color: #fff3cd;
+          color: #856404;
+        }
+        
+        .requestacceptet.rejected {
+          background-color: #f8d7da;
+          color: #721c24;
+        }
+        
+        @keyframes loading {
+          0% {
+            background-position: 200% 0;
+          }
+          100% {
+            background-position: -200% 0;
+          }
+        }
+        
+        .careersbox {
+          padding: 20px;
+          border: 1px solid #e0e0e0;
+          border-radius: 8px;
+          transition: all 0.3s ease;
+          color: #333;
+          text-decoration: none;
+          display: block;
+          background-color: #fff;
+          height: 100%;
+        }
+        
+        .careersbox:hover {
+          box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+          transform: translateY(-2px);
+          color: #333;
+          text-decoration: none;
+        }
+        
+        .carreerpost {
+          font-size: 18px;
+          font-weight: 600;
+          margin-bottom: 8px;
+        }
+        
+        .location {
+          color: #666;
+          font-size: 14px;
+        }
+        
+        .jobtype {
+          padding: 4px 12px;
+          background-color: #f0f0f0;
+          border-radius: 20px;
+          font-size: 12px;
+          margin-right: 8px;
+        }
+        
+        .nav-tabs {
+          border-bottom: 1px solid #dee2e6;
+        }
+        
+        .nav-tabs .nav-link {
+          color: #666;
+          font-weight: 500;
+          border: none;
+          padding: 10px 20px;
+        }
+        
+        .nav-tabs .nav-link.active {
+          color: #0d6efd;
+          border-bottom: 3px solid #0d6efd;
+          background: transparent;
+        }
+        
+        .nav-tabs .nav-link:not(.active):hover {
+          border-bottom: 3px solid #dee2e6;
+        }
+      `}</style>
+    </>
   )
 }
 

@@ -4,13 +4,14 @@ import Header from '../../Common/HomeComponents/Header';
 import Footer from '../../Common/HomeComponents/Footer';
 import { useDispatch } from 'react-redux';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
+import { Link } from 'react-router-dom';
 
 const MyOrders = () => {
     const dispatch = useDispatch();
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    
+    const [] = useState(false)
     const getOrders = async () => { 
         try {
             setLoading(true);
@@ -20,8 +21,8 @@ const MyOrders = () => {
                 data: { page: 1, pageSize: 10 }
             });
             
-            if (response.data && response.data.orders) {
-                setOrders(response.data.orders);
+            if (response && response.results.orders) {
+                setOrders(response.results.orders);
             }
         } catch (error) {
             console.error("Error fetching orders:", error);
@@ -241,7 +242,7 @@ const MyOrders = () => {
                                                             </div>
                                                         </div>
                                                         <div className="orderboxbotom">
-                                                            <a href={`order-details.html?id=${order._id}`} className="orderdetailsmain">
+                                                            <Link to={`/OrderDetails/${order._id}`} className="orderdetailsmain">
                                                                 <div className="orderimgg">
                                                                     <img src={getProductImage(firstProduct)} alt={firstProduct?.productId?.name_en} />
                                                                 </div>
@@ -267,7 +268,7 @@ const MyOrders = () => {
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                            </a>
+                                                            </Link>
                                                             {(statusInfo.status === "Out for delivery") && (
                                                                 <div className="cancelorderbtns mt-3">
                                                                     <a href={`cancel-order.html?id=${order._id}`}>Cancel Order</a>

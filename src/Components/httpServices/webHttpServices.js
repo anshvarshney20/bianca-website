@@ -33,7 +33,7 @@ console.log(deviceId)
         })
         .catch((error) => {
             if (error?.response?.status === 401 || error?.response?.status === 403) { // ✅ fixed check
-                localStorage.removeItem("bianca_web_token");
+                // localStorage.removeItem("bianca_web_token");
 
                 Swal.fire({
                     theme: "dark",
@@ -46,7 +46,7 @@ console.log(deviceId)
                     timer: 3000,
                 });
 
-                window.location.href = "/"; 
+                // window.location.href = "/"; 
                 return;
             }
 

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useSelector } from 'react-redux';
 import Footer from '../../Common/HomeComponents/Footer';
 import CartHeader from '../../Common/HomeComponents/CartHeader';
@@ -13,21 +13,21 @@ const Cart = () => {
     cartState: state?.commonSlice?.cartState,
     profile: state?.commonSlice?.profile,
     isLoading: state?.commonSlice?.isLoading,
-   screenState: state.commonSlice?.screenState || 'Cart', // <-- corrected
+    screenState: state.commonSlice?.screenState || 'Cart', // <-- corrected
   }));
 
   // Normalize: handle either a string ('Cart') or an array like ['Cart', ...]
-
+  const [couponApplicable, setCoupleApplicable] = useState(null)
   console.log("screenState (raw):", screenState);
 
   return (
     <>
       <CartHeader />
-      {screenState === "Cart" && <CartProfile />}
-      {screenState === "Address" && <Address />}
-      {screenState === "Payment" && <Payment />}
-            {screenState === "Confirmation" && <OrderConfirm />}
-                        {screenState === "Failed" && <OrderConfirm />}
+      {screenState === "Cart" && <CartProfile  setCoupleApplicable={setCoupleApplicable} couponApplicable={couponApplicable}/>}
+      {screenState === "Address" && <Address  setCoupleApplicable={setCoupleApplicable} couponApplicable={couponApplicable} />}
+      {screenState === "Payment" && <Payment  setCoupleApplicable={setCoupleApplicable} couponApplicable={couponApplicable} />}
+      {screenState === "Confirmation" && <OrderConfirm setCoupleApplicable={setCoupleApplicable} couponApplicable={couponApplicable} />}
+      {screenState === "Failed" && <OrderConfirm  setCoupleApplicable={setCoupleApplicable} couponApplicable={couponApplicable} />}
       <Footer />
     </>
   );
