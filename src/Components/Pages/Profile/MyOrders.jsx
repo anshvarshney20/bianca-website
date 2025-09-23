@@ -5,12 +5,14 @@ import Footer from '../../Common/HomeComponents/Footer';
 import { useDispatch } from 'react-redux';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import { Link } from 'react-router-dom';
+import OrderCancel from './OrderCancel';
 
-const MyOrders = () => {
+    const MyOrders = () => {
     const dispatch = useDispatch();
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [cancelOrder,setCancelOrder] = useState(false)
     const [] = useState(false)
     const getOrders = async () => { 
         try {
@@ -147,6 +149,10 @@ const MyOrders = () => {
                 <div className="container">
                     <div className="row">
                         <ProfileSidebar />
+                         {
+              cancelOrder ? (
+<OrderCancel/>  
+              ) : (
                         <div className="col-auto profilerightcol">
                             <div className="profilerightpart ordersbg">
                                 <div className="row mb-4 align-items-center">
@@ -271,7 +277,7 @@ const MyOrders = () => {
                                                             </Link>
                                                             {(statusInfo.status === "Out for delivery") && (
                                                                 <div className="cancelorderbtns mt-3">
-                                                                    <a href={`cancel-order.html?id=${order._id}`}>Cancel Order</a>
+                                                                    <a onClick={()=>setCancelOrder(true)} style={{cursor:'pointer'}}>Cancel Order</a>
                                                                 </div>
                                                             )}
                                                             {(statusInfo.status === "Delivered") && (
@@ -339,6 +345,7 @@ const MyOrders = () => {
                                 )}
                             </div>
                         </div>
+              )}
                     </div>
                 </div>
             </div>

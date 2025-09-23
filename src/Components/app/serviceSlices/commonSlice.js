@@ -154,7 +154,8 @@ const initialState = {
   wishState: [],
   cartState: 0, // Fixed: removed duplicate property
   giftCards: [],
-  screenState: 'Cart'
+  screenState: 'Cart',
+  appliedCoupon: null,
 };
 
 // ─── SLICE ─────────────────────────────────────────────────
@@ -174,10 +175,14 @@ const commonSlice = createSlice({
       state.cartState = 0;
       state.giftCards = [];
       state.screenState = 'Cart';
+      state.appliedCoupon = null;
     },
     setScreenState: (state, action) => {
       state.screenState = action.payload;
     },
+    setAppliedCoupon: (state, action) => {
+   state.appliedCoupon = action.payload;  // set or clear applied coupon
+   },
   },
   extraReducers: (builder) => {
     addAsyncThunkHandlers(builder, getAddress, "address");
@@ -199,5 +204,5 @@ const commonSlice = createSlice({
 
 // ─── EXPORTS ───────────────────────────────────────────────
 
-export const { logoutProfile, setScreenState } = commonSlice.actions;
+export const { logoutProfile, setScreenState ,setAppliedCoupon } = commonSlice.actions;
 export default commonSlice.reducer;

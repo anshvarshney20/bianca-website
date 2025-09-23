@@ -182,7 +182,7 @@ dispatch(getCart())
                 }
               </div>
 
-            <Coupons setCoupleApplicable={setCoupleApplicable}/>
+            <Coupons/>
             </div>
           </div>
         </div>

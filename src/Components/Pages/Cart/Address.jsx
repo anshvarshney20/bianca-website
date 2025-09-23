@@ -11,7 +11,7 @@ import { parsePhoneNumberFromString } from "libphonenumber-js";
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 
-const Address = () => {
+const Address = ({setCoupleApplicable}) => {
   const dispatch = useDispatch();
   const [crud, setCrud] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
@@ -271,7 +271,7 @@ const handleEditAddress = (item) => {
               </div>
             </div>
 
-            <Coupons  selectedAddress={selectedAddress} makeDefaultAddress={makeDefaultAddress}/>
+            <Coupons  selectedAddress={selectedAddress} makeDefaultAddress={makeDefaultAddress} />
           </div>
         </div>
       </div>

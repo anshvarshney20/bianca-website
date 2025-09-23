@@ -1,36 +1,39 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getCart, setScreenState } from "../../app/serviceSlices/commonSlice";
+import {
+  setAppliedCoupon,
+  setScreenState,
+} from "../../app/serviceSlices/commonSlice";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
+import { Link } from "react-router-dom";
 
 const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) => {
   const [coupons, setCoupons] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [applyingCoupon, setApplyingCoupon] = useState(null);
+
   const dispatch = useDispatch();
-  const { cartState, screenState } = useSelector((state) => ({
+  const { cartState, screenState, couponApplication } = useSelector((state) => ({
     cartState: state?.commonSlice?.cartState,
     screenState: state?.commonSlice?.screenState || "Cart",
+    couponApplication: state?.commonSlice?.appliedCoupon,
   }));
+  const cartProducts = Array.isArray(cartState?.carts?.products) ? cartState?.carts?.products : [];
+  // Cart values
+  const subtotal = cartState?.carts?.price || 0;
+  const discounts = cartState?.carts?.discountPrice || 0;
+  const tax = cartState?.carts?.taxPrice || 0;
 
-  const subtotal = cartState?.carts?.price;
-  const discounts = cartState?.carts?.discountPrice;
-  const tax = cartState?.carts?.taxPrice;
-  const grandTotal = subtotal - discounts + tax;
-
+  // Helpers
   const formatPrice = (n) => (Number(n) ? Number(n).toFixed(2) : "0.00");
 
-  // Format date for display
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
+  const formatDate = (dateString) =>
+    new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
-  };
 
-  // Check if coupon is currently valid
   const isCouponValid = (coupon) => {
     const now = new Date();
     const validFrom = new Date(coupon.valid_from);
@@ -38,31 +41,31 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
     return now >= validFrom && now <= validTill && coupon.status === true;
   };
 
-  // Check if coupon meets minimum order requirement
-  const meetsMinimumOrder = (coupon) => {
-    return grandTotal >= coupon.minOrder;
-  };
+  const meetsMinimumOrder = (coupon) => subtotal >= coupon.minOrder;
 
-  // Calculate discount amount for display
   const getDiscountDisplay = (coupon) => {
-    if (coupon.type === "Percentage") {
-      return `${coupon.percentage}% OFF`;
-    } else if (coupon.type === "Fixed") {
-      return `$${coupon.amount} OFF`;
-    }
+    if (coupon.type === "Percentage") return `${coupon.percentage}% OFF`;
+    if (coupon.type === "Fixed") return `$${coupon.amount} OFF`;
     return "Discount";
   };
 
-  // Get discount value for calculation
-  const getDiscountValue = (coupon) => {
+  function getDiscountValue(coupon) {
     if (coupon.type === "Percentage") {
-      return (grandTotal * coupon.percentage) / 100;
-    } else if (coupon.type === "Fixed") {
+      return ((subtotal - discounts) * coupon.percentage) / 100;
+    }
+    if (coupon.type === "Fixed") {
       return coupon.amount;
     }
     return 0;
-  };
+  }
 
+  // Derived values
+  const couponDiscount = couponApplication
+    ? getDiscountValue(couponApplication)
+    : 0;
+  const grandTotal = subtotal - discounts - couponDiscount + tax;
+
+  // API calls
   const getAllCoupons = async () => {
     try {
       setLoading(true);
@@ -81,36 +84,32 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
 
   const handleApplyCoupon = async (coupon) => {
     try {
-      // Frontend validation
       if (!isCouponValid(coupon)) {
         alert("This coupon is expired or invalid.");
         return;
       }
-
       if (!meetsMinimumOrder(coupon)) {
-        alert(`Minimum order amount of $${coupon.minOrder} required for this coupon.`);
+        alert(`Minimum order of $${coupon.minOrder} required.`);
         return;
       }
 
       setApplyingCoupon(coupon._id);
-      
-      // Backend validation
+
       const validationResponse = await callMiddleWare({
-        method: 'POST',
-        endpoint: 'products/checkValidCoupon',
+        method: "POST",
+        endpoint: "products/checkValidCoupon",
         data: {
           name: coupon.name,
-          // cartId: cartState?.carts?._id,
-          amount: grandTotal
-        }
+          amount: subtotal - discounts + tax,
+        },
       });
-dispatch(getCart())
-      if (validationResponse?.success) {
-        // Apply coupon to cart
-       setAppliedCoupon(coupon._id);
-          setCoupleApplicable(coupon._id);
-          console.log("Coupon applied successfully:", coupon.name);
-          
+
+      if (!validationResponse?.error) {
+        dispatch(setAppliedCoupon(coupon));
+        setCoupleApplicable(coupon._id);
+        console.log("Coupon applied:", coupon.name);
+      } else {
+        alert("This coupon is not valid for your current order.");
       }
     } catch (error) {
       console.error("Error applying coupon:", error);
@@ -122,19 +121,12 @@ dispatch(getCart())
 
   const handleRemoveCoupon = async () => {
     try {
-      const response = await callMiddleWare({
-        method: 'POST',
-        endpoint: 'products/removeCoupon',
-        data: {
-          cartId: cartState?.carts?._id
-        }
-      });
 
-      if (response?.success) {
-        setAppliedCoupon(null);
-        setCoupleApplicable(null);
-        console.log("Coupon removed successfully");
-      }
+
+      dispatch(setAppliedCoupon(null));
+      setCoupleApplicable(null);
+      console.log("Coupon removed successfully");
+
     } catch (error) {
       console.error("Error removing coupon:", error);
       alert("Error removing coupon. Please try again.");
@@ -142,23 +134,17 @@ dispatch(getCart())
   };
 
   const handleToggleCoupon = async (coupon) => {
-    if (appliedCoupon === coupon._id) {
+    if (couponApplication?._id === coupon._id) {
       await handleRemoveCoupon();
     } else {
       await handleApplyCoupon(coupon);
     }
   };
 
+  // lifecycle
   useEffect(() => {
     getAllCoupons();
   }, []);
-
-  useEffect(() => {
-    if (cartState?.carts?.appliedCoupon) {
-      setAppliedCoupon(cartState.carts.appliedCoupon._id);
-      setCoupleApplicable(cartState.carts.appliedCoupon._id);
-    }
-  }, [cartState?.carts?.appliedCoupon]);
 
   return (
     <>
@@ -177,19 +163,18 @@ dispatch(getCart())
               </a>
             </div>
             <div className="col-md-12">
-              {/* Applied Coupon Summary */}
-              {appliedCoupon && (
+              {couponApplication && (
                 <div className="applied-coupon-info mb-3 p-3 bg-light rounded">
                   <div className="d-flex justify-content-between align-items-center">
                     <div>
                       <strong>Applied Coupon: </strong>
-                      {coupons.find(c => c._id === appliedCoupon)?.name}
+                      {couponApplication?.name}
                       <br />
                       <small className="text-success">
-                        {getDiscountDisplay(coupons.find(c => c._id === appliedCoupon))}
+                        {getDiscountDisplay(couponApplication)}
                       </small>
                     </div>
-                    <button 
+                    <button
                       className="btn btn-sm btn-outline-danger"
                       onClick={handleRemoveCoupon}
                     >
@@ -198,8 +183,8 @@ dispatch(getCart())
                   </div>
                 </div>
               )}
-              
-              <a className="couponbtns row align-items-center" href="#">
+              <a className="couponbtns row align-items-center" href="#" data-bs-toggle="modal"
+                data-bs-target="#coupon">
                 <div className="col d-flex align-items-center">
                   <img src="assets/img/coupon.png" alt="" />
                   <span>Apply Coupons</span>
@@ -212,17 +197,109 @@ dispatch(getCart())
           </div>
         </div>
 
+        {/* Price Details */}
+   {
+    screenState == "Payment" ? (
+          ""
+    ):(
+       <div className="col-md-12 mb-3">
+          {/* Render cart items from cartState */}
+          {cartProducts.length === 0 ? (
+            <div className="cartproductbox">
+              <div className="row">
+                <div className="col-12">
+                  <div className="text-center py-4">Your cart is empty.</div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            cartProducts.map((item) => {
+              console.log(item)
+              const pid = item?.productId || {};
+              const productId = item?.productId?._id || "";
+              const vid = item?.variantId || {};
+              const img =
+                vid?.images?.[0]?.url ||
+                pid?.images?.[0]?.url ||
+                "assets/img/cartproduct.png";
+              const name = pid?.name_en || pid?.name_ar || "Product";
+              const sku = pid?.productId || pid?._id || "";
+              const price = Number(vid?.price ?? pid?.price ?? 0);
+              const qty = Number(item?.quantity ?? vid?.quantity ?? 1);
+              const key = `${pid?._id ?? pid?.productId}-${vid?._id ?? Math.random()}`;
+
+              return (
+                <div className="cartproductbox mt-3" key={key}>
+                  <div className="row">
+                    <div className="col-md-auto mb-md-0 mb-3">
+                      <div className="cartproductimg">
+                        <img src={img} alt={name} />
+                      </div>
+                    </div>
+
+                    <div className="col mb-md-0 mb-3">
+                      <div className="cartproductcontent">
+                        <Link to={`/Product/${productId}`} className="cartproduct mb-1" href="javascript:;">{name}</Link>
+                        <span>{sku}</span>
+                        <div className="pricecart mb-1">
+                          $ {formatPrice(price)} {vid?.discountPrice ? <del>$ {formatPrice(vid.discountPrice)}</del> : null}
+                        </div>
+                        <div className="deliverytime mb-1">
+                          <img src="assets/img/cartvan.png" alt="delivery" /> 18-25 days delivery
+                        </div>
+
+                        <div className="row mt-2">
+                          <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
+                            <div className="cartselect">
+                              <select className="form-select" aria-label="Default select example" defaultValue={vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || ''} disabled>
+                                <option value="">{vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}</option>
+                                {/* Keep static options as placeholder — wiring change handlers is optional */}
+
+                              </select>
+                            </div>
+                          </div>
+
+                          <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
+                            <div className="cartselect">
+                              <select className="form-select" aria-label="Default select example" defaultValue={String(qty)} disabled>
+                                <option value="1">Qty: 01</option>
+                                <option value="2">02</option>
+                                <option value="3">03</option>
+                                <option value="4">04</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* <div className="col-md-auto">
+                                  <a className="trashbtn" onClick={() => removeCart(item)}><img src="assets/img/carttrash.png" alt="remove" o/></a>
+                                </div> */}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+    )
+   }
+
         <div className="samedesignborder mb-3">
           <div className="ordersummary">
             <div className="couponhead mb-3">Price Details</div>
             <div className="ordersummryinner">
               <div className="ordersummrytxt">
                 <strong>Subtotal</strong>
-                <span>{formatPrice(subtotal)} $ </span>
+                <span>{formatPrice(subtotal)} $</span>
               </div>
               <div className="ordersummrytxt">
                 <strong>Discounts</strong>
                 <span>-{formatPrice(discounts)} $</span>
+              </div>
+              <div className="ordersummrytxt">
+                <strong>Coupon Discount</strong>
+                <span>-{formatPrice(couponDiscount)} $</span>
               </div>
               <div className="ordersummrytxt">
                 <strong>Tax</strong>
@@ -235,7 +312,7 @@ dispatch(getCart())
             </div>
           </div>
         </div>
-
+        {/* Checkout CTA */}
         {screenState === "Cart" && (
           <div className="mt-4">
             <a
@@ -264,7 +341,6 @@ dispatch(getCart())
         className="modal fade addtocartmodal allcoupons"
         id="coupon"
         tabIndex={-1}
-        aria-labelledby="exampleModalLabel"
         aria-hidden="true"
       >
         <div className="modal-dialog modal-dialog-centered">
@@ -286,12 +362,17 @@ dispatch(getCart())
                 <div className="col-md-12 mb-3">
                   <div className="row">
                     {loading ? (
-                      // Skeleton loader
                       [...Array(4)].map((_, idx) => (
                         <div className="col-md-6 mb-3" key={idx}>
                           <div className="mycouponmain p-3 skeleton">
-                            <div className="skeleton-box mb-2" style={{ height: "20px", width: "70%" }}></div>
-                            <div className="skeleton-box" style={{ height: "14px", width: "100%" }}></div>
+                            <div
+                              className="skeleton-box mb-2"
+                              style={{ height: "20px", width: "70%" }}
+                            ></div>
+                            <div
+                              className="skeleton-box"
+                              style={{ height: "14px", width: "100%" }}
+                            ></div>
                           </div>
                         </div>
                       ))
@@ -304,18 +385,26 @@ dispatch(getCart())
                         return (
                           <div className="col-md-6 mb-3" key={coupon._id}>
                             <div
-                              className={`mycouponmain ${appliedCoupon === coupon._id ? "applied" : ""} ${!canApply ? "expired" : ""}`}
+                              className={`mycouponmain ${couponApplication?._id === coupon._id
+                                  ? "applied"
+                                  : ""
+                                } ${!canApply ? "expired" : ""}`}
                             >
                               <div className="row border-bottom mb-2 pb-3 align-items-center mx-0">
                                 <div className="col-auto ps-0">
                                   <div className="Couponsicon">
-                                    <img src="assets/img/profileicon3.png" alt="" />
+                                    <img
+                                      src="assets/img/profileicon3.png"
+                                      alt=""
+                                    />
                                   </div>
                                 </div>
                                 <div className="col ps-0">
                                   <div className="coupontitle">{coupon.name}</div>
                                   <div className="coupon-code">
-                                    <small className="text-muted">Code: <strong>{coupon.name}</strong></small>
+                                    <small className="text-muted">
+                                      Code: <strong>{coupon.name}</strong>
+                                    </small>
                                   </div>
                                   <div className="discount-badge">
                                     <span className="badge bg-success">
@@ -325,55 +414,69 @@ dispatch(getCart())
                                 </div>
                                 <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
                                   <button
-                                    className={`couponapplybtn ${applyingCoupon === coupon._id ? 'loading' : ''}`}
-                                    disabled={applyingCoupon === coupon._id || !canApply || appliedCoupon === coupon._id}
+                                    className={`couponapplybtn ${applyingCoupon === coupon._id
+                                        ? "loading"
+                                        : ""
+                                      }`}
+                                    disabled={
+                                      applyingCoupon === coupon._id ||
+                                      !canApply ||
+                                      couponApplication?._id === coupon._id
+                                    }
                                     onClick={() => handleToggleCoupon(coupon)}
                                   >
-                                    {applyingCoupon === coupon._id ? (
-                                      "Applying..."
-                                    ) : appliedCoupon === coupon._id ? (
-                                      "Applied ✓"
-                                    ) : !canApply ? (
-                                      "Cannot Apply"
-                                    ) : (
-                                      "Apply"
-                                    )}
+                                    {applyingCoupon === coupon._id
+                                      ? "Applying..."
+                                      : couponApplication?._id === coupon._id
+                                        ? "Applied ✓"
+                                        : !canApply
+                                          ? "Cannot Apply"
+                                          : "Apply"}
                                   </button>
                                 </div>
                               </div>
-                              
+
                               <div className="Couponsdetails">
-                                <div className="mb-2">{coupon.description_en}</div>
-                                
+                                <div className="mb-2">
+                                  {coupon.description_en}
+                                </div>
                                 <div className="coupon-details">
                                   <div className="detail-item">
                                     <small>
-                                      <strong>Min. Order:</strong> ${coupon.minOrder}
+                                      <strong>Min. Order:</strong> $
+                                      {coupon.minOrder}
                                       {!meetsMinOrder && (
-                                        <span className="text-danger"> (Not met)</span>
+                                        <span className="text-danger">
+                                          {" "}
+                                          (Not met)
+                                        </span>
                                       )}
                                     </small>
                                   </div>
-                                  
                                   <div className="detail-item">
                                     <small>
-                                      <strong>Valid:</strong> {formatDate(coupon.valid_from)} to {formatDate(coupon.valid_till)}
+                                      <strong>Valid:</strong>{" "}
+                                      {formatDate(coupon.valid_from)} to{" "}
+                                      {formatDate(coupon.valid_till)}
                                       {!isValid && (
-                                        <span className="text-danger"> (Expired)</span>
+                                        <span className="text-danger">
+                                          {" "}
+                                          (Expired)
+                                        </span>
                                       )}
                                     </small>
                                   </div>
-                                  
                                   <div className="detail-item">
                                     <small>
-                                      <strong>Usage:</strong> {coupon.used}/{coupon.limit} used
+                                      <strong>Usage:</strong> {coupon.used}/
+                                      {coupon.limit} used
                                     </small>
                                   </div>
-                                  
                                   {canApply && (
                                     <div className="detail-item">
                                       <small className="text-success">
-                                        <strong>You save:</strong> ${getDiscountValue(coupon).toFixed(2)}
+                                        <strong>You save:</strong> $
+                                        {getDiscountValue(coupon).toFixed(2)}
                                       </small>
                                     </div>
                                   )}
