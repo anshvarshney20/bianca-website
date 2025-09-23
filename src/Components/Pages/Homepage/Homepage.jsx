@@ -10,7 +10,7 @@ import Banners from "./Banners";
 import BannerCategory from "./BannerCategory";
 import HomeService from "./HomeService";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
-import ChatBot from "react-chatbotify";
+import ChatBot from "../../Common/HomeComponents/ChatBot";
 
 const Homepage = () => {
   const [category, setCategory] = useState([]);
@@ -297,7 +297,7 @@ const Homepage = () => {
         <AIRecommendation products={recommendedData} loading={loading} />
         <TopDesigner fashionData={fashionData} loading={loading} />
         <HomeService />
-            <ChatBot styles={styles} flow={flow}/>
+            <ChatBot/>
 
         <Footer />
       </div>

@@ -1,8 +1,21 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { logoutProfile } from "../../app/serviceSlices/commonSlice";
+import toast from "react-hot-toast";
+import { useDispatch } from "react-redux";
 
 const ProfileSidebar = () => {
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+    const handleLogout = () => {
+
+    dispatch(logoutProfile());
+    toast.success("Logout successful");
+        navigate("/Authentication");
+
+  };
   return (
+    <>  
     <div className="col-auto profileleftcol">
       <div className="mainsidebar">
         <NavLink to="/MyProfile">
@@ -82,7 +95,7 @@ const ProfileSidebar = () => {
           Help & Support
         </NavLink>
 
-        <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#Logout">
+        <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#logout">
           <span>
             <img src="/assets/img/sidebaricon12.png" alt="logout" />
           </span>
@@ -90,6 +103,34 @@ const ProfileSidebar = () => {
         </a>
       </div>
     </div>
+      <div className="modal fade commanmodal" id="logout" tabIndex={-1} aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content">
+            <div className="modal-body position-relative">
+              <div className="row">
+                <div className="col-md-12">
+                  <div className="commanmodaltop">
+                    <img src="/assets/img/logout.png" alt="Logout" />
+                    <h2>Logout Confirmation</h2>
+                    <p>Are you sure you want to log out? Logging out will end your current session.</p>
+                  </div>
+                </div>
+                <div className="col-md-12 mt-4">
+                  <div className="row">
+                    <div className="col-md-6 mb-md-0 mb-2">
+                      <a className="authbtns1" data-bs-dismiss="modal" id="close">NOT NOW</a>
+                    </div>
+                    <div className="col-md-6">
+                      <a className="authbtns2 mt-md-0 mt-2" onClick={handleLogout} style={{cursor: 'pointer'}}>LOGOUT</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </>
   );
 };
 
