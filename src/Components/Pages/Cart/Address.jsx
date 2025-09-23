@@ -33,6 +33,7 @@ const Address = () => {
     formState: { errors },
   } = useForm({
     defaultValues: {
+        _id: null, // needed for edit,
       fullName: "",
       phone: "",
       address: "",
@@ -82,6 +83,7 @@ const Address = () => {
           latitude: data.latitude,
           longitude: data.longitude,
           isDefault: false,
+          ...(crud && { addressId: data._id }) // only include when editing
         };
 
         const response = await callMiddleWare({
@@ -149,17 +151,18 @@ const Address = () => {
     }
   };
 
-  const handleEditAddress = (item) => {
-    setCrud(true);
-    setValue("fullName", item.name || "");
-    setValue("phone", `${item.countryCode}${item.phoneNumber}` || "");
-    setValue("address", item.address || "");
-    setValue("city", item.city || "");
-    setValue("zipCode", item.zipCode || "");
-    setValue("addressType", item.type || "Home");
-    setValue("latitude", item.latitude || null);
-    setValue("longitude", item.longitude || null);
-  };
+const handleEditAddress = (item) => {
+  setCrud(true);
+  setValue("_id", item._id); // <-- add this
+  setValue("fullName", item.name || "");
+  setValue("phone", `${item.countryCode}${item.phoneNumber}` || "");
+  setValue("address", item.address || "");
+  setValue("city", item.city || "");
+  setValue("zipCode", item.zipCode || "");
+  setValue("addressType", item.type || "Home");
+  setValue("latitude", item.latitude || null);
+  setValue("longitude", item.longitude || null);
+};
 
   const handleAddNewAddress = () => {
     setCrud(false);

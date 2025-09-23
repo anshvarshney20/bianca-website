@@ -22,17 +22,7 @@ const SavedAddress = () => {
   }));
 
   const allowedCountries = [
-    "tr",
-    "id",
-    "th",
-    "jo",
-    "lb",
-    "cy",
-    "pt",
-    "es",
-    "it",
-    "gr",
-    "sa",
+  
   ];
 
   const {

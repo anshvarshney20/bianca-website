@@ -4,12 +4,37 @@ import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar'
 import Footer from '../../Common/HomeComponents/Footer'
 import { useParams } from 'react-router-dom'
 import { callMiddleWare } from '../../httpServices/webHttpServices'
+import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/style.css'
+import toast from 'react-hot-toast'
 
 const CarreerDetails = () => {
     const { id } = useParams()
     const [job, setJob] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
+
+    // Form state
+    const [formData, setFormData] = useState({
+        fullName: '',
+        phoneNumber: '',
+        email: '',
+        nationality: '',
+        address: '',
+        image: null
+    })
+
+    // Validation errors state
+    const [formErrors, setFormErrors] = useState({})
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [imagePreview, setImagePreview] = useState(null)
+
+    // Regex patterns for validation
+    const validationPatterns = {
+        email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+        name: /^[a-zA-Z\s]{2,50}$/,
+        address: /^.{10,200}$/
+    }
 
     const getJobDetails = async (id) => {
         try {
@@ -33,6 +58,186 @@ const CarreerDetails = () => {
             getJobDetails(id)
         }
     }, [id])
+
+    // Form validation function
+    // Form validation function
+    const validateForm = () => {
+        const errors = {}
+
+        // Full Name validation
+        if (!formData.fullName.trim()) {
+            errors.fullName = 'Full name is required'
+        } else if (!validationPatterns.name.test(formData.fullName.trim())) {
+            errors.fullName = 'Full name should contain only letters and be 2-50 characters long'
+        }
+
+        // Phone Number validation
+        if (!formData.phoneNumber) {
+            errors.phoneNumber = 'Phone number is required'
+        } else if (formData.phoneNumber.length < 10) {
+            errors.phoneNumber = 'Please enter a valid phone number'
+        }
+
+        // Email validation
+        if (!formData.email.trim()) {
+            errors.email = 'Email is required'
+        } else if (!validationPatterns.email.test(formData.email.trim())) {
+            errors.email = 'Please enter a valid email address'
+        }
+
+        // Nationality validation
+        if (!formData.nationality) {
+            errors.nationality = 'Nationality is required'
+        }
+
+        // Address validation
+        if (!formData.address.trim()) {
+            errors.address = 'Address is required'
+        } else if (!validationPatterns.address.test(formData.address.trim())) {
+            errors.address = 'Address should be 10-200 characters long'
+        }
+
+        // Image validation (✅ make it mandatory)
+        if (!formData.image) {
+            errors.image = 'Image is required'
+        }
+
+        return errors
+    }
+
+
+    // Handle input changes
+    const handleInputChange = (e) => {
+        const { name, value } = e.target
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }))
+
+        // Clear specific field error when user starts typing
+        if (formErrors[name]) {
+            setFormErrors(prev => ({
+                ...prev,
+                [name]: ''
+            }))
+        }
+    }
+
+    // Handle phone number change
+    // Handle phone number change with country code
+    const handlePhoneChange = (value, country) => {
+        setFormData(prev => ({
+            ...prev,
+            phoneNumber: value.replace(country.dialCode, ''), // only the number part
+            countryCode: country.dialCode                     // store country code separately
+        }))
+
+        if (formErrors.phoneNumber) {
+            setFormErrors(prev => ({
+                ...prev,
+                phoneNumber: ''
+            }))
+        }
+    }
+
+    // Handle file upload
+    const handleFileUpload = (e) => {
+        const file = e.target.files[0]
+
+        if (file) {
+            // Validate file type
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
+            if (!allowedTypes.includes(file.type)) {
+                setFormErrors(prev => ({
+                    ...prev,
+                    image: 'Please upload only JPG, PNG, or GIF images'
+                }))
+                return
+            }
+
+            // Validate file size (5MB limit)
+            if (file.size > 5 * 1024 * 1024) {
+                setFormErrors(prev => ({
+                    ...prev,
+                    image: 'File size should be less than 5MB'
+                }))
+                return
+            }
+
+            // Clear image error
+            setFormErrors(prev => ({
+                ...prev,
+                image: ''
+            }))
+
+            // Set file and create preview
+            setFormData(prev => ({
+                ...prev,
+                image: file
+            }))
+
+            // Create image preview
+            const reader = new FileReader()
+            reader.onload = (e) => {
+                setImagePreview(e.target.result)
+            }
+            reader.readAsDataURL(file)
+        }
+    }
+
+    // Remove uploaded image
+    const removeImage = () => {
+        setFormData(prev => ({
+            ...prev,
+            image: null
+        }))
+        setImagePreview(null)
+        document.getElementById('uploadfile').value = ''
+    }
+
+    // Handle form submission
+    const handleFormSubmit = async (e) => {
+        e.preventDefault()
+
+        const errors = validateForm()
+        setFormErrors(errors)
+
+        if (Object.keys(errors).length === 0) {
+            setIsSubmitting(true)
+            try {
+                const submitData = new FormData()
+                submitData.append('name', formData.fullName.trim())
+                submitData.append('phone_number', formData.phoneNumber)
+                submitData.append('country_code', formData.countryCode) // ✅ added
+                submitData.append('email', formData.email.trim())
+                submitData.append('country', formData.nationality)
+                submitData.append('address', formData.address.trim())
+                submitData.append('jobId', id)
+
+                if (formData.image) {
+                    submitData.append('image', formData.image)
+                }
+
+                const response = await callMiddleWare({
+                    method: 'POST',
+                    endpoint: 'analytics/applyJob',
+                    data: submitData,
+                })
+
+                if (!response?.error) {
+                    toast.success(response?.message)
+                    document.getElementById('ccnnl').click()
+                    // success toast / modal close logic
+                }
+
+            } catch (error) {
+                console.error('Error submitting application:', error)
+                alert('Failed to submit application. Please try again.')
+            } finally {
+                setIsSubmitting(false)
+            }
+        }
+    }
 
     // Function to render skeleton loading UI
     const renderSkeleton = () => {
@@ -123,16 +328,16 @@ const CarreerDetails = () => {
                             <div className="carreerpost">{job.profile_en}</div>
                             <div className="location">Location: <span>{job.location}</span></div>
                             <div className="jobpara mt-1 border-bottom pb-2">
-                                We are looking for a talented {job.profile_en} to join our team in {job.location}. 
+                                We are looking for a talented {job.profile_en} to join our team in {job.location}.
                                 The ideal candidate will have experience in {job.jobRequirements_en} and be ready to contribute to our dynamic work environment.
                             </div>
                             <div className="jobdescription border-bottom py-3">
                                 <span>Job Description</span>
                                 <div className="jobpara mt-1">
-                                    We are seeking a highly motivated and dedicated {job.profile_en} to join our team and contribute to the growth and success of our organization. 
-                                    The ideal candidate will be responsible for handling daily tasks, managing projects efficiently, and collaborating with cross-functional teams to achieve company goals. 
-                                    This role requires excellent problem-solving abilities, strong communication skills, and a proactive approach to challenges. 
-                                    The candidate will also be expected to maintain high levels of accuracy, meet deadlines, and ensure quality in every aspect of their work. 
+                                    We are seeking a highly motivated and dedicated {job.profile_en} to join our team and contribute to the growth and success of our organization.
+                                    The ideal candidate will be responsible for handling daily tasks, managing projects efficiently, and collaborating with cross-functional teams to achieve company goals.
+                                    This role requires excellent problem-solving abilities, strong communication skills, and a proactive approach to challenges.
+                                    The candidate will also be expected to maintain high levels of accuracy, meet deadlines, and ensure quality in every aspect of their work.
                                     By joining our team, you will have the opportunity to enhance your skills, take on new challenges, and grow within a supportive and dynamic environment where your contributions will make a real impact on our success.
                                 </div>
                             </div>
@@ -193,7 +398,7 @@ const CarreerDetails = () => {
                 </div>
             </div>
             <Footer />
-            
+
             <style jsx>{`
                 .skeleton-container {
                     background: #f8f9fa;
@@ -250,160 +455,326 @@ const CarreerDetails = () => {
                         background-position: -200% 0;
                     }
                 }
+
+                .form-error {
+                    color: #dc3545;
+                    font-size: 0.875rem;
+                    margin-top: 0.25rem;
+                }
+                
+                .form-control.error {
+                    border-color: #dc3545;
+                }
+                
+                .form-select.error {
+                    border-color: #dc3545;
+                }
+
+                .image-preview-container {
+                    position: relative;
+                    display: inline-block;
+                    margin-top: 1rem;
+                }
+
+                .image-preview {
+                    width: 150px;
+                    height: 150px;
+                    object-fit: cover;
+                    border-radius: 8px;
+                    border: 2px solid #dee2e6;
+                }
+
+                .remove-image-btn {
+                    position: absolute;
+                    top: -8px;
+                    right: -8px;
+                    background: #dc3545;
+                    color: white;
+                    border: none;
+                    border-radius: 50%;
+                    width: 24px;
+                    height: 24px;
+                    font-size: 12px;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                .remove-image-btn:hover {
+                    background: #c82333;
+                }
+
+                .upload-info {
+                    font-size: 0.8rem;
+                    color: #6c757d;
+                    margin-top: 0.5rem;
+                }
+
+                .react-tel-input {
+                    width: 100%;
+                }
+
+                .react-tel-input .form-control {
+                    width: 100%;
+                    height: calc(2.25rem + 2px);
+                    padding: 0.375rem 0.75rem;
+                    font-size: 1rem;
+                    line-height: 1.5;
+                    color: #495057;
+                    background-color: #fff;
+                    background-clip: padding-box;
+                    border: 1px solid #ced4da;
+                    border-radius: 0.25rem;
+                }
+
+                .react-tel-input .form-control:focus {
+                    color: #495057;
+                    background-color: #fff;
+                    border-color: #80bdff;
+                    outline: 0;
+                    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+                }
+
+                .react-tel-input .form-control.error {
+                    border-color: #dc3545;
+                }
             `}</style>
 
-        <div className="modal fade addtocartmodal needhelpmodal" id="applyjob" tabIndex={-1} aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div className="modal-dialog modal-dialog-centered">
-    <div className="modal-content">
-      <div className="modal-body position-relative">
-        <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" />
-        <div className="row">
-          <div className="col-md-12 mb-4">
-            <div className="modalhead text-center">
-              <h2>Add Details</h2>
-              <p>Submit your updated resume and required details to complete your  job application quickly and easily.</p>
+            {/* Enhanced Modal with Validation */}
+            <div className="modal fade addtocartmodal needhelpmodal" id="applyjob" tabIndex={-1} aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div className="modal-dialog modal-dialog-centered">
+                    <div className="modal-content">
+                        <div className="modal-body position-relative">
+                            <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" id='ccnnl' />
+                            <div className="row">
+                                <div className="col-md-12 mb-4">
+                                    <div className="modalhead text-center">
+                                        <h2>Add Details</h2>
+                                        <p>Submit your updated resume and required details to complete your job application quickly and easily.</p>
+                                    </div>
+                                </div>
+                                <div className="col-md-12 mb-3">
+                                    <form className="authform row mx-0" onSubmit={handleFormSubmit}>
+                                        {/* Full Name */}
+                                        <div className="col-md-6 form-group mb-3">
+                                            <label className="labelinput" htmlFor="fullName">Full Name*</label>
+                                            <div className="position-relative">
+                                                <input
+                                                    type="text"
+                                                    name="fullName"
+                                                    className={`form-control px-3 ${formErrors.fullName ? 'error' : ''}`}
+                                                    placeholder="Enter full name"
+                                                    value={formData.fullName}
+                                                    onChange={handleInputChange}
+                                                />
+                                                {formErrors.fullName && (
+                                                    <div className="form-error">{formErrors.fullName}</div>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Mobile Number with PhoneInput */}
+                                        <div className="col-md-6 form-group mb-3">
+                                            <label className="labelinput">Mobile Number*</label>
+                                            <PhoneInput
+                                                country={'us'}
+                                                value={formData.countryCode + formData.phoneNumber}
+                                                onChange={handlePhoneChange}
+                                                inputClass={formErrors.phoneNumber ? 'error' : ''}
+                                                containerClass="react-tel-input"
+                                                enableSearch={true}
+                                                disableSearchIcon={false}
+                                            />
+
+                                            {formErrors.phoneNumber && (
+                                                <div className="form-error">{formErrors.phoneNumber}</div>
+                                            )}
+                                        </div>
+
+                                        {/* Email */}
+                                        <div className="col-md-6 form-group mb-3">
+                                            <label className="labelinput" htmlFor="email">Email Id*</label>
+                                            <div className="position-relative">
+                                                <input
+                                                    type="email"
+                                                    name="email"
+                                                    className={`form-control px-3 ${formErrors.email ? 'error' : ''}`}
+                                                    placeholder="Enter email address"
+                                                    value={formData.email}
+                                                    onChange={handleInputChange}
+                                                />
+                                                {formErrors.email && (
+                                                    <div className="form-error">{formErrors.email}</div>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Nationality */}
+                                        <div className="col-md-6 form-group mb-3">
+                                            <label className="labelinput" htmlFor="nationality">Nationality*</label>
+                                            <div className="position-relative">
+                                                <select
+                                                    name="nationality"
+                                                    className={`form-select px-3 ${formErrors.nationality ? 'error' : ''}`}
+                                                    value={formData.nationality}
+                                                    onChange={handleInputChange}
+                                                >
+                                                    <option value="">Select Nationality</option>
+                                                    <option value="afghan">Afghan</option>
+                                                    <option value="albanian">Albanian</option>
+                                                    <option value="algerian">Algerian</option>
+                                                    <option value="american">American</option>
+                                                    <option value="argentinian">Argentinian</option>
+                                                    <option value="australian">Australian</option>
+                                                    <option value="austrian">Austrian</option>
+                                                    <option value="bangladeshi">Bangladeshi</option>
+                                                    <option value="belgian">Belgian</option>
+                                                    <option value="brazilian">Brazilian</option>
+                                                    <option value="british">British</option>
+                                                    <option value="canadian">Canadian</option>
+                                                    <option value="chinese">Chinese</option>
+                                                    <option value="egyptian">Egyptian</option>
+                                                    <option value="french">French</option>
+                                                    <option value="german">German</option>
+                                                    <option value="greek">Greek</option>
+                                                    <option value="indian">Indian</option>
+                                                    <option value="indonesian">Indonesian</option>
+                                                    <option value="iranian">Iranian</option>
+                                                    <option value="iraqi">Iraqi</option>
+                                                    <option value="irish">Irish</option>
+                                                    <option value="italian">Italian</option>
+                                                    <option value="japanese">Japanese</option>
+                                                    <option value="jordanian">Jordanian</option>
+                                                    <option value="kenyan">Kenyan</option>
+                                                    <option value="kuwaiti">Kuwaiti</option>
+                                                    <option value="lebanese">Lebanese</option>
+                                                    <option value="malaysian">Malaysian</option>
+                                                    <option value="mexican">Mexican</option>
+                                                    <option value="moroccan">Moroccan</option>
+                                                    <option value="nepali">Nepali</option>
+                                                    <option value="newzealander">New Zealander</option>
+                                                    <option value="nigerian">Nigerian</option>
+                                                    <option value="pakistani">Pakistani</option>
+                                                    <option value="palestinian">Palestinian</option>
+                                                    <option value="philippine">Philippine</option>
+                                                    <option value="polish">Polish</option>
+                                                    <option value="portuguese">Portuguese</option>
+                                                    <option value="qatari">Qatari</option>
+                                                    <option value="romanian">Romanian</option>
+                                                    <option value="russian">Russian</option>
+                                                    <option value="saudi">Saudi</option>
+                                                    <option value="singaporean">Singaporean</option>
+                                                    <option value="southafrican">South African</option>
+                                                    <option value="southkorean">South Korean</option>
+                                                    <option value="spanish">Spanish</option>
+                                                    <option value="srilankan">Sri Lankan</option>
+                                                    <option value="sudanese">Sudanese</option>
+                                                    <option value="syrian">Syrian</option>
+                                                    <option value="thai">Thai</option>
+                                                    <option value="turkish">Turkish</option>
+                                                    <option value="ukrainian">Ukrainian</option>
+                                                    <option value="emirati">Emirati</option>
+                                                    <option value="vietnamese">Vietnamese</option>
+                                                    <option value="yemeni">Yemeni</option>
+                                                </select>
+                                                {formErrors.nationality && (
+                                                    <div className="form-error">{formErrors.nationality}</div>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Address */}
+                                        <div className="col-md-12 form-group mb-4">
+                                            <label className="labelinput" htmlFor="address">Address*</label>
+                                            <div className="position-relative">
+                                                <textarea
+                                                    name="address"
+                                                    className={`form-control px-3 ${formErrors.address ? 'error' : ''}`}
+                                                    placeholder="House no. Building, Street, City, Country"
+                                                    rows="3"
+                                                    value={formData.address}
+                                                    onChange={handleInputChange}
+                                                />
+                                                {formErrors.address && (
+                                                    <div className="form-error">{formErrors.address}</div>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Upload Image with Preview */}
+                                        <div className="col-md-12 form-group mb-4">
+                                            <label className="labelinput">Upload Image</label>
+                                            <div className="uploadboxmain">
+                                                <input
+                                                    type="file"
+                                                    className="d-none"
+                                                    id="uploadfile"
+                                                    accept="image/*"
+                                                    onChange={handleFileUpload}
+                                                />
+                                                <label htmlFor="uploadfile">
+                                                    <div className="text-center">
+                                                        <img src="/assets/img/upload1.png" alt="Upload" />
+                                                        <span>Upload Your Image</span>
+                                                    </div>
+                                                </label>
+                                            </div>
+                                            <div className="upload-info">
+                                                Supported formats: JPG, PNG, GIF (Max size: 5MB)
+                                            </div>
+                                            {formErrors.image && (
+                                                <div className="form-error">{formErrors.image}</div>
+                                            )}
+
+                                            {/* Image Preview */}
+                                            {imagePreview && (
+                                                <div className="image-preview-container">
+                                                    <img src={imagePreview} alt="Preview" className="image-preview" />
+                                                    <button
+                                                        type="button"
+                                                        className="remove-image-btn"
+                                                        onClick={removeImage}
+                                                        title="Remove image"
+                                                    >
+                                                        ×
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Submit Buttons */}
+                                        <div className="col-md-12 mb-0">
+                                            <div className="row justify-content-end">
+                                                <div className="col-md-3 mb-md-0 mb-2">
+                                                    <button
+                                                        type="button"
+                                                        id="ccncl"
+                                                        className="authbtns1"
+                                                        data-bs-dismiss="modal"
+                                                        disabled={isSubmitting}
+                                                    >
+                                                        CANCEL
+                                                    </button>
+                                                </div>
+                                                <div className="col-md-3">
+                                                    <button
+                                                        type="submit"
+                                                        className="authbtns2"
+                                                        disabled={isSubmitting}
+                                                    >
+                                                        {isSubmitting ? 'SUBMITTING...' : 'SUBMIT'}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
-          <div className="col-md-12 mb-3">
-            <form className="authform row mx-0" action="#">
-              <div className="col-md-6 form-group mb-3">
-                <label className="labelinput" htmlFor>Full Name*</label>
-                <div className="position-relative">
-                  <input type="text" className="form-control px-3" placeholder="Enter name" /> 
-                </div>
-              </div>
-              <div className="col-md-6 form-group mb-3">
-                <label className="labelinput" htmlFor>Mobile Number</label>
-                <div className="row">
-                  <div className="col-auto pe-0">
-                    <div className="countrycode">
-                      <select name="country_code" className="form-select" id="country_code">
-                        <option value={+91}>+91</option>
-                        <option value={+966}>+966</option>
-                        <option value={+971} selected>+971</option>
-                        <option value={+1}>+1</option>
-                        <option value={+44}>+44</option>
-                        <option value={+61}>+61</option>
-                        <option value={+81}>+81</option>
-                        <option value={+49}>+49</option>
-                        <option value={+33}>+33</option>
-                        <option value={+39}>+39</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div className="col">
-                    <div className="position-relative">
-                      <input type="text" className="form-control" placeholder="Enter here" />
-                      <img className="inputicon" src="/assets/img/phone.png" alt />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="col-md-6 form-group mb-3">
-                <label className="labelinput" htmlFor>Email Id*</label>
-                <div className="position-relative">
-                  <input type="text" className="form-control px-3" placeholder="Email Id" />
-                </div>
-              </div>
-              <div className="col-md-6 form-group mb-3">
-                <label className="labelinput" htmlFor>Nationality</label>
-                <div className="position-relative">
-                  <select className="form-select px-3">
-                    <option value>Select</option>
-                    <option value="afghan">Afghan</option>
-                    <option value="albanian">Albanian</option>
-                    <option value="algerian">Algerian</option>
-                    <option value="american">American</option>
-                    <option value="argentinian">Argentinian</option>
-                    <option value="australian">Australian</option>
-                    <option value="austrian">Austrian</option>
-                    <option value="bangladeshi">Bangladeshi</option>
-                    <option value="belgian">Belgian</option>
-                    <option value="brazilian">Brazilian</option>
-                    <option value="british">British</option>
-                    <option value="canadian">Canadian</option>
-                    <option value="chinese">Chinese</option>
-                    <option value="egyptian">Egyptian</option>
-                    <option value="french">French</option>
-                    <option value="german">German</option>
-                    <option value="greek">Greek</option>
-                    <option value="indian">Indian</option>
-                    <option value="indonesian">Indonesian</option>
-                    <option value="iranian">Iranian</option>
-                    <option value="iraqi">Iraqi</option>
-                    <option value="irish">Irish</option>
-                    <option value="italian">Italian</option>
-                    <option value="japanese">Japanese</option>
-                    <option value="jordanian">Jordanian</option>
-                    <option value="kenyan">Kenyan</option>
-                    <option value="kuwaiti">Kuwaiti</option>
-                    <option value="lebanese">Lebanese</option>
-                    <option value="malaysian">Malaysian</option>
-                    <option value="mexican">Mexican</option>
-                    <option value="moroccan">Moroccan</option>
-                    <option value="nepali">Nepali</option>
-                    <option value="newzealander">New Zealander</option>
-                    <option value="nigerian">Nigerian</option>
-                    <option value="pakistani">Pakistani</option>
-                    <option value="palestinian">Palestinian</option>
-                    <option value="philippine">Philippine</option>
-                    <option value="polish">Polish</option>
-                    <option value="portuguese">Portuguese</option>
-                    <option value="qatari">Qatari</option>
-                    <option value="romanian">Romanian</option>
-                    <option value="russian">Russian</option>
-                    <option value="saudi">Saudi</option>
-                    <option value="singaporean">Singaporean</option>
-                    <option value="southafrican">South African</option>
-                    <option value="southkorean">South Korean</option>
-                    <option value="spanish">Spanish</option>
-                    <option value="srilankan">Sri Lankan</option>
-                    <option value="sudanese">Sudanese</option>
-                    <option value="syrian">Syrian</option>
-                    <option value="thai">Thai</option>
-                    <option value="turkish">Turkish</option>
-                    <option value="ukrainian">Ukrainian</option>
-                    <option value="emirati">Emirati</option>
-                    <option value="vietnamese">Vietnamese</option>
-                    <option value="yemeni">Yemeni</option>
-                  </select>
-                </div>
-              </div>
-              <div className="col-md-12 form-group mb-4">
-                <label className="labelinput" htmlFor>Address*</label>
-                <div className="position-relative">
-                  <input type="text" className="form-control px-3" placeholder="House no. Building, Street" />
-                </div>
-              </div>
-              <div className="col-md-12 form-group mb-4">
-                <label className="labelinput" htmlFor>Upload Image</label>
-                <div className="uploadboxmain">
-                  <input type="file" className="d-none" id="uploadfile" />
-                  <label htmlFor="uploadfile">
-                    <div className="text-center">
-                      <img src="/assets/img/upload1.png" alt />
-                      <span className>Upload Your Image</span>
-                    </div>
-                  </label>
-                </div>
-              </div>
-              <div className="col-md-12 mb-0">
-                <div className="row justify-content-end">
-                  <div className="col-md-3 mb-md-0 mb-2">
-                    <a className="authbtns1" href="#" data-bs-dismiss="modal">CANCEL</a>
-                  </div>
-                  <div className="col-md-3">
-                    <a className="authbtns2" href="#" data-bs-dismiss="modal">SUBMIT</a>
-                  </div>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
         </>
     )

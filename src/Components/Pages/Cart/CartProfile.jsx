@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom';
 import Coupons from './Coupons';
 import toast from 'react-hot-toast';
 
-const CartProfile = ({couponApplicable}) => {
+const CartProfile = ({setCoupleApplicable,couponApplicable}) => {
       const { cartState, data, isLoading,screenState,isUserLoggedIn } = useSelector((state) => ({
     cartState: state?.commonSlice?.cartState,
     data: state?.getProfileCalling?.data,
@@ -182,7 +182,7 @@ dispatch(getCart())
                 }
               </div>
 
-            <Coupons/>
+            <Coupons setCoupleApplicable={setCoupleApplicable}/>
             </div>
           </div>
         </div>
