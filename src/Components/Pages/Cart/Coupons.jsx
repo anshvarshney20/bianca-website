@@ -6,6 +6,7 @@ import {
 } from "../../app/serviceSlices/commonSlice";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
 
 const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) => {
   const [coupons, setCoupons] = useState([]);
@@ -105,8 +106,11 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
       });
       console.log(validationResponse)
       if (!validationResponse?.error) {
+         document.getElementById('cllose').click()
         dispatch(setAppliedCoupon(coupon));
         setCoupleApplicable(coupon._id);
+       
+        toast.success("Coupon applied")
         console.log("Coupon applied:", coupon.name);
       }
     } catch (error) {
@@ -348,6 +352,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                 type="button"
                 className="btn-close"
                 data-bs-dismiss="modal"
+                id="cllose"
                 aria-label="Close"
               />
               <div className="row">
@@ -540,7 +545,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
             font-size: 14px;
           }
           .couponapplybtn:disabled {
-            background: #6c757d;
+            background: #7dc98bff;
             cursor: not-allowed;
           }
           .couponapplybtn.loading {

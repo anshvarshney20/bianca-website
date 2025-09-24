@@ -1,40 +1,57 @@
-import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { callMiddleWare } from '../../httpServices/webHttpServices'
-import Footer from '../../Common/HomeComponents/Footer'
-import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar'
-import Header from '../../Common/HomeComponents/Header'
-import OrderCancel from './OrderCancel'
+import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { callMiddleWare } from "../../httpServices/webHttpServices";
+import Footer from "../../Common/HomeComponents/Footer";
+import ProfileSidebar from "../../Common/HomeComponents/ProfileSidebar";
+import Header from "../../Common/HomeComponents/Header";
+import OrderCancel from "./OrderCancel";
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
 
 const OrderDetails = () => {
-  const { id } = useParams()
-  const [order, setOrder] = useState(null)
-const [cancelOrder,setCancelOrder] = useState(false)
+  const { productId, orderId } = useParams();
+  const [order, setOrder] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [cancelOrder, setCancelOrder] = useState(false);
+
   const getOrderDetails = async () => {
     try {
+      setLoading(true);
       const response = await callMiddleWare({
-        method: "GET",
-        endpoint: `/products/getOrderDetails/${id}`,
-      })
-        setOrder(response?.results?.order?.[0])
+        method: "PATCH",
+        endpoint: `/products/getOrderDetails`,
+        data: {
+          orderId,
+          productId,
+        },
+      });
+      setOrder(response?.results?.order || null);
     } catch (error) {
-      console.log(error.message)
+      console.log(error.message);
+    } finally {
+      setLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
-    getOrderDetails()
-  }, [id])
+    getOrderDetails();
+  }, [orderId, productId]);
 
-  if (!order) {
+  if (loading || !order) {
     return (
       <>
         <Header />
-        <div className="container py-5 text-center">Loading order details...</div>
+        <div className="container py-5">
+          <Skeleton height={40} width={200} className="mb-4" />
+          <Skeleton height={200} className="mb-4" />
+          <Skeleton count={6} height={30} className="mb-2" />
+        </div>
         <Footer />
       </>
-    )
+    );
   }
+
+  const { products, tracking, address, amount, discount, paidAmount, couponDiscount, transaction } = order;
 
   return (
     <>
@@ -43,117 +60,127 @@ const [cancelOrder,setCancelOrder] = useState(false)
         <div className="container">
           <div className="row">
             <ProfileSidebar />
-            {
-              cancelOrder ? (
-<OrderCancel/>  
-              ) : (
-<div className="col-auto profilerightcol">
-              <div className="profilerightpart ordersbg">
-                <div className="row mb-md-4 mb-3 align-items-center">
-                  <div className="col">
-                    <div className="profileheadings">
-                      <h2>Order Details</h2>
+            {cancelOrder ? (
+              <OrderCancel />
+            ) : (
+              <div className="col-auto profilerightcol">
+                <div className="profilerightpart ordersbg">
+                  <div className="row mb-md-4 mb-3 align-items-center">
+                    <div className="col">
+                      <div className="profileheadings">
+                        <h2>Order Details</h2>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Product Details */}
-                {order.products.map((item) => (
-                  <div key={item._id} className="orderboxmain mb-3">
+                  {/* Product Details */}
+                  <div className="orderboxmain">
                     <div className="orderboxbotom mb-3">
                       <div className="orderdetailsmain d-flex">
                         <div className="orderimgg">
                           <img
-                            src={item.variantId?.images?.[0]?.url || "/assets/img/no-image.png"}
-                            alt={item.productId?.name_en}
+                            src={products?.variantId?.images?.[0]?.url || "assets/img/product1.jpg"}
+                            alt={products?.productId?.name_en}
                           />
                         </div>
-                        <div className="orderdetailsright">
-                          <span>{item.productId?.brandId?.name_en}</span>
-                          <div className="productnaam">{item.productId?.name_en}</div>
-                          <div className="pricecart">
-                            ${item.price} x {item.quantity} = ${item.price * item.quantity}
-                          </div>
+                        <div className="orderdetailsright ms-3">
+                          <span>{products?.productId?.brandId?.name_en}</span>
+                          <div className="productnaam">{products?.productId?.name_en}</div>
+                          <div className="pricecart">${products?.variantId?.totalPrice}</div>
                           <div className="d-flex align-items-center">
-                            {item.variantId?.combination?.map((c) => (
-                              <div key={c._id} className="btmdetails me-2">
-                                {c.attributeId?.name_en}: {c.valueId?.name_en}
+                            {products?.variantId?.combination?.map((comb, idx) => (
+                              <div key={idx} className="btmdetails me-2">
+                                {comb.attributeId?.name_en}: {comb.valueId?.name_en}
                               </div>
                             ))}
+                            <div className="btmdetails">|</div>
+                            <div className="btmdetails">Qty: {products?.quantity}</div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
 
-                {/* Delivery Address */}
-                <div className="samedesignborder mb-3">
-                  <div className="ordersummary">
-                    <div className="couponhead mb-2">Delivery Address</div>
-                    <div className="deliverto">
-                      {order.addressId?.name} <span>{order.addressId?.countryCode} {order.addressId?.phoneNumber}</span>
+                    {/* Tracking */}
+                    <div className="samedesignborder mb-3">
+                      {tracking?.map((step, idx) => (
+                        <div key={idx} className={`trackorderbox ${step.date ? "active" : ""}`}>
+                          <div className="orderstatus">{step.status}</div>
+                          <div className="orderreach">{address?.city}, {address?.country}</div>
+                          <div className="ordertiming">
+                            {step.date ? new Date(step.date).toLocaleString() : "Pending"}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <div className="delivertoaddress mt-1">
-                      {order.addressId?.address}, {order.addressId?.city}, {order.addressId?.zipCode}
+
+                    {/* Cancel Order */}  <div className="cancelorderbtns mt-3">
+                                                                    <a onClick={()=>setCancelOrder(true)} style={{cursor:'pointer'}}>Cancel Order</a>
+                                                                </div>
+                    {/* <div className="cancelorderbtns mb-3">
+                      <button className="btn btn-danger" onClick={() => setCancelOrder(true)}>
+                        <img src="assets/img/cancelorder.png" alt="cancel" /> Cancel Order
+                      </button>
+                    </div> */}
+
+                    {/* Delivery Address */}
+                    <div className="samedesignborder mb-3 mt-3">
+                      <div className="ordersummary">
+                        <div className="couponhead mb-2">Delivery Address</div>
+                        <div className="deliverto">
+                          {address?.name} <span>{address?.countryCode} {address?.phoneNumber}</span>
+                        </div>
+                        <div className="delivertoaddress mt-1">
+                          {address?.address}, {address?.city}, {address?.zipCode}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Price Details */}
+                    <div className="samedesignborder mb-3">
+                      <div className="ordersummary">
+                        <div className="couponhead mb-2">Price Details</div>
+                        <div className="ordersummryinner">
+                          <div className="ordersummrytxt">
+                            <strong>Subtotal</strong>
+                            <span>${amount}</span>
+                          </div>
+                          <div className="ordersummrytxt">
+                            <strong>Discount</strong>
+                            <span>- ${discount}</span>
+                          </div>
+                          {couponDiscount > 0 && (
+                            <div className="ordersummrytxt">
+                              <strong>Coupon Discount</strong>
+                              <span>- ${couponDiscount}</span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="ordersummrytotal">
+                          <strong>Grand Total</strong>
+                          <strong>${paidAmount}</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Payment */}
+                    <div className="samedesignborder mb-3">
+                      <div className="ordersummary">
+                        <div className="couponhead mb-2">Payment</div>
+                        <div className="paymenthod">Transaction ID: {transaction?.transactionId}</div>
+                        <div className="paymenthod">Paid Amount: ${transaction?.amount}</div>
+                        <div className="paymenthod">Date: {new Date(transaction?.createdAt).toLocaleString()}</div>
+                      </div>
                     </div>
                   </div>
                 </div>
-
-                {/* Price Details */}
-                <div className="samedesignborder mb-3">
-                  <div className="ordersummary">
-                    <div className="couponhead mb-2">Price Details</div>
-                    <div className="ordersummryinner">
-                      <div className="ordersummrytxt">
-                        <strong>Subtotal</strong>
-                        <span>${order.amount}</span>
-                      </div>
-                      <div className="ordersummrytxt">
-                        <strong>Discounts</strong>
-                        <span>$0</span>
-                      </div>
-                      <div className="ordersummrytxt">
-                        <strong>Platform Fee</strong>
-                        <span>$0</span>
-                      </div>
-                    </div>
-                    <div className="ordersummrytotal">
-                      <strong>Grand Total</strong>
-                      <strong>${order.amount}</strong>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Payment Methods */}
-                <div className="samedesignborder mb-3">
-                  <div className="ordersummary">
-                    <div className="couponhead mb-2">Payment Method</div>
-                    <div className="paymenthod">
-                      Transaction ID: {order.transaction?.transactionId || "N/A"}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Cancel Order */}
-                {!order.products.some((p) => p.isCancelled) && (
-                  <div className="cancelorderbtns mb-3">
-                    <a onClick={()=>setCancelOrder(true)} style={{cursor:'pointer'}}>
-                      <img src="/assets/img/cancelorder.png" alt="cancel" /> Cancel Order
-                    </a>
-                  </div>
-                )}
-
               </div>
-            </div>
-              )
-            }
+            )}
           </div>
         </div>
       </div>
       <Footer />
     </>
-  )
-}
+  );
+};
 
-export default OrderDetails
+export default OrderDetails;

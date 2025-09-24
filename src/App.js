@@ -70,7 +70,7 @@ function App() {
             <Route path="/Settings" element={<Setting />} />
             <Route path="/HelpSupport" element={<HelpAndSupport />} />
             <Route path="/Career" element={<Career />} />
-            <Route path="/OrderDetails/:id" element={<OrderDetails />} />
+            <Route path="/OrderDetails/:productId/:orderId" element={<OrderDetails />} />
             <Route path="/Career/:id" element={<CareerDetails />} />
             <Route path="/MyLoyaltyPoints" element={<MyLoyaltyPoints />} />
             <Route path="/Category/:name" element={<SeeAll />} />

@@ -132,21 +132,21 @@ const SeeAllProduct = () => {
   };
 
   // ─── Fetch Designer Fallback ────────────────────────────
-  useEffect(() => {
-    if (!designerData && name) {
-      (async () => {
-        try {
-          const response = await callMiddleWare({
-            method: "GET",
-            endpoint: `designer/${name}`,
-          });
-          setDesignerData(response?.results || null);
-        } catch (err) {
-          console.error("Designer fetch error:", err.message);
-        }
-      })();
-    }
-  }, [designerData, name]);
+  // useEffect(() => {
+  //   if (!designerData && name) {
+  //     (async () => {
+  //       try {
+  //         const response = await callMiddleWare({
+  //           method: "GET",
+  //           endpoint: `designer/${name}`,
+  //         });
+  //         setDesignerData(response?.results || null);
+  //       } catch (err) {
+  //         console.error("Designer fetch error:", err.message);
+  //       }
+  //     })();
+  //   }
+  // }, [designerData, name]);
 
   useEffect(() => {
     getAttributes();

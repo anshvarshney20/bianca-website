@@ -234,7 +234,9 @@ import OrderCancel from './OrderCancel';
                                             const statusInfo = getOrderStatusInfo(order);
                                             const firstProduct = order.products[0];
                                             const productAttributes = getProductAttributes(firstProduct);
-                                            
+const productId = order?.products?.[0]?._id
+const orderId = order?._id
+console.log(order)                                         
                                             return (
                                                 <div key={order._id} className="col-md-12 mb-3">
                                                     <div className="orderboxmain">
@@ -248,7 +250,7 @@ import OrderCancel from './OrderCancel';
                                                             </div>
                                                         </div>
                                                         <div className="orderboxbotom">
-                                                            <Link to={`/OrderDetails/${order._id}`} className="orderdetailsmain">
+                                                            <Link to={`/OrderDetails/${productId}/${orderId}`} className="orderdetailsmain">
                                                                 <div className="orderimgg">
                                                                     <img src={getProductImage(firstProduct)} alt={firstProduct?.productId?.name_en} />
                                                                 </div>
