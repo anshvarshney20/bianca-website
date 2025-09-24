@@ -75,9 +75,10 @@ const Chatbot = () => {
   return (
     <div className="chatbot-container">
       <button className={`chat-toggle ${isOpen ? 'active' : ''}`} onClick={toggleChat}>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        {/* <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-3.582 8-8 8a8.959 8.959 0 01-4.906-1.405L3 21l2.595-5.094A8.959 8.959 0 013 12c0-4.418 3.582-8 8-8s8 3.582 8 8z" />
-        </svg>
+        </svg> */}
+        <img src="../assets/img/chatbotIcon.png" alt="" />
       </button>
 
       <div className={`chat-window ${isOpen ? 'active' : ''}`}>

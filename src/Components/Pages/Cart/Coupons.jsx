@@ -103,17 +103,15 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
           amount: subtotal - discounts + tax,
         },
       });
-
+      console.log(validationResponse)
       if (!validationResponse?.error) {
         dispatch(setAppliedCoupon(coupon));
         setCoupleApplicable(coupon._id);
         console.log("Coupon applied:", coupon.name);
-      } else {
-        alert("This coupon is not valid for your current order.");
       }
     } catch (error) {
       console.error("Error applying coupon:", error);
-      alert("Error applying coupon. Please try again.");
+    
     } finally {
       setApplyingCoupon(null);
     }
@@ -198,92 +196,92 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
         </div>
 
         {/* Price Details */}
-   {
-    screenState == "Payment" ? (
-          ""
-    ):(
-       <div className="col-md-12 mb-3">
-          {/* Render cart items from cartState */}
-          {cartProducts.length === 0 ? (
-            <div className="cartproductbox">
-              <div className="row">
-                <div className="col-12">
-                  <div className="text-center py-4">Your cart is empty.</div>
-                </div>
-              </div>
-            </div>
+        {
+          screenState == "Cart" ? (
+            ""
           ) : (
-            cartProducts.map((item) => {
-              console.log(item)
-              const pid = item?.productId || {};
-              const productId = item?.productId?._id || "";
-              const vid = item?.variantId || {};
-              const img =
-                vid?.images?.[0]?.url ||
-                pid?.images?.[0]?.url ||
-                "assets/img/cartproduct.png";
-              const name = pid?.name_en || pid?.name_ar || "Product";
-              const sku = pid?.productId || pid?._id || "";
-              const price = Number(vid?.price ?? pid?.price ?? 0);
-              const qty = Number(item?.quantity ?? vid?.quantity ?? 1);
-              const key = `${pid?._id ?? pid?.productId}-${vid?._id ?? Math.random()}`;
-
-              return (
-                <div className="cartproductbox mt-3" key={key}>
+          <div className="col-md-12 mb-3">
+              {/* Render cart items from cartState */}
+              {cartProducts.length === 0 ? (
+                <div className="cartproductbox">
                   <div className="row">
-                    <div className="col-md-auto mb-md-0 mb-3">
-                      <div className="cartproductimg">
-                        <img src={img} alt={name} />
-                      </div>
+                    <div className="col-12">
+                      <div className="text-center py-4">Your cart is empty.</div>
                     </div>
-
-                    <div className="col mb-md-0 mb-3">
-                      <div className="cartproductcontent">
-                        <Link to={`/Product/${productId}`} className="cartproduct mb-1" href="javascript:;">{name}</Link>
-                        <span>{sku}</span>
-                        <div className="pricecart mb-1">
-                          $ {formatPrice(price)} {vid?.discountPrice ? <del>$ {formatPrice(vid.discountPrice)}</del> : null}
-                        </div>
-                        <div className="deliverytime mb-1">
-                          <img src="assets/img/cartvan.png" alt="delivery" /> 18-25 days delivery
-                        </div>
-
-                        <div className="row mt-2">
-                          <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
-                            <div className="cartselect">
-                              <select className="form-select" aria-label="Default select example" defaultValue={vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || ''} disabled>
-                                <option value="">{vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}</option>
-                                {/* Keep static options as placeholder — wiring change handlers is optional */}
-
-                              </select>
-                            </div>
-                          </div>
-
-                          <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
-                            <div className="cartselect">
-                              <select className="form-select" aria-label="Default select example" defaultValue={String(qty)} disabled>
-                                <option value="1">Qty: 01</option>
-                                <option value="2">02</option>
-                                <option value="3">03</option>
-                                <option value="4">04</option>
-                              </select>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* <div className="col-md-auto">
-                                  <a className="trashbtn" onClick={() => removeCart(item)}><img src="assets/img/carttrash.png" alt="remove" o/></a>
-                                </div> */}
                   </div>
                 </div>
-              );
-            })
-          )}
-        </div>
-    )
-   }
+              ) : (
+                cartProducts.map((item) => {
+                  console.log(item)
+                  const pid = item?.productId || {};
+                  const productId = item?.productId?._id || "";
+                  const vid = item?.variantId || {};
+                  const img =
+                    vid?.images?.[0]?.url ||
+                    pid?.images?.[0]?.url ||
+                    "assets/img/cartproduct.png";
+                  const name = pid?.name_en || pid?.name_ar || "Product";
+                  const sku = pid?.productId || pid?._id || "";
+                  const price = Number(vid?.price ?? pid?.price ?? 0);
+                  const qty = Number(item?.quantity ?? vid?.quantity ?? 1);
+                  const key = `${pid?._id ?? pid?.productId}-${vid?._id ?? Math.random()}`;
+
+                  return (
+                    <div className="cartproductbox mt-3" key={key}>
+                      <div className="row">
+                        <div className="col-md-auto mb-md-0 mb-3">
+                          <div className="cartproductimg">
+                            <img src={img} alt={name} />
+                          </div>
+                        </div>
+
+                        <div className="col mb-md-0 mb-3">
+                          <div className="cartproductcontent">
+                            <Link to={`/Product/${productId}`} className="cartproduct mb-1" href="javascript:;">{name}</Link>
+                            <span>{sku}</span>
+                            <div className="pricecart mb-1">
+                              $ {formatPrice(price)} {vid?.discountPrice ? <del>$ {formatPrice(vid.discountPrice)}</del> : null}
+                            </div>
+                            <div className="deliverytime mb-1">
+                              <img src="assets/img/cartvan.png" alt="delivery" /> 18-25 days delivery
+                            </div>
+
+                            <div className="row mt-2">
+                              <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
+                                <div className="cartselect">
+                                  <select className="form-select" aria-label="Default select example" defaultValue={vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || ''} disabled>
+                                    <option value="">{vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}</option>
+                                    {/* Keep static options as placeholder — wiring change handlers is optional */}
+
+                                  </select>
+                                </div>
+                              </div>
+
+                              <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
+                                <div className="cartselect">
+                                  <select className="form-select" aria-label="Default select example" defaultValue={String(qty)} disabled>
+                                    <option value="1">Qty: 01</option>
+                                    <option value="2">02</option>
+                                    <option value="3">03</option>
+                                    <option value="4">04</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* <div className="col-md-auto">
+                                  <a className="trashbtn" onClick={() => removeCart(item)}><img src="assets/img/carttrash.png" alt="remove" o/></a>
+                                </div> */}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )
+        }
 
         <div className="samedesignborder mb-3">
           <div className="ordersummary">
@@ -386,8 +384,8 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                           <div className="col-md-6 mb-3" key={coupon._id}>
                             <div
                               className={`mycouponmain ${couponApplication?._id === coupon._id
-                                  ? "applied"
-                                  : ""
+                                ? "applied"
+                                : ""
                                 } ${!canApply ? "expired" : ""}`}
                             >
                               <div className="row border-bottom mb-2 pb-3 align-items-center mx-0">
@@ -415,8 +413,8 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                                 <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
                                   <button
                                     className={`couponapplybtn ${applyingCoupon === coupon._id
-                                        ? "loading"
-                                        : ""
+                                      ? "loading"
+                                      : ""
                                       }`}
                                     disabled={
                                       applyingCoupon === coupon._id ||
