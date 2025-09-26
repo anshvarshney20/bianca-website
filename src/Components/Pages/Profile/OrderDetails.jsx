@@ -7,13 +7,15 @@ import Header from "../../Common/HomeComponents/Header";
 import OrderCancel from "./OrderCancel";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import { useDispatch } from "react-redux";
+import { setOrderDetails } from "../../app/serviceSlices/commonSlice";
 
 const OrderDetails = () => {
   const { productId, orderId } = useParams();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [cancelOrder, setCancelOrder] = useState(false);
-
+  const dispatch = useDispatch()
   const getOrderDetails = async () => {
     try {
       setLoading(true);
@@ -114,8 +116,8 @@ const OrderDetails = () => {
                     </div>
 
                     {/* Cancel Order */}  <div className="cancelorderbtns mt-3">
-                                                                    <a onClick={()=>setCancelOrder(true)} style={{cursor:'pointer'}}>Cancel Order</a>
-                                                                </div>
+                      <a onClick={() => { setCancelOrder(true); dispatch(setOrderDetails(order)) }} style={{ cursor: 'pointer' }}>Cancel Order</a>
+                    </div>
                     {/* <div className="cancelorderbtns mb-3">
                       <button className="btn btn-danger" onClick={() => setCancelOrder(true)}>
                         <img src="assets/img/cancelorder.png" alt="cancel" /> Cancel Order

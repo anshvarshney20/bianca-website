@@ -8,20 +8,15 @@ import {
   logoutProfile,
 } from "../../app/serviceSlices/commonSlice";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
+import Search from "./Search";
 
 const Header = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [showSearch, setShowSearch] = useState(false);
+
   const [showProfile, setShowProfile] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
-  const [openFilters, setOpenFilters] = useState({});
-  const [loadingPopular, setLoadingPopular] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [popularProducts, setPopularProducts] = useState([]);
-const [searchHistory,setSearchHistory] = useState([]);
+
   const { cart, profile, isUserLoggedIn, wishList } = useSelector((state) => ({
     cart: state?.commonSlice?.cartState,
     profile: state?.commonSlice?.profile,
@@ -44,20 +39,7 @@ const toggleMenu = () => {
     return !prev;
   });
 };
- const toggleSearch = () => {
-  setShowSearch(true);
-  setShowMenu(false);   // close menu when search is opened
-  setShowProfile(false); // close profile when search is opened
-};
-  const closeSearch = () => {
-    setShowSearch(false);
-    setSearchQuery("");
-    setSearchResults([]);
-  };
 
-  const toggleFilter = (id) => {
-    setOpenFilters((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
 
   const handleLogout = () => {
     setShowProfile(false);
@@ -71,92 +53,7 @@ const toggleMenu = () => {
   };
 
   // Debounced search
-  useEffect(() => {
-    const delayDebounce = setTimeout(() => {
-      if (searchQuery.trim() !== "") {
-        searchProduct(searchQuery);
-      } else {
-        setSearchResults([]);
-      }
-    }, 500);
-
-    return () => clearTimeout(delayDebounce);
-  }, [searchQuery]);
-
-  const searchProduct = async (query) => {
-    try {
-      setLoading(true);
-      const payload = { search: query, page: 1, pageSize: 20 };
-      const response = await callMiddleWare({
-        method: "PATCH",
-        endpoint: "products/getProducts",
-        data: payload,
-      });
-
-      if (response?.results?.products) {
-        setSearchResults(response.results.products);
-      } else {
-        setSearchResults([]);
-      }
-    } catch (error) {
-      console.error("Search error:", error);
-      setSearchResults([]);
-      toast.error("Failed to search products");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getPopularProducts = async () => {
-    try {
-      setLoadingPopular(true);
-      const response = await callMiddleWare({
-        method: "PATCH",
-        endpoint: "products/getbestSellingProducts",
-        data: { page: 1, pageSize: 20 }
-      });
-
-      setPopularProducts(response?.results?.products || []);
-    } catch (error) {
-      console.error("Error fetching popular products:", error);
-      setPopularProducts([]);
-      toast.error("Failed to load popular products");
-    } finally {
-      setLoadingPopular(false);
-    }
-  };
-const getRecentSearchHistory = async () => {
-    try {
-      setLoadingPopular(true);
-      const response = await callMiddleWare({
-        method: "GET",
-        endpoint: "products/getSearchHistory",
-      });
-
-      setSearchHistory(response?.results?.history || []);
-    } catch (error) {
-      console.error("Error fetching popular products:", error);
-      searchHistory([]);
-      toast.error("Failed to load popular products");
-    } finally {
-      setLoadingPopular(false);
-    }
-  };
-  useEffect(() => {
-    getPopularProducts();
-    getRecentSearchHistory()
-  }, []);
-
-  // Skeleton loader component
-  const ProductSkeleton = () => (
-    <div className="col-lg-3 col-md-6 mb-3">
-      <div className="searchproduct">
-        <div className="searchproductimgg skeleton-box" style={{ height: '200px' }}></div>
-        <div className="searchproductname skeleton-box" style={{ height: '20px', marginTop: '10px' }}></div>
-      </div>
-    </div>
-  );
-
+  
   // Handle navigation for protected routes
   const handleProtectedNavigation = (path) => {
       navigate(path);
@@ -207,113 +104,7 @@ const getRecentSearchHistory = async () => {
             </div>
 
             {/* Search */}
-            <div className="col-md-6 searchcol">
-              <div className="searchmain">
-                <form onSubmit={(e) => e.preventDefault()}>
-                  <div className="headersearchinput">
-                    <input
-                      type="text"
-                      className="form-control"
-                      onFocus={toggleSearch}
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search for products, brands and more"
-                    />
-                  </div>
-                </form>
-                
-                <div className={`showsearchbox ${showSearch ? "active" : ""}`}>
-                  <div className="container">
-                    <div className="searchtop">
-                      <input
-                        type="text"
-                        className="form-control"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="What are you looking for?"
-                      />
-                      <a onClick={closeSearch} style={{cursor: 'pointer'}}>Cancel</a>
-                    </div>
-                    <div className="row py-4">
-                      <div className="col-md-4 mb-md-0 mb-4">
-                    
-                        <div className="searchcategory">
-                          <h2>Your Recent Searches</h2>
-                          
-                          <ul>
-{
-  searchHistory?.slice(0,9).map((item) => ( 
-                                <li><a href="#">{item?.search}</a></li>
-  ))}
-
-                          </ul>
-                          
-                        </div>
-                        
-                      </div>
-                      <div className="col-md-8">
-                        <div className="row">
-                          <div className="col-md-12 mb-3 d-flex align-items-center justify-content-between">
-                            <div className="searchhead">
-                              {searchQuery ? "Search Results" : "Popular Products"}
-                            </div>
-                            <a className="viewall" href="#">View All</a>
-                          </div>
-                          <div className="col-md-12">
-                            <div className="row">
-                              {/* Show skeleton loading when loading */}
-                              {(loadingPopular && !searchQuery) || (loading && searchQuery) ? (
-                                <>
-                                  {[...Array(4)].map((_, index) => (
-                                    <ProductSkeleton key={index} />
-                                  ))}
-                                </>
-                              ) : (
-                                <>
-                                  {/* Show search results when searching, otherwise show popular products */}
-                                  {(searchQuery ? searchResults : popularProducts).map((item) => (
-                                    <div
-                                      key={item._id}
-                                      className="col-lg-3 col-md-6 mb-3"
-                                    >
-                                      <Link
-                                        className="searchproduct"
-                                        to={`/product/${item._id}`}
-                                        onClick={closeSearch}
-                                      >
-                                        <div className="searchproductimgg">
-                                          <img
-                                            src={item?.images?.[0]?.url || "/assets/img/noimage.png"}
-                                            alt={item.name_en}
-                                            onError={(e) => {
-                                              e.target.src = "/assets/img/noimage.png";
-                                            }}
-                                          />
-                                        </div>
-                                        <div className="searchproductname">
-                                          {item?.name_en}
-                                        </div>
-                                      </Link>
-                                    </div>
-                                  ))}
-                                  
-                                  {/* Show empty state if no results */}
-                                  {(searchQuery ? searchResults : popularProducts).length === 0 && (
-                                    <div className="col-md-12 text-center">
-                                      <p>No products found</p>
-                                    </div>
-                                  )}
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+         <Search setShowProfile={setShowProfile} setShowMenu={setShowMenu}/>
 
             {/* Icons */}
             <div className="col-auto">

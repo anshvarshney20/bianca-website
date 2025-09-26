@@ -319,7 +319,13 @@ const CarreerDetails = () => {
                         </div>
                     </div>
                     <div className="col-md-auto mt-md-0 mt-2 proflebtns">
-                        <a className="authbtns1 px-5" data-bs-toggle="modal" data-bs-target="#applyjob" href="javascript:void(0)">APPLY</a>
+                      {
+                        job.isApplied ? (
+                              <a className="authbtns1 active px-5" >Applied</a>
+                        ):(
+                              <a className="authbtns1 px-5" data-bs-toggle="modal" data-bs-target="#applyjob" href="javascript:void(0)">APPLY</a>
+                        )
+                      }
                     </div>
                 </div>
                 <div className="row">

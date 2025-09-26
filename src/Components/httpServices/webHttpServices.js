@@ -13,7 +13,7 @@ export async function callMiddleWare({
 }) {
     const token_user = localStorage.getItem("bianca_web_token");
     const deviceId = getDeviceId(); // ✅ fetch deviceId
-console.log(deviceId)
+    console.log(deviceId)
     const url = id ? `${BASE_URL}/${endpoint}/${id}` : `${BASE_URL}/${endpoint}`;
 
     return axios({
@@ -22,9 +22,9 @@ console.log(deviceId)
         data,
         params,
         headers: {
-            "x-auth-token-user": `${token_user}`,
+            ...(token_user ? { "x-auth-token-user": token_user } : {}),
             "x-auth-user-type": "User",
-            "x-user-deviceId": deviceId, // ✅ now sending deviceId
+            "x-user-deviceId": deviceId,
             // "x-auth-language": "English",
         },
     })
