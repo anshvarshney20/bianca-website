@@ -11,7 +11,7 @@ import Coupons from './Coupons';
 import toast from 'react-hot-toast';
 
 const CartProfile = ({setCoupleApplicable,couponApplicable}) => {
-      const { cartState, data, isLoading,screenState,isUserLoggedIn } = useSelector((state) => ({
+  const { cartState, data, isLoading,screenState,isUserLoggedIn } = useSelector((state) => ({
     cartState: state?.commonSlice?.cartState,
     data: state?.getProfileCalling?.data,
     isLoading: state?.getCartSlices?.isLoading,
@@ -27,7 +27,10 @@ const CartProfile = ({setCoupleApplicable,couponApplicable}) => {
   const [products, setNewProducts] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [updatingItems, setUpdatingItems] = useState({}); // Track which items are being updated
+
   const formatPrice = (n) => (Number(n) ? Number(n).toFixed(2) : "0.00");
+  
   const getRecommended = useCallback(async () => {
     const payload = { page: 1, pageSize: 5 };
     try {
@@ -47,9 +50,11 @@ const CartProfile = ({setCoupleApplicable,couponApplicable}) => {
       setLoading(false);
     }
   }, []);
-useEffect(() => {
-dispatch(getCart())
+
+  useEffect(() => {
+    dispatch(getCart())
   }, []);
+
   useEffect(() => {
     getRecommended();
   }, [getRecommended]);
@@ -74,6 +79,53 @@ dispatch(getCart())
     } catch (error) {
       console.log(error?.message);
     }
+  };
+
+  // Update cart quantity function
+  const updateCartQuantity = async (item, newQuantity) => {
+    if (newQuantity < 1) return; // Prevent zero or negative quantities
+    
+    const payload = {
+      productId: item?.productId?._id,
+      variantId: item?.variantId?._id,
+      quantity: parseInt(newQuantity),
+    };
+
+    // Track this item as being updated
+    setUpdatingItems(prev => ({
+      ...prev,
+      [`${item.productId?._id}-${item.variantId?._id}`]: true
+    }));
+
+    try {
+      const response = await callMiddleWare({
+        method: "post",
+        endpoint: "products/updateCartQuantity",
+        data: payload,
+      });
+      
+      if (!response?.error) {
+        toast.success("Quantity updated successfully");
+        dispatch(getCart()); // Refresh cart data
+      } else {
+        toast.error(response?.message || "Failed to update quantity");
+      }
+    } catch (error) {
+      console.log("Update cart quantity error:", error?.message);
+      toast.error("Failed to update quantity");
+    } finally {
+      // Remove from updating tracking
+      setUpdatingItems(prev => ({
+        ...prev,
+        [`${item.productId?._id}-${item.variantId?._id}`]: false
+      }));
+    }
+  };
+
+  // Handle quantity change from select
+  const handleQuantityChange = (item, event) => {
+    const newQuantity = parseInt(event.target.value);
+    updateCartQuantity(item, newQuantity);
   };
 
   return (
@@ -113,6 +165,7 @@ dispatch(getCart())
                           const price = Number(vid?.price ?? pid?.price ?? 0);
                           const qty = Number(item?.quantity ?? vid?.quantity ?? 1);
                           const key = `${pid?._id ?? pid?.productId}-${vid?._id ?? Math.random()}`;
+                          const isUpdating = updatingItems[`${item.productId?._id}-${item.variantId?._id}`];
 
                           return (
                             <div className="cartproductbox mt-3" key={key}>
@@ -140,19 +193,30 @@ dispatch(getCart())
                                           <select className="form-select" aria-label="Default select example" defaultValue={vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || ''} disabled>
                                             <option value="">{vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}</option>
                                             {/* Keep static options as placeholder — wiring change handlers is optional */}
-
                                           </select>
                                         </div>
                                       </div>
 
                                       <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
                                         <div className="cartselect">
-                                          <select className="form-select" aria-label="Default select example" defaultValue={String(qty)}>
-                                            <option value="1">Qty: 01</option>
-                                            <option value="2">02</option>
-                                            <option value="3">03</option>
-                                            <option value="4">04</option>
+                                          <select 
+                                            className={`form-select ${isUpdating ? 'updating' : ''}`} 
+                                            aria-label="Quantity select"
+                                            value={qty}
+                                            onChange={(e) => handleQuantityChange(item, e)}
+                                            disabled={isUpdating}
+                                          >
+                                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
+                                              <option key={num} value={num}>
+                                                {isUpdating ? `Updating...` : `Qty: ${num.toString().padStart(2, '0')}`}
+                                              </option>
+                                            ))}
                                           </select>
+                                          {isUpdating && (
+                                            <div className="spinner-border spinner-border-sm ms-2" role="status">
+                                              <span className="visually-hidden">Loading...</span>
+                                            </div>
+                                          )}
                                         </div>
                                       </div>
                                     </div>
@@ -160,7 +224,13 @@ dispatch(getCart())
                                 </div>
 
                                 <div className="col-md-auto">
-                                  <a className="trashbtn" onClick={() => removeCart(item)}><img src="assets/img/carttrash.png" alt="remove" o/></a>
+                                  <a 
+                                    className={`trashbtn ${isUpdating ? 'disabled' : ''}`} 
+                                    onClick={() => !isUpdating && removeCart(item)}
+                                    style={{ pointerEvents: isUpdating ? 'none' : 'auto', opacity: isUpdating ? 0.5 : 1 }}
+                                  >
+                                    <img src="assets/img/carttrash.png" alt="remove" />
+                                  </a>
                                 </div>
                               </div>
                             </div>
@@ -172,8 +242,8 @@ dispatch(getCart())
                 </div>
                 {
                   isUserLoggedIn && (
-                     <div class="samedesignborder mb-3">
-                     <div class="loginbottom d-md-flex justify-content-between align-items-center">
+                     <div className="samedesignborder mb-3">
+                     <div className="loginbottom d-md-flex justify-content-between align-items-center">
                         <p>Login to see items from your existing bag and wishlist</p>
                         <Link to="/Authentication" >LOGIN NOW</Link>
                      </div>

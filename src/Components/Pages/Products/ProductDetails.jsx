@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
-import { wishCart, wishListCart } from "../../app/serviceSlices/commonSlice";
+import { addCart, getCart, wishCart, wishListCart } from "../../app/serviceSlices/commonSlice";
 
 const ProductDetails = () => {
   const dispatch = useDispatch()
@@ -403,6 +403,52 @@ const ProductDetails = () => {
     </div>
   );
 
+    const handleAddtoCart = async (product, variant) => {
+    if (!variant || !variant._id) {
+      toast.error("Please select a variant");
+      return;
+    }
+    console.log(product);
+    try {
+      const cartItem = {
+        productId: product?._id,
+        variantId: variant._id,
+        quantity: 1,
+      };
+
+      const getAuthentication = localStorage.getItem("bianca_web_token");
+
+      await dispatch(addCart(cartItem));
+      dispatch(getCart());
+      // toast.success("Product added to cart successfully!");
+    } catch (error) {
+      console.error("Add to cart error:", error);
+      toast.error(error?.message || "Something went wrong");
+    }
+  };
+
+  const handleBuyNow = async (product, variant) => {
+    if (!variant || !variant._id) {
+      toast.error("Please select a variant");
+      return;
+    }
+
+    try {
+      const cartItem = {
+        productId: product?._id,
+        variantId: variant._id,
+        quantity: 1,
+      };
+
+      await dispatch(addCart(cartItem));
+      dispatch(getCart());
+      // toast.success("Product added to cart!");
+      navigate("/cart"); // Navigate to cart page
+    } catch (error) {
+      console.error("Buy now error:", error);
+      toast.error(error?.message || "Something went wrong");
+    }
+  };
   if (error) {
     return (
       <>
@@ -676,10 +722,26 @@ const ProductDetails = () => {
 
                     <div className="row">
                       <div className="col-md-6 mb-md-0 mb-3">
-                        <button className="authbtns1 w-100">BUY NOW</button>
+                        <button 
+                          className="authbtns1 w-100"
+                          onClick={() => handleBuyNow(
+                            productData?.product,
+                            productData?.product?.variants?.[selectedVariant]
+                          )}
+                        >
+                          BUY NOW
+                        </button>
                       </div>
                       <div className="col-md-6">
-                        <button className="authbtns2 w-100">ADD TO CART</button>
+                        <button 
+                          className="authbtns2 w-100"
+                          onClick={() => handleAddtoCart(
+                            productData?.product,
+                            productData?.product?.variants?.[selectedVariant]
+                          )}
+                        >
+                          ADD TO CART
+                        </button>
                       </div>
                     </div>
                   </div>

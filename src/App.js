@@ -32,6 +32,8 @@ const Career = lazy(() => import("./Components/Pages/Profile/Career"));
 const OrderDetails = lazy(() => import("./Components/Pages/Profile/OrderDetails"));
 const HelpAndSupport = lazy(() => import("./Components/Pages/Profile/HelpAndSupport"));
 const CareerDetails = lazy(() => import("./Components/Pages/Profile/CarreerDetails"));
+const OrderConfirm = lazy(()=>import('./Components/Pages/Cart/OrderConfirm'))
+const OrderFailed = lazy(()=>import('./Components/Pages/Cart/OrderFailed'))
 function App() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
@@ -76,7 +78,9 @@ function App() {
             <Route path="/Category/:name" element={<SeeAll />} />
             <Route path="/MyOrders" element={<MyOrders />} />
             <Route path="/SavedAddress" element={<SavedAddress />} />
-            <Route path="/Designer/:name" element={<SeeAll />} />
+            <Route path="/Payment/Success" element={<OrderFailed />} />
+            <Route path="/Payment/Failed" element={<OrderConfirm />} />
+                        <Route path="/Designer/:name" element={<SeeAll />} />
           </Routes>
           <ScrollToTop />
         </>

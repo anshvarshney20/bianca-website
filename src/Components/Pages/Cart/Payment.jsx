@@ -1,80 +1,94 @@
-import React, { useState } from 'react';
-import Coupons from './Coupons';
-import { useDispatch, useSelector } from 'react-redux';
-import { setScreenState } from '../../app/serviceSlices/commonSlice';
-import { useNavigate } from 'react-router-dom';
-import { callMiddleWare } from '../../httpServices/webHttpServices';
+import React, { useState, useCallback } from "react";
+import Coupons from "./Coupons";
+import { useDispatch, useSelector } from "react-redux";
+import { setScreenState } from "../../app/serviceSlices/commonSlice";
+import { useNavigate } from "react-router-dom";
+import { callMiddleWare } from "../../httpServices/webHttpServices";
 
 const Payment = () => {
-  const addressList = useSelector((state) => state?.commonSlice?.address?.addresses || []);
-  const cartState = useSelector((state) => state?.commonSlice?.cartState?.carts || {});
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // Find the default address
+  // Optimized selectors with proper error handling
+  const addressList = useSelector(
+    (state) => state?.commonSlice?.address?.addresses ?? []
+  );
+  const cartState = useSelector(
+    (state) => state?.commonSlice?.cartState?.carts ?? {}
+  );
+  const isLoading = useSelector((state) => state?.commonSlice?.isLoading);
+  const giftCards = useSelector(
+    (state) => state?.commonSlice?.giftCards?.gifts
+  );
+
+  // Find default address safely
   const defaultAddress = Array.isArray(addressList)
     ? addressList.find((addr) => addr.isDefault)
     : null;
-  
-  const { address, isLoading, giftCards } = useSelector((state) => ({
-    address: state?.commonSlice?.address,
-    isLoading: state?.commonSlice?.isLoading,
-    giftCards: state?.commonSlice?.giftCards?.gifts,
-  }));
-  console.log(cartState)
+
+  const addressId = defaultAddress?._id;
+
+  // State management
   const [orderDetails, setOrderDetails] = useState({});
   const [isProcessing, setIsProcessing] = useState(false);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('card');
-  const [cardDetails, setCardDetails] = useState({
-    number: '',
-    name: '',
-    expiry: '',
-    cvv: ''
-  });
-  
-  const addressId = address?.addresses?.find((i) => i.isDefault)?._id;
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("card");
+  const [error, setError] = useState("");
 
-  // Mock API call function - replace with your actual implementation
-  const callAdminAPI = async ({ method, endpoint, data }) => {
-    // This is a mock implementation - replace with your actual API call
-    console.log(`API Call: ${method} ${endpoint}`, data);
-    return new Promise(resolve => setTimeout(() => {
-      resolve({ 
-        data: { error: false }, 
-        results: { 
-          order: { 
-            id: 'ORD_' + Math.random().toString(36).substr(2, 9),
-            status: 'pending',
-            total: data.paidAmount
-          } 
-        } 
-      });
-    }, 1500));
-  };
+  // Memoized cart data preparation
+  const getCartProducts = useCallback(() => {
+    if (!cartState?.products) return [];
 
+    return cartState.products.map((item) => ({
+      productId: item?.productId?._id,
+      variantId: item?.variantId?._id,
+      vendorId: item?.productId?.userId?._id,
+      quantity: item?.quantity ?? 1,
+      price: item?.variantId?.price ?? 0,
+      discountPrice: item?.variantId?.discountPrice ?? 0,
+      discountPercentage: item?.variantId?.discountPercentage ?? 0,
+      tax: item?.variantId?.tax ?? 0,
+      taxPrice: cartState?.taxPrice ?? 0,
+      totalPrice: item?.variantId?.totalPrice ?? 0,
+    }));
+  }, [cartState]);
+
+  // Validation functions
+  const validateOrder = useCallback(() => {
+    if (!addressId) {
+      return "Please select a delivery address";
+    }
+
+    if (!cartState?.products?.length) {
+      return "Your cart is empty";
+    }
+
+    if (cartState?.discountPrice <= 0) {
+      return "Invalid order amount";
+    }
+
+    return null;
+  }, [addressId, cartState]);
+
+  // Order creation
   const createOrder = async () => {
     try {
+      setError("");
+      const validationError = validateOrder();
+      if (validationError) {
+        setError(validationError);
+        return;
+      }
+
       setIsProcessing(true);
-      console.log(cartState)
+
       const payload = {
-        products: cartState?.products?.map((item) => ({
-          productId: item?.productId?._id,
-          variantId: item?.variantId?._id,
-          vendorId: item?.productId?.userId?._id,
-          quantity: item?.quantity,
-          price: item?.variantId?.price,
-          discountPrice: item?.variantId?.discountPrice,
-          discountPercentage: item?.variantId?.discountPercentage,
-          tax: item?.variantId?.tax,
-          taxPrice: cartState?.taxPrice ?? 0,
-          totalPrice: item?.variantId?.totalPrice,
-        })),
+        products: getCartProducts(),
         giftCardId: "",
         addressId: addressId,
-        amount: cartState?.price,
-        paidAmount: cartState?.discountPrice,
-        discount: cartState?.price - cartState?.discountPrice,
-        // paymentMethod: selectedPaymentMethod
+        amount: cartState?.price ?? 0,
+        paidAmount: cartState?.discountPrice ?? 0,
+        discount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
+        paymentMethod: selectedPaymentMethod,
       };
 
       const response = await callMiddleWare({
@@ -82,224 +96,214 @@ const Payment = () => {
         endpoint: "products/createOrder",
         data: payload,
       });
-      
+
       if (!response?.data?.error) {
-        dispatch(setScreenState('Confirmation'));
         setOrderDetails(response?.results?.order);
-        // Navigate to success page after order creation
-        // navigate('/order-success', { state: { order: response?.results?.order } });
+        dispatch(setScreenState("Confirmation"));
+
+        // Optional: Navigate to success page
+        // navigate('/order-success', {
+        //   state: { order: response?.results?.order }
+        // });
+      } else {
+        throw new Error(response?.data?.message || "Order creation failed");
       }
     } catch (error) {
-      console.log("Order creation failed:", error?.message);
-      alert("Order creation failed. Please try again.");
+      console.error("Order creation failed:", error);
+      setError(error?.message || "Order creation failed. Please try again.");
     } finally {
       setIsProcessing(false);
     }
   };
 
-  const handleCardInputChange = (e) => {
-    const { name, value } = e.target;
-    setCardDetails(prev => ({
-      ...prev,
-      [name]: value
-    }));
+  // Payment processing
+  const handlePaymentSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      setError("");
+      setIsProcessing(true);
+
+      // Prepare payment data
+      const paymentData = {
+        amount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
+        products: getCartProducts().map((item) => ({
+          name_en: item.productId?.name_en || "Product",
+          quantity: item.quantity,
+          price: item.price - cartState?.discountPrice ?? 0,
+        })),
+        name: defaultAddress?.name || "Customer",
+        email: defaultAddress?.email || "",
+        phoneNumber: defaultAddress?.phoneNumber || "",
+        countryCode: defaultAddress?.countryCode || "",
+        address:
+          `${defaultAddress?.address}, ${defaultAddress?.city}, ${defaultAddress?.zipCode}` ||
+          "",
+      };
+
+      const response = await callMiddleWare({
+        method: "POST",
+        endpoint: "payment/payment",
+        data: paymentData,
+      });
+
+      if (!response?.error) {
+        // Handle successful payment response
+        console.log("Payment successful:", response.data);
+        const paymentLink = response?.results?.checkout?.Data?.InvoiceURL;
+        if (paymentLink) {
+          // Open link in a new tab immediately
+          window.open(paymentLink, "_self");
+        }
+        // Create order after successful payment
+        // await createOrder();
+      } else {
+        throw new Error(response?.data?.message || "Payment processing failed");
+      }
+    } catch (error) {
+      console.error("Payment failed:", error);
+      setError(
+        error?.message || "Payment processing failed. Please try again."
+      );
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
-  const handlePaymentSubmit = (e) => {
-    e.preventDefault();
-    createOrder();
-  };
+  // Address section component
+  const renderAddressSection = () => (
+    <div className="samedesignborder mb-3 adreestselected">
+      {defaultAddress ? (
+        <div className="row align-items-center">
+          <div className="col">
+            <div className="deliverto">
+              Deliver to: <span>{defaultAddress.name}</span>
+            </div>
+            <div className="delivertoaddress">
+              {defaultAddress.address}, {defaultAddress.city},{" "}
+              {defaultAddress.zipCode}
+            </div>
+          </div>
+          <div className="col-md-auto mt-md-0 mt-3">
+            <button
+              className="authbtns2"
+              onClick={() => dispatch(setScreenState("Address"))}
+              disabled={isProcessing}
+            >
+              Change Address
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="p-3 text-center">
+          <p>No delivery address selected</p>
+          <button
+            className="authbtns2"
+            onClick={() => dispatch(setScreenState("Address"))}
+          >
+            Add Address
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  // Error display component
+  const renderError = () =>
+    error && (
+      <div className="alert alert-danger" role="alert">
+        {error}
+      </div>
+    );
 
   return (
     <div className="cartpage py-md-5 py-4">
       <div className="cart-container">
         <div className="row">
           <div className="col-md-7">
-            {defaultAddress ? (
-              <div className="samedesignborder mb-3 adreestselected">
-                <div className="row align-items-center">
-                  <div className="col">
-                    <div className="deliverto">
-                      Deliver to: <span>{defaultAddress.name}</span>
-                    </div>
-                    <div className="delivertoaddress">
-                      {defaultAddress.address}, {defaultAddress.city},{' '}
-                      {defaultAddress.zipCode}
-                    </div>
-                  </div>
-                  <div className="col-md-auto mt-md-0 mt-3">
-                    <button 
-                      className="authbtns2" 
-                      onClick={() => dispatch(setScreenState('Address'))}
-                    >
-                      Change Address
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="samedesignborder mb-3">
-                <div className="p-3 text-center">
-                  <p>No delivery address selected</p>
-                  <button 
-                    className="authbtns2" 
-                    onClick={() => dispatch(setScreenState('Address'))}
-                  >
-                    Add Address
-                  </button>
-                </div>
-              </div>
-            )}
+            {renderAddressSection()}
+            {renderError()}
 
-            {/* Payment Tabs */}
+            {/* Payment Section */}
             <div className="samedesignborder mb-3">
               <div className="loginform p-0">
-                <h2>Choose Payment Mode</h2>
+                <h2>Make Payment</h2>
                 <div className="payemntstabs">
-                  <nav>
-                    <div className="nav nav-tabs border-0" id="nav-tab" role="tablist">
-                      <button
-                        className={`nav-link ${selectedPaymentMethod === 'card' ? 'active' : ''}`}
-                        onClick={() => setSelectedPaymentMethod('card')}
-                      >
-                        Credit/Debit Card
-                      </button>
-                      <button
-                        className={`nav-link ${selectedPaymentMethod === 'paypal' ? 'active' : ''}`}
-                        onClick={() => setSelectedPaymentMethod('paypal')}
-                      >
-                        Paypal
-                      </button>
-                      <button
-                        className={`nav-link ${selectedPaymentMethod === 'apple' ? 'active' : ''}`}
-                        onClick={() => setSelectedPaymentMethod('apple')}
-                      >
-                        Apple Pay
-                      </button>
-                    </div>
-                  </nav>
-
                   <div className="tab-content mt-3" id="nav-tabContent">
-                    {/* Credit/Debit Card */}
-                    {selectedPaymentMethod === 'card' && (
-                      <div>
-                        <div className="samedesignborder">
-                          <form className="authform row" onSubmit={handlePaymentSubmit}>
-                            <div className="col-md-12 form-group mb-3">
-                              <div className="radiobtns payementradio">
-                                <input
-                                  type="radio"
-                                  checked
-                                  className="d-none"
-                                  id="card"
-                                  name="payment"
-                                  onChange={() => setSelectedPaymentMethod('card')}
-                                />
-                                <label htmlFor="card">Credit/Debit Card</label>
+                    <div>
+                      <div className="samedesignborder">
+                        <form
+                          className="authform row w-100"
+                          onSubmit={handlePaymentSubmit}
+                        >
+                          <div className="col-12 mb-3">
+                            <div className="order-summary">
+                              <h6>Order Summary</h6>
+                              <div className="d-flex justify-content-between">
+                                <span>Items Total:</span>
+                                <span>${cartState?.price?.toFixed(2)}</span>
+                              </div>
+                              <div className="d-flex justify-content-between">
+                                <span>Discount:</span>
+                                <span className="text-success">
+                                  ${(cartState?.discountPrice ?? 0).toFixed(2)}
+                                </span>
+                              </div>
+                              <hr />
+                              <div className="d-flex justify-content-between fw-bold">
+                                <span>Total Amount:</span>
+                                <span>
+                                  $
+                                  {(
+                                    (cartState?.price ?? 0) -
+                                    (cartState?.discountPrice ?? 0)
+                                  ).toFixed(2)}
+                                </span>
                               </div>
                             </div>
-                            <div className="col-md-12 form-group mb-3">
-                              <div className="position-relative">
-                                <input
-                                  type="text"
-                                  className="form-control px-3"
-                                  placeholder="Card Number"
-                                  name="number"
-                                  value={cardDetails.number}
-                                  onChange={handleCardInputChange}
-                                  required
-                                />
-                                <img
-                                  className="visaicon"
-                                  src="assets/img/visa.png"
-                                  alt="visa"
-                                />
-                              </div>
-                            </div>
-                            <div className="col-md-12 form-group mb-3">
-                              <div className="position-relative">
-                                <input
-                                  type="text"
-                                  className="form-control px-3"
-                                  placeholder="Name on Card"
-                                  name="name"
-                                  value={cardDetails.name}
-                                  onChange={handleCardInputChange}
-                                  required
-                                />
-                              </div>
-                            </div>
-                            <div className="col-md-7 form-group mb-3">
-                              <div className="position-relative">
-                                <input
-                                  type="text"
-                                  className="form-control px-3"
-                                  placeholder="Valid Thru(MM/YY)"
-                                  name="expiry"
-                                  value={cardDetails.expiry}
-                                  onChange={handleCardInputChange}
-                                  required
-                                />
-                              </div>
-                            </div>
-                            <div className="col-md-5 form-group mb-3">
-                              <div className="position-relative">
-                                <input
-                                  type="text"
-                                  className="form-control px-3"
-                                  placeholder="CVV"
-                                  name="cvv"
-                                  value={cardDetails.cvv}
-                                  onChange={handleCardInputChange}
-                                  required
-                                />
-                              </div>
-                            </div>
-                            <div className="col-md-12 form-group mb-3">
-                              <button 
-                                type="submit" 
-                                className="authbtns2 w-100"
-                                disabled={isProcessing}
-                              >
-                                {isProcessing ? 'Processing...' : 'Proceed To Pay'}
-                              </button>
-                            </div>
-                          </form>
-                        </div>
-                      </div>
-                    )}
+                          </div>
 
-                    {/* Paypal */}
-                    {selectedPaymentMethod === 'paypal' && (
-                      <div>
-                        <div className="p-4 text-center">
-                          <p>You will be redirected to PayPal to complete your payment</p>
-                          <button 
-                            className="authbtns2"
-                            onClick={createOrder}
-                            disabled={isProcessing}
-                          >
-                            {isProcessing ? 'Processing...' : 'Pay with PayPal'}
-                          </button>
-                        </div>
-                      </div>
-                    )}
+                          <div className="col-md-12 form-group mb-3">
+                            <button
+                              type="submit"
+                              className="authbtns2 w-100"
+                              disabled={
+                                isProcessing ||
+                                !defaultAddress ||
+                                !cartState?.products?.length
+                              }
+                            >
+                              {isProcessing ? (
+                                <>
+                                  <span
+                                    className="spinner-border spinner-border-sm me-2"
+                                    role="status"
+                                    aria-hidden="true"
+                                  ></span>
+                                  Processing...
+                                </>
+                              ) : (
+                                `Proceed To Pay $${cartState?.discountPrice?.toFixed(
+                                  2
+                                )}`
+                              )}
+                            </button>
+                          </div>
 
-                    {/* Apple Pay */}
-                    {selectedPaymentMethod === 'apple' && (
-                      <div>
-                        <div className="p-4 text-center">
-                          <p>You will be redirected to Apple Pay to complete your payment</p>
-                          <button 
-                            className="authbtns2"
-                            onClick={createOrder}
-                            disabled={isProcessing}
-                          >
-                            {isProcessing ? 'Processing...' : 'Pay with Apple Pay'}
-                          </button>
-                        </div>
+                          {(!defaultAddress ||
+                            !cartState?.products?.length) && (
+                            <div className="col-12">
+                              <small className="text-muted">
+                                {!defaultAddress &&
+                                  "Please select a delivery address. "}
+                                {!cartState?.products?.length &&
+                                  "Your cart is empty."}
+                              </small>
+                            </div>
+                          )}
+                        </form>
                       </div>
-                    )}
+                    </div>
                   </div>
                 </div>
               </div>

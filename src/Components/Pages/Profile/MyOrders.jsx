@@ -430,7 +430,7 @@ const MyOrders = () => {
                                                                     </div>
                                                                 )}
                                                                 {(statusInfo.status === "Returned" || statusInfo.status === "Cancelled") && (
-                                                                    <div className="bottomnote mt-2 text-success">
+                                                                    <div className=" mt-2 text-success">
                                                                         Refund of ${getDisplayPrice(order.paidAmount || order.amount)} processed on {formatDate(order.updatedAt)}
                                                                     </div>
                                                                 )}
