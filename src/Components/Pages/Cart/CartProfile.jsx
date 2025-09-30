@@ -19,11 +19,11 @@ const CartProfile = ({setCoupleApplicable,couponApplicable}) => {
     isUserLoggedIn: state?.authSlice?.isUserLoggedIn,
   }));
   const dispatch = useDispatch();
-  console.log(cartState)
+  console.log(cartState?.carts?.products?.length)
   const cartProducts = Array.isArray(cartState?.carts?.products) ? cartState?.carts?.products : [];
   // Compute totals: prefer server-provided price fields, fall back to local calculations
 
-  console.log(cartState)
+  console.log(cartState?.carts?.products?.length)
   const [products, setNewProducts] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -133,7 +133,7 @@ const CartProfile = ({setCoupleApplicable,couponApplicable}) => {
         <div className="cartpage py-md-5 py-4">
           <div className="cart-container">
             <div className="row">
-              <div className="col-lg-7 ">
+              <div className={cartState?.carts?.products?.length >= 1 ? "col-lg-7 " : "col-lg-12 "}>
                 <div className="samedesignborder mb-3">
                   <div className="row">
                     <div className="col-md-12 mb-3">
@@ -252,7 +252,7 @@ const CartProfile = ({setCoupleApplicable,couponApplicable}) => {
                 }
               </div>
 
-            <Coupons/>
+      {cartState?.carts?.products?.length >= 1 ?       <Coupons/> : null}
             </div>
           </div>
         </div>

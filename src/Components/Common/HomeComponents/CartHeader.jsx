@@ -7,89 +7,102 @@ import { Toaster } from 'react-hot-toast'
 const CartHeader = () => {
   const dispatch = useDispatch()
   const screenState = useSelector((state) => state.commonSlice?.screenState || 'Cart')
+  const { cartState } = useSelector((state) => ({
+    cartState: state?.commonSlice?.cartState,
+  }))
+
+  const cartLength = cartState?.carts?.products?.length || 0
 
   return (
     <>
-    <header className="headermain border-bottom">
-      <div className="container">
-        <div className="row align-items-center">
-          {/* Logo */}
-          <div className="col-md-auto text-md-start text-center mb-md-0 mb-3">
-            <Link className="logohead" to="/"   onClick={() => dispatch(setScreenState(''))}>
-              <img src="assets/img/logo.png" alt="logo" />
-            </Link>
-          </div>
+      <header className="headermain border-bottom">
+        <div className="container">
+          <div className="row align-items-center">
+            {/* Logo */}
+            <div className="col-md-auto text-md-start text-center mb-md-0 mb-3">
+              <Link className="logohead" to="/" onClick={() => dispatch(setScreenState(''))}>
+                <img src="assets/img/logo.png" alt="logo" />
+              </Link>
+            </div>
 
-          {/* Progress Steps */}
-          <div className="col">
-            <div className="cartprocess">
-              <div className="row align-items-center flex-nowrap">
+            {/* Progress Steps */}
+            <div className="col">
+              <div className="cartprocess">
+                <div className="row align-items-center flex-nowrap">
 
-                {/* Step 1: Cart */}
-                <div className="col">
-                  <div
-                    className={`row align-items-center justify-content-end ${
-                      screenState === 'Cart' ? 'activeprogress' : ''
-                    }`}
-                    onClick={() => dispatch(setScreenState('Cart'))}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <div className="col-md-6 d-md-flex align-items-center">
-                      <span className="cartprocesscount">1</span>
-                      <div className="cartprocessttitle">Cart</div>
-                    </div>
-                    <div className="col-md-6 ps-0" style={{ marginLeft: '-25px' }}>
-                      <div className="cartprocessline" />
+                  {/* Step 1: Cart */}
+                  <div className="col">
+                    <div
+                      className={`row align-items-center justify-content-end ${
+                        screenState === 'Cart' ? 'activeprogress' : ''
+                      }`}
+                      onClick={() => dispatch(setScreenState('Cart'))}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <div className="col-md-6 d-md-flex align-items-center">
+                        <span className="cartprocesscount">1</span>
+                        <div className="cartprocessttitle">Cart</div>
+                      </div>
+                      <div className="col-md-6 ps-0" style={{ marginLeft: '-25px' }}>
+                        <div className="cartprocessline" />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Step 2: Address */}
-                <div className="col">
-                  <div
-                    className={`row align-items-center ${
-                      screenState === 'Address' ? 'activeprogress' : ''
-                    }`}
-                    onClick={() => dispatch(setScreenState('Address'))}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <div className="col-md-6 d-md-flex align-items-center">
-                      <span className="cartprocesscount">2</span>
-                      <div className="cartprocessttitle">Address</div>
-                    </div>
-                    <div className="col-md-6 ps-0">
-                      <div className="cartprocessline" />
+                  {/* Step 2: Address */}
+                  <div className="col">
+                    <div
+                      className={`row align-items-center ${
+                        screenState === 'Address' ? 'activeprogress' : ''
+                      }`}
+                      onClick={() => {
+                        if (cartLength >= 1) {
+                          dispatch(setScreenState('Address'))
+                        }
+                      }}
+                      style={{ cursor: cartLength >= 1 ? 'pointer' : 'not-allowed' }}
+                    >
+                      <div className="col-md-6 d-md-flex align-items-center">
+                        <span className="cartprocesscount">2</span>
+                        <div className="cartprocessttitle">Address</div>
+                      </div>
+                      <div className="col-md-6 ps-0">
+                        <div className="cartprocessline" />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Step 3: Payment */}
-                <div className="col-auto">
-                  <div
-                    className={`row align-items-center ${
-                      screenState === 'Payment' ? 'activeprogress' : ''
-                    }`}
-                    onClick={() => dispatch(setScreenState('Payment'))}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <div className="col-md-auto d-md-flex align-items-center">
-                      <span className="cartprocesscount">3</span>
-                      <div className="cartprocessttitle">Payment</div>
-                    </div>
-                    <div className="col-md-6 d-md-none d-block">
-                      <div className="cartprocessline" />
+                  {/* Step 3: Payment */}
+                  <div className="col-auto">
+                    <div
+                      className={`row align-items-center ${
+                        screenState === 'Payment' ? 'activeprogress' : ''
+                      }`}
+                      onClick={() => {
+                        if (cartLength >= 1) {
+                          dispatch(setScreenState('Payment'))
+                        }
+                      }}
+                      style={{ cursor: cartLength >= 1 ? 'pointer' : 'not-allowed' }}
+                    >
+                      <div className="col-md-auto d-md-flex align-items-center">
+                        <span className="cartprocesscount">3</span>
+                        <div className="cartprocessttitle">Payment</div>
+                      </div>
+                      <div className="col-md-6 d-md-none d-block">
+                        <div className="cartprocessline" />
+                      </div>
                     </div>
                   </div>
-                </div>
 
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </header>
-          <Toaster position="bottom-center" reverseOrder={false} />
-          </>
+      </header>
+      <Toaster position="bottom-center" reverseOrder={false} />
+    </>
   )
 }
 

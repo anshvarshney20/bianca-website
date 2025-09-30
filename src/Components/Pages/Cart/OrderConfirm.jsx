@@ -1,10 +1,12 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { setScreenState } from '../../app/serviceSlices/commonSlice'
 import { useDispatch } from 'react-redux'
 
 const OrderConfirm = () => {
     const dispatch = useDispatch()
+    const location = useLocation()
+    console.log(location)
   return (
 <>
 <div className="payemntstatus padding">

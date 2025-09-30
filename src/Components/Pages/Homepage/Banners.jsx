@@ -59,13 +59,13 @@ const Banners = ({ bannerData, loading }) => {
     <div className="row justify-content-end">
       <div className="col-md-6">
         <div className="bannercontent text-center">
-<h1>
+<h1 className='text-white'>
   {banner?.title_en?.length > 30
     ? banner?.title_en.slice(0, 30) + "..."
     : banner?.title_en}
 </h1>
 
-<h2>
+<h2  className='text-white'>
   {banner?.description_en?.length > 60
     ? banner?.description_en.slice(0, 60) + "..."
     : banner?.description_en}

@@ -273,20 +273,21 @@ const Payment = () => {
                                 !cartState?.products?.length
                               }
                             >
-                              {isProcessing ? (
-                                <>
-                                  <span
-                                    className="spinner-border spinner-border-sm me-2"
-                                    role="status"
-                                    aria-hidden="true"
-                                  ></span>
-                                  Processing...
-                                </>
-                              ) : (
-                                `Proceed To Pay $${cartState?.discountPrice?.toFixed(
-                                  2
-                                )}`
-                              )}
+                       {isProcessing ? (
+  <>
+    <span
+      className="spinner-border spinner-border-sm me-2"
+      role="status"
+      aria-hidden="true"
+    ></span>
+    Processing...
+  </>
+) : (
+  `Proceed To Pay ${(
+                                    (cartState?.price ?? 0) -
+                                    (cartState?.discountPrice ?? 0)
+                                  ).toFixed(2)}`
+)}
                             </button>
                           </div>
 

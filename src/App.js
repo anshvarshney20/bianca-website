@@ -78,8 +78,8 @@ function App() {
             <Route path="/Category/:name" element={<SeeAll />} />
             <Route path="/MyOrders" element={<MyOrders />} />
             <Route path="/SavedAddress" element={<SavedAddress />} />
-            <Route path="/Payment/Success" element={<OrderFailed />} />
-            <Route path="/Payment/Failed" element={<OrderConfirm />} />
+            <Route path="/Payment/Success" element={<OrderConfirm />} />
+            <Route path="/Payment/Failed" element={<OrderFailed />} />
                         <Route path="/Designer/:name" element={<SeeAll />} />
           </Routes>
           <ScrollToTop />
