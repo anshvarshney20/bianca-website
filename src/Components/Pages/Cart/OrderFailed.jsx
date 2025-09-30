@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 
 const OrderFailed = () => {
   return (
@@ -16,7 +17,7 @@ const OrderFailed = () => {
               <a className="authbtns1 px-5 w-auto" href="#">RETRY PAYMENT</a>
             </div>
             <div className="col-md-auto">
-              <a className="authbtns2 px-5 w-auto" href="#">BACK TO CART</a>
+              <Link to="/Cart" className="authbtns2 px-5 w-auto failureButton" href="#">BACK TO CART</Link>
             </div>
           </div>
         </div>

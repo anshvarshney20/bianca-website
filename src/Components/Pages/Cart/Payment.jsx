@@ -70,51 +70,7 @@ const Payment = () => {
   }, [addressId, cartState]);
 
   // Order creation
-  const createOrder = async () => {
-    try {
-      setError("");
-      const validationError = validateOrder();
-      if (validationError) {
-        setError(validationError);
-        return;
-      }
-
-      setIsProcessing(true);
-
-      const payload = {
-        products: getCartProducts(),
-        giftCardId: "",
-        addressId: addressId,
-        amount: cartState?.price ?? 0,
-        paidAmount: cartState?.discountPrice ?? 0,
-        discount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
-        paymentMethod: selectedPaymentMethod,
-      };
-
-      const response = await callMiddleWare({
-        method: "post",
-        endpoint: "products/createOrder",
-        data: payload,
-      });
-
-      if (!response?.data?.error) {
-        setOrderDetails(response?.results?.order);
-        dispatch(setScreenState("Confirmation"));
-
-        // Optional: Navigate to success page
-        // navigate('/order-success', {
-        //   state: { order: response?.results?.order }
-        // });
-      } else {
-        throw new Error(response?.data?.message || "Order creation failed");
-      }
-    } catch (error) {
-      console.error("Order creation failed:", error);
-      setError(error?.message || "Order creation failed. Please try again.");
-    } finally {
-      setIsProcessing(false);
-    }
-  };
+ 
 
   // Payment processing
   const handlePaymentSubmit = async (e) => {
@@ -151,6 +107,16 @@ const Payment = () => {
         // Handle successful payment response
         console.log("Payment successful:", response.data);
         const paymentLink = response?.results?.checkout?.Data?.InvoiceURL;
+        const payload = {
+          products: getCartProducts(),
+          giftCardId: "",
+          addressId: addressId,
+          amount: cartState?.price ?? 0,
+          paidAmount: cartState?.discountPrice ?? 0,
+          discount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
+          paymentMethod: selectedPaymentMethod,
+        };
+        localStorage.setItem("paymentData", JSON.stringify(payload));
         if (paymentLink) {
           // Open link in a new tab immediately
           window.open(paymentLink, "_self");
@@ -273,21 +239,21 @@ const Payment = () => {
                                 !cartState?.products?.length
                               }
                             >
-                       {isProcessing ? (
-  <>
-    <span
-      className="spinner-border spinner-border-sm me-2"
-      role="status"
-      aria-hidden="true"
-    ></span>
-    Processing...
-  </>
-) : (
-  `Proceed To Pay ${(
-                                    (cartState?.price ?? 0) -
-                                    (cartState?.discountPrice ?? 0)
-                                  ).toFixed(2)}`
-)}
+                              {isProcessing ? (
+                                <>
+                                  <span
+                                    className="spinner-border spinner-border-sm me-2"
+                                    role="status"
+                                    aria-hidden="true"
+                                  ></span>
+                                  Processing...
+                                </>
+                              ) : (
+                                `Proceed To Pay ${(
+                                  (cartState?.price ?? 0) -
+                                  (cartState?.discountPrice ?? 0)
+                                ).toFixed(2)}`
+                              )}
                             </button>
                           </div>
 

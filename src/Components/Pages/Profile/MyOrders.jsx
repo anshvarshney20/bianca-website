@@ -403,7 +403,7 @@ const MyOrders = () => {
                                                                 )}
 
                                                                 {/* Action Buttons */}
-                                                                <div className="order-actions mt-3">
+                                                                {/* <div className="order-actions mt-3">
                                                                     {statusInfo.status === "Processing" || statusInfo.status === "Out for Delivery" ? (
                                                                         <button 
                                                                             className="btn btn-outline-danger btn-sm"
@@ -421,7 +421,7 @@ const MyOrders = () => {
                                                                             </button>
                                                                         </div>
                                                                     ) : null}
-                                                                </div>
+                                                                </div> */}
 
                                                                 {/* Status Messages */}
                                                                 {statusInfo.status === "Delivered" && (
