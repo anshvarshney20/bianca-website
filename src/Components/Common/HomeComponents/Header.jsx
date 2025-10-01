@@ -6,6 +6,7 @@ import {
   getCart,
   getProfile,
   logoutProfile,
+  setScreenState,
 } from "../../app/serviceSlices/commonSlice";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import Search from "./Search";
@@ -131,6 +132,7 @@ const toggleMenu = () => {
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
+                            dispatch(setScreenState('Cart'))
                       handleProtectedNavigation("/Cart");
                     }}
                   >

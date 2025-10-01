@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
-import { addCart, getCart, wishCart, wishListCart } from "../../app/serviceSlices/commonSlice";
+import { addCart, getCart, setScreenState, wishCart, wishListCart } from "../../app/serviceSlices/commonSlice";
 
 const ProductDetails = () => {
   const dispatch = useDispatch()
@@ -442,6 +442,7 @@ const ProductDetails = () => {
 
       await dispatch(addCart(cartItem));
       dispatch(getCart());
+      dispatch(setScreenState('Cart'))
       // toast.success("Product added to cart!");
       navigate("/cart"); // Navigate to cart page
     } catch (error) {

@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import {
   addCart,
   getCart,
+  setScreenState,
   wishCart,
   wishListCart,
 } from "../../app/serviceSlices/commonSlice";
@@ -118,6 +119,7 @@ const Products = ({ classType, products, loading }) => {
       const getAuthentication = localStorage.getItem("bianca_web_token");
 
       await dispatch(addCart(cartItem));
+      dispatch(setScreenState("Cart"));
       dispatch(getCart());
     } catch (error) {
       console.error("Add to cart error:", error);
