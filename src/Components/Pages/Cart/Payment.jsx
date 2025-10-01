@@ -95,6 +95,7 @@ const Payment = () => {
         address:
           `${defaultAddress?.address}, ${defaultAddress?.city}, ${defaultAddress?.zipCode}` ||
           "",
+          type:"web"
       };
 
       const response = await callMiddleWare({

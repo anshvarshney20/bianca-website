@@ -101,10 +101,11 @@ const HelpAndSupport = () => {
                   <div className="col-md-auto mt-md-0 mt-2 proflebtns d-md-flex align-items-center">
                     <a
                       className="WhatsAppbtn me-md-3 px-3"
-                      href="https://wa.me/919999999999"
+                      href="https://wa.me/+96597698498"
                       target="_blank"
                       rel="noreferrer"
                     >
+                      <img src="" alt="" />
                       WHATSAPP
                     </a>
                     <a
