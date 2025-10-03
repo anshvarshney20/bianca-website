@@ -38,7 +38,6 @@ const MyOrders = () => {
         getOrders();
     }, []);
 
-    // Function to normalize products into an array
     const normalizeProducts = (order) => {
         if (!order.products) return [];
         
@@ -198,9 +197,9 @@ const MyOrders = () => {
     const getProductImage = (product) => {
         const images = product?.variantId?.images;
         if (Array.isArray(images) && images.length > 0) {
-            return images[0]?.url || "assets/img/product1.jpg";
+            return images[0]?.url || "/assets/img/product1.jpg";
         }
-        return "assets/img/product1.jpg";
+        return "/assets/img/product1.jpg";
     };
 
     // Get product attributes from variant combination
@@ -266,7 +265,7 @@ const MyOrders = () => {
                                                             data-bs-toggle="dropdown" 
                                                             aria-expanded="false"
                                                         >
-                                                            <img src="assets/img/filtyer.png" alt="Filter" /> Filter
+                                                            <img src="/assets/img/filtyer.png" alt="Filter" /> Filter
                                                         </button>
                                                         <ul className="dropdown-menu" aria-labelledby="dropdownMenuButton1">
                                                             <li><a className="dropdown-item" href="#">All Orders</a></li>
@@ -340,7 +339,7 @@ const MyOrders = () => {
                                                             {/* Order Header */}
                                                             <div className="orderboxtop mb-3">
                                                                 <div className="ordetboxtopimg">
-                                                                    <img src={`/assets/img/${statusInfo.icon}`} alt={statusInfo.status} />
+                                                                    <img src={`//assets/img/${statusInfo.icon}`} alt={statusInfo.status} />
                                                                 </div>
                                                                 <div className={`orderupdate ${statusInfo.class}`}>
                                                                     <h2>{statusInfo.status}</h2>
@@ -363,7 +362,7 @@ const MyOrders = () => {
                                                                                 src={getProductImage(firstProduct)} 
                                                                                 alt={firstProduct?.productId?.name_en} 
                                                                                 onError={(e) => {
-                                                                                    e.target.src = "assets/img/product1.jpg";
+                                                                                    e.target.src = "/assets/img/product1.jpg";
                                                                                 }}
                                                                             />
                                                                         </div>
@@ -455,7 +454,7 @@ const MyOrders = () => {
                                                                                                 className="img-fluid rounded"
                                                                                                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                                                                                 onError={(e) => {
-                                                                                                    e.target.src = "assets/img/product1.jpg";
+                                                                                                    e.target.src = "/assets/img/product1.jpg";
                                                                                                 }}
                                                                                             />
                                                                                         </div>
@@ -495,10 +494,10 @@ const MyOrders = () => {
                                         // No orders message
                                         <div className="text-center py-5">
                                             <div className="empty-state">
-                                                <img src="assets/img/empty-orders.png" alt="No orders" className="mb-4" style={{width: '120px', opacity: '0.7'}} />
+                                                {/* <img src="/assets/img/empty-orders.png" alt="No orders" className="mb-4" style={{width: '120px', opacity: '0.7'}} /> */}
                                                 <h4 className="text-muted">No orders found</h4>
                                                 <p className="text-muted">You haven't placed any orders yet.</p>
-                                                <Link to="/products" className="btn btn-primary mt-3">
+                                                <Link to="/" className="btn btn-primary mt-3">
                                                     Start Shopping
                                                 </Link>
                                             </div>

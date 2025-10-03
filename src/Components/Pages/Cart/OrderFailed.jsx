@@ -14,10 +14,10 @@ const OrderFailed = () => {
           <p>Payment failed! Unfortunately, we were unable to process your transaction. Please check your payment details or try another payment method.</p>
           <div className="row mt-4 justify-content-center">
             <div className="col-md-auto mb-md-0 mb-2">
-              <a className="authbtns1 px-5 w-auto" href="#">RETRY PAYMENT</a>
+              <a className="authbtns1 px-5 w-auto" href="/Cart">RETRY PAYMENT</a>
             </div>
             <div className="col-md-auto">
-              <Link to="/Cart" className="authbtns2 px-5 w-auto failureButton" href="#">BACK TO CART</Link>
+              <a className="authbtns2 px-5 w-auto failureButton" href="/Cart">BACK TO CART</a>
             </div>
           </div>
         </div>
