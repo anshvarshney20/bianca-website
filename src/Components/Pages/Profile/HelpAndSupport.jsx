@@ -100,14 +100,19 @@ const HelpAndSupport = () => {
                   </div>
                   <div className="col-md-auto mt-md-0 mt-2 proflebtns d-md-flex align-items-center">
                     <a
-                      className="WhatsAppbtn me-md-3 px-3"
-                      href="https://wa.me/+96597698498"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <img src="" alt="" />
-                      WHATSAPP
-                    </a>
+  className="WhatsAppbtn me-md-3 px-3 d-flex align-items-center gap-2"
+  href="https://wa.me/+96597698498"
+  target="_blank"
+  rel="noreferrer"
+>
+  <img
+    src="/assets/img/whatsappIcon.png"
+    alt="WhatsApp"
+    style={{ width: "20px", height: "20px" }}
+  />
+  <span>WHATSAPP</span>
+</a>
+
                     <a
                       className="authbtns1 px-3 mt-md-0 mt-2"
                       data-bs-toggle="modal"

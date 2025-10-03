@@ -190,10 +190,10 @@ const CartProfile = ({setCoupleApplicable,couponApplicable}) => {
                                     <div className="row mt-2">
                                       <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
                                         <div className="cartselect">
-                                          <select className="form-select" aria-label="Default select example" defaultValue={vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || ''} disabled>
-                                            <option value="">{vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}</option>
+                                          <div className="simpleBox" aria-label="Default select example" defaultValue={vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || ''} disabled>
+                                         Size :  {vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}
                                             {/* Keep static options as placeholder — wiring change handlers is optional */}
-                                          </select>
+                                          </div>
                                         </div>
                                       </div>
 

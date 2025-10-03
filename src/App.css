@@ -350,3 +350,43 @@
     right: -10px;
   }
 }
+
+.WhatsAppbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background-color: #25D366; /* WhatsApp green */
+  color: #fff;
+  font-weight: 600;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+}
+
+.WhatsAppbtn:hover {
+  background-color: #1ebe5d; /* darker green on hover */
+  color: #fff;
+}
+
+.WhatsAppbtn img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.simpleBox{
+      background-color: #EEEEEE33;
+    border: 1px solid #EEEEEE;
+    font-size: 11px;
+    font-weight: 400;
+    text-align: center;
+    color: #10181E;
+    padding: 0;
+    width: 80px;
+    height: 22px;
+    /* background-image: url(../img/dropicon.png); */
+    box-shadow: unset;
+    background-size: 7px;
+    background-position: 63px;
+}
