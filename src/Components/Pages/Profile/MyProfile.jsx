@@ -65,25 +65,25 @@ const MyProfile = () => {
     }
 
     // Age validation for DOB
-  // Age validation for DOB
-if (name === 'dob' && value) {
-  const today = new Date();
-  const birthDate = new Date(value);
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const monthDiff = today.getMonth() - birthDate.getMonth();
+    // Age validation for DOB
+    if (name === 'dob' && value) {
+      const today = new Date();
+      const birthDate = new Date(value);
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
 
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-    age--;
-  }
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
 
-  if (age < 13) {
-    return 'You must be at least 13 years old';
-  }
+      if (age < 13) {
+        return 'You must be at least 13 years old';
+      }
 
-  if (birthDate > today) {
-    return 'Date of birth cannot be in the future';
-  }
-}
+      if (birthDate > today) {
+        return 'Date of birth cannot be in the future';
+      }
+    }
 
     return '';
   };
@@ -215,7 +215,6 @@ if (name === 'dob' && value) {
       // const response = await updateProfile(updateData);
 
       // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
       const response = await callMiddleWare({
         method: 'user/updateProfile',
         endpoint: 'PUT',
@@ -224,6 +223,7 @@ if (name === 'dob' && value) {
       if (!response?.error) {
         setIsEditing(false);
         setErrors({});
+        await new Promise(resolve => setTimeout(resolve, 1000));
 
         // Show success message (you can implement toast notifications)
         alert('Profile updated successfully!');
@@ -235,7 +235,7 @@ if (name === 'dob' && value) {
 
     } catch (error) {
       console.error('Error updating profile:', error);
-      setErrors({ submit: 'Failed to update profile. Please try again.' });
+      // setErrors({ submit: 'Failed to update profile. Please try again.' });
     } finally {
       setLoading(false);
     }

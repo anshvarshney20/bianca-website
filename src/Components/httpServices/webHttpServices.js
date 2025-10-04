@@ -13,7 +13,7 @@ export async function callMiddleWare({
 }) {
     const token_user = localStorage.getItem("bianca_web_token");
     const deviceId = getDeviceId(); // ✅ fetch deviceId
-    console.log(deviceId)
+    // console.log(deviceId)
     const url = id ? `${BASE_URL}/${endpoint}/${id}` : `${BASE_URL}/${endpoint}`;
 
     return axios({

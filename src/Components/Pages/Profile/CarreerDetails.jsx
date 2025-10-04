@@ -226,6 +226,7 @@ const CarreerDetails = () => {
 
                 if (!response?.error) {
                     toast.success(response?.message)
+                    getJobDetails(id)
                     document.getElementById('ccnnl').click()
                     // success toast / modal close logic
                 }
