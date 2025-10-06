@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { setScreenState } from '../../app/serviceSlices/commonSlice'
 import { useDispatch, useSelector } from 'react-redux'
 import { callMiddleWare } from '../../httpServices/webHttpServices'
+import PaymentSuccess from './PaymentSuccess'
 
 const OrderConfirm = () => {
   const dispatch = useDispatch();
@@ -113,7 +114,7 @@ const paymentData = localStorage.getItem('paymentData')
       },[])
   return (
 <>
-<div className="payemntstatus padding">
+{/* <div className="payemntstatus padding">
   <div className="container py-md-5">
     <div className="row justify-content-center">
       <div className="col-md-6">
@@ -130,7 +131,8 @@ const paymentData = localStorage.getItem('paymentData')
       </div>
     </div>
   </div>
-</div>
+</div> */}
+<PaymentSuccess/>
 
 
 </>
