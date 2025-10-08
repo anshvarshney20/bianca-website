@@ -11,19 +11,20 @@ import { parsePhoneNumberFromString } from "libphonenumber-js";
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 
-const Address = ({setCoupleApplicable}) => {
+const Address = ({ setCoupleApplicable }) => {
   const dispatch = useDispatch();
   const [crud, setCrud] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [selectedAddress, setSelectedAddress] = useState(null);
 
-  const { address, isLoading } = useSelector((state) => ({
+  const { address, isLoading, isUserLoggedIn } = useSelector((state) => ({
     address: state?.commonSlice?.address,
     isLoading: state?.commonSlice?.isLoading,
+    isUserLoggedIn: state?.commonSlice?.isUserLoggedIn
   }));
 
- 
 
+  console.log(isUserLoggedIn)
   const {
     control,
     handleSubmit,
@@ -33,7 +34,7 @@ const Address = ({setCoupleApplicable}) => {
     formState: { errors },
   } = useForm({
     defaultValues: {
-        _id: null, // needed for edit,
+      _id: null, // needed for edit,
       fullName: "",
       phone: "",
       address: "",
@@ -95,8 +96,8 @@ const Address = ({setCoupleApplicable}) => {
         if (response?.error) {
           throw new Error(
             response.error.message ||
-              response.error ||
-              "Failed to save address"
+            response.error ||
+            "Failed to save address"
           );
         }
 
@@ -104,7 +105,7 @@ const Address = ({setCoupleApplicable}) => {
         reset();
         dispatch(getAddress());
         setCrud(false);
-        
+
         // Close modal
         const modal = document.getElementById('addaddress');
         const bootstrapModal = window.bootstrap?.Modal?.getInstance(modal);
@@ -135,34 +136,42 @@ const Address = ({setCoupleApplicable}) => {
 
   const makeDefaultAddress = async (id) => {
     try {
-      const response = await callMiddleWare({
-        method: "get",
-        endpoint: "user/setDefaultAddress",
-        id,
-      });
-
-      if (!response?.error) {
-        toast.success("Default address set successfully!");
-        dispatch(getAddress());
+      if (isUserLoggedIn) {
+         dispatch(getAddress());
         dispatch(setScreenState("Payment"));
+      
+      } else {
+  const response = await callMiddleWare({
+          method: "get",
+          endpoint: "user/setDefaultAddress",
+          id,
+        });
+
+        if (!response?.error) {
+          toast.success("Default address set successfully!");
+          dispatch(getAddress());
+          dispatch(setScreenState("Payment"));
+        }
+       
+
       }
     } catch (error) {
       toast.error("Failed to set default address");
     }
   };
 
-const handleEditAddress = (item) => {
-  setCrud(true);
-  setValue("_id", item._id); // <-- add this
-  setValue("fullName", item.name || "");
-  setValue("phone", `${item.countryCode}${item.phoneNumber}` || "");
-  setValue("address", item.address || "");
-  setValue("city", item.city || "");
-  setValue("zipCode", item.zipCode || "");
-  setValue("addressType", item.type || "Home");
-  setValue("latitude", item.latitude || null);
-  setValue("longitude", item.longitude || null);
-};
+  const handleEditAddress = (item) => {
+    setCrud(true);
+    setValue("_id", item._id); // <-- add this
+    setValue("fullName", item.name || "");
+    setValue("phone", `${item.countryCode}${item.phoneNumber}` || "");
+    setValue("address", item.address || "");
+    setValue("city", item.city || "");
+    setValue("zipCode", item.zipCode || "");
+    setValue("addressType", item.type || "Home");
+    setValue("latitude", item.latitude || null);
+    setValue("longitude", item.longitude || null);
+  };
 
   const handleAddNewAddress = () => {
     setCrud(false);
@@ -200,9 +209,8 @@ const handleEditAddress = (item) => {
                   ) : (
                     address?.addresses?.map((item) => (
                       <div
-                        className={`deliveryaddressbox mb-3 ${
-                          selectedAddress?._id === item._id ? "active" : ""
-                        }`}
+                        className={`deliveryaddressbox mb-3 ${selectedAddress?._id === item._id ? "active" : ""
+                          }`}
                         key={item._id}
                       >
                         <div className="radiobtns mb-2">
@@ -266,12 +274,12 @@ const handleEditAddress = (item) => {
                   </a>
 
                   {/* Continue to Payment Button */}
-                
+
                 </div>
               </div>
             </div>
 
-            <Coupons  selectedAddress={selectedAddress} makeDefaultAddress={makeDefaultAddress} />
+            <Coupons selectedAddress={selectedAddress} makeDefaultAddress={makeDefaultAddress} />
           </div>
         </div>
       </div>
@@ -313,7 +321,7 @@ const handleEditAddress = (item) => {
                         <Controller
                           name="fullName"
                           control={control}
-                          rules={{ 
+                          rules={{
                             required: "Full name is required",
                             minLength: { value: 2, message: "Name must be at least 2 characters" }
                           }}
@@ -341,21 +349,21 @@ const handleEditAddress = (item) => {
                         <Controller
                           name="phone"
                           control={control}
-                          rules={{ 
+                          rules={{
                             required: "Phone number is required",
                             validate: (value) => {
                               if (!value || value.length < 10) {
                                 return "Please enter a valid phone number";
                               }
-                              
+
                               const parsed = parsePhoneNumberFromString(`+${value}`);
                               if (!parsed || !parsed.isValid()) {
                                 return "Please enter a valid phone number";
                               }
-                              
-                            //   if (!allowedCountries.includes(parsed.country.toLowerCase())) {
-                            //     return "Phone number from this country is not allowed";
-                            //   }
+
+                              //   if (!allowedCountries.includes(parsed.country.toLowerCase())) {
+                              //     return "Phone number from this country is not allowed";
+                              //   }
                               return true;
                             }
                           }}
@@ -400,7 +408,7 @@ const handleEditAddress = (item) => {
                         <Controller
                           name="address"
                           control={control}
-                          rules={{ 
+                          rules={{
                             required: "Address is required",
                             minLength: { value: 10, message: "Address must be at least 10 characters" }
                           }}
@@ -428,7 +436,7 @@ const handleEditAddress = (item) => {
                         <Controller
                           name="city"
                           control={control}
-                          rules={{ 
+                          rules={{
                             required: "City is required",
                             minLength: { value: 2, message: "City must be at least 2 characters" }
                           }}
@@ -455,7 +463,7 @@ const handleEditAddress = (item) => {
                         <Controller
                           name="zipCode"
                           control={control}
-                          rules={{ 
+                          rules={{
                             required: "Zip code is required",
                             pattern: {
                               value: /^[0-9]{4,10}$/,

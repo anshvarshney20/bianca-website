@@ -13,6 +13,8 @@ const Payment = () => {
   const addressList = useSelector(
     (state) => state?.commonSlice?.address?.addresses ?? []
   );
+  console.log(addressList)
+
   const cartState = useSelector(
     (state) => state?.commonSlice?.cartState?.carts ?? {}
   );
@@ -24,10 +26,10 @@ const Payment = () => {
   // Find default address safely
   const defaultAddress = Array.isArray(addressList)
     ? addressList.find((addr) => addr.isDefault)
-    : null;
+    : addressList?.[0];
 
   const addressId = defaultAddress?._id;
-
+console.log(defaultAddress)
   // State management
   const [orderDetails, setOrderDetails] = useState({});
   const [isProcessing, setIsProcessing] = useState(false);
@@ -70,7 +72,7 @@ const Payment = () => {
   }, [addressId, cartState]);
 
   // Order creation
- 
+
 
   // Payment processing
   const handlePaymentSubmit = async (e) => {
@@ -92,10 +94,16 @@ const Payment = () => {
         email: defaultAddress?.email || "",
         phoneNumber: defaultAddress?.phoneNumber || "",
         countryCode: defaultAddress?.countryCode || "",
-        address:
-          `${defaultAddress?.address}, ${defaultAddress?.city}, ${defaultAddress?.zipCode}` ||
-          "",
-          type:"web"
+        address: {
+          name: defaultAddress?.name || "Customer",
+          email: defaultAddress?.email || "",
+          phoneNumber: defaultAddress?.phoneNumber || "",
+          countryCode: defaultAddress?.countryCode || "",
+          address:
+            `${defaultAddress?.address}, ${defaultAddress?.city}, ${defaultAddress?.zipCode}` ||
+            "",
+        },
+        type: "web"
       };
 
       const response = await callMiddleWare({
@@ -112,6 +120,15 @@ const Payment = () => {
           products: getCartProducts(),
           giftCardId: "",
           addressId: addressId,
+          address: {
+            name: defaultAddress?.name || "Customer",
+            email: defaultAddress?.email || "",
+            phoneNumber: defaultAddress?.phoneNumber || "",
+            countryCode: defaultAddress?.countryCode || "",
+            address:
+              `${defaultAddress?.address}, ${defaultAddress?.city}, ${defaultAddress?.zipCode}` ||
+              ""
+          },
           amount: cartState?.price ?? 0,
           paidAmount: cartState?.discountPrice ?? 0,
           discount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
@@ -260,15 +277,15 @@ const Payment = () => {
 
                           {(!defaultAddress ||
                             !cartState?.products?.length) && (
-                            <div className="col-12">
-                              <small className="text-muted">
-                                {!defaultAddress &&
-                                  "Please select a delivery address. "}
-                                {!cartState?.products?.length &&
-                                  "Your cart is empty."}
-                              </small>
-                            </div>
-                          )}
+                              <div className="col-12">
+                                <small className="text-muted">
+                                  {!defaultAddress &&
+                                    "Please select a delivery address. "}
+                                  {!cartState?.products?.length &&
+                                    "Your cart is empty."}
+                                </small>
+                              </div>
+                            )}
                         </form>
                       </div>
                     </div>

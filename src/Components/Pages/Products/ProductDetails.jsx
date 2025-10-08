@@ -403,7 +403,7 @@ const ProductDetails = () => {
     </div>
   );
 
-    const handleAddtoCart = async (product, variant) => {
+  const handleAddtoCart = async (product, variant) => {
     if (!variant || !variant._id) {
       toast.error("Please select a variant");
       return;
@@ -651,8 +651,8 @@ const ProductDetails = () => {
                                           >
                                             <button
                                               className={`cartcolor ${selectedColor === color._id
-                                                  ? "active"
-                                                  : ""
+                                                ? "active"
+                                                : ""
                                                 }`}
                                               style={{
                                                 backgroundColor: COLOUR_MAP[color.name_en] || '#CCCCCC', // fallback grey
@@ -703,8 +703,8 @@ const ProductDetails = () => {
                                       >
                                         <button
                                           className={`selectsizee ${selectedSize === size._id
-                                              ? "active"
-                                              : ""
+                                            ? "active"
+                                            : ""
                                             }`}
                                           onClick={() => handleSizeSelect(size._id)}
                                         >
@@ -723,7 +723,7 @@ const ProductDetails = () => {
 
                     <div className="row">
                       <div className="col-md-6 mb-md-0 mb-3">
-                        <button 
+                        <button
                           className="authbtns1 w-100"
                           onClick={() => handleBuyNow(
                             productData?.product,
@@ -734,7 +734,7 @@ const ProductDetails = () => {
                         </button>
                       </div>
                       <div className="col-md-6">
-                        <button 
+                        <button
                           className="authbtns2 w-100"
                           onClick={() => handleAddtoCart(
                             productData?.product,
@@ -969,6 +969,9 @@ const ProductDetails = () => {
                   <div className="commanmodaltop">
                     <img src="/assets/img/warnning.png" alt />
                     <h2>Warning</h2>
+                    <button type="button" class="close d-none" id="ccncl" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
                     <p>
                       This feature lets you preview clothes on a virtual model
                       for a better shopping experience.
@@ -978,9 +981,14 @@ const ProductDetails = () => {
                 <div className="col-md-12 mt-4">
                   <div className="row">
                     <div className="col-md-12">
-                      <a className="authbtns1" href="try-on.html">
+
+                      <a className="authbtns1" onClick={() => {
+                        document.getElementById('ccncl').click()
+                        navigate(`/Product/TryOn/${id}`)
+                      }}>
                         OKAY
                       </a>
+
                     </div>
                   </div>
                 </div>

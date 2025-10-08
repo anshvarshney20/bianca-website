@@ -53,7 +53,7 @@ const HelpAndSupport = () => {
         endpoint: "user/createSupportTicket",
         data: {
           ...formData,
-          countryCode: "+" + formData.phoneNumber.slice(0, formData.phoneNumber.indexOf(formData.phoneNumber.replace(/\D/g,''))),
+          countryCode: "+" + formData.phoneNumber.slice(0, formData.phoneNumber.indexOf(formData.phoneNumber.replace(/\D/g, ''))),
         },
       });
 
@@ -100,18 +100,19 @@ const HelpAndSupport = () => {
                   </div>
                   <div className="col-md-auto mt-md-0 mt-2 proflebtns d-md-flex align-items-center">
                     <a
-  className="WhatsAppbtn me-md-3 px-3 d-flex align-items-center gap-2"
-  href="https://wa.me/+96597698498"
-  target="_blank"
-  rel="noreferrer"
->
-  <img
-    src="/assets/img/whatsappIcon.png"
-    alt="WhatsApp"
-    style={{ width: "20px", height: "20px" }}
-  />
-  <span>WHATSAPP</span>
-</a>
+                      className="WhatsAppbtn me-md-3 px-3 d-flex align-items-center gap-2"
+                      href="https://wa.me/96597698498?text=Hello%20there!%20I%20would%20like%20to%20know%20more%20about%20your%20services."
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <img
+                        src="/assets/img/whatsappIcon.png"
+                        alt="WhatsApp"
+                        style={{ width: "20px", height: "20px" }}
+                      />
+                      <span>WHATSAPP</span>
+                    </a>
+
 
                     <a
                       className="authbtns1 px-3 mt-md-0 mt-2"
@@ -142,11 +143,10 @@ const HelpAndSupport = () => {
                           <div className="helpsupporttop d-flex justify-content-between align-items-center">
                             <h2>{ticket.subject || "No Subject"}</h2>
                             <div
-                              className={`hlpbadge ${
-                                ticket.status === "Completed"
+                              className={`hlpbadge ${ticket.status === "Completed"
                                   ? "completedbadge"
                                   : "pendingbadge"
-                              }`}
+                                }`}
                             >
                               {ticket.status}
                             </div>

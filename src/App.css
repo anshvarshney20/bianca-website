@@ -390,3 +390,54 @@
     background-size: 7px;
     background-position: 63px;
 }
+.cart-products-container {
+  max-height: 500px; /* Adjust height as needed */
+  overflow-y: auto;
+  padding-right: 8px; /* Optional: space for scrollbar */
+}
+
+/* Optional: nice-looking custom scrollbar */
+.cart-products-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cart-products-container::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 10px;
+}
+
+.cart-products-container::-webkit-scrollbar-thumb:hover {
+  background-color: #999;
+}
+.cart-products-container {
+  max-height: 500px; /* adjust as needed */
+  overflow-y: auto;
+  padding-right: 8px;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.cart-products-container::-webkit-scrollbar {
+  display: none;
+}
+boostprofilebox::after {
+    position: absolute;
+    content: '';
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 0;
+    height: 100%;
+    width: 100%;
+    background-color: #000;
+    opacity: 0.7;
+    z-index: 0;
+}
+.boostprofilebox {
+    overflow: hidden;
+    border-radius: 12px;
+    padding: 18px 20px;
+    border: 1px solid #FCBA00;
+    position: relative;
+}

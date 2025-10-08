@@ -150,6 +150,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                   </div>
 
                   <div className="col-md-12 mb-3">
+                    <div className="cart-products-container">
                     {/* Render cart items from cartState */}
                     {cartProducts.length === 0 ? (
                       <div className="cartproductbox">
@@ -177,12 +178,11 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                         const qty = Number(
                           item?.quantity ?? vid?.quantity ?? 1
                         );
-                        const key = `${pid?._id ?? pid?.productId}-${
-                          vid?._id ?? Math.random()
-                        }`;
+                        const key = `${pid?._id ?? pid?.productId}-${vid?._id ?? Math.random()
+                          }`;
                         const isUpdating =
                           updatingItems[
-                            `${item.productId?._id}-${item.variantId?._id}`
+                          `${item.productId?._id}-${item.variantId?._id}`
                           ];
 
                         return (
@@ -221,35 +221,34 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                   </div>
 
                                   <div className="row mt-2">
-                                  {vid?.combination?.some((c) => c.attributeId?.name_en === "Size") && (
-  <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
-    <div className="cartselect">
-      <div
-        className="simpleBox"
-        aria-label="Default select example"
-        defaultValue={
-          vid?.combination?.find((c) => c.attributeId?.name_en === "Size")
-            ?.valueId?.name_en || ""
-        }
-        disabled
-      >
-        Size:{" "}
-        {
-          vid?.combination?.find((c) => c.attributeId?.name_en === "Size")
-            ?.valueId?.name_en
-        }
-      </div>
-    </div>
-  </div>
-)}
+                                    {vid?.combination?.some((c) => c.attributeId?.name_en === "Size") && (
+                                      <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
+                                        <div className="cartselect">
+                                          <div
+                                            className="simpleBox"
+                                            aria-label="Default select example"
+                                            defaultValue={
+                                              vid?.combination?.find((c) => c.attributeId?.name_en === "Size")
+                                                ?.valueId?.name_en || ""
+                                            }
+                                            disabled
+                                          >
+                                            Size:{" "}
+                                            {
+                                              vid?.combination?.find((c) => c.attributeId?.name_en === "Size")
+                                                ?.valueId?.name_en
+                                            }
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
 
 
                                     <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
                                       <div className="cartselect">
                                         <select
-                                          className={`form-select ${
-                                            isUpdating ? "updating" : ""
-                                          }`}
+                                          className={`form-select ${isUpdating ? "updating" : ""
+                                            }`}
                                           aria-label="Quantity select"
                                           value={qty}
                                           onChange={(e) =>
@@ -263,8 +262,8 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                                 {isUpdating
                                                   ? `Updating...`
                                                   : `Qty: ${num
-                                                      .toString()
-                                                      .padStart(2, "0")}`}
+                                                    .toString()
+                                                    .padStart(2, "0")}`}
                                               </option>
                                             )
                                           )}
@@ -287,9 +286,8 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
 
                               <div className="col-md-auto">
                                 <a
-                                  className={`trashbtn ${
-                                    isUpdating ? "disabled" : ""
-                                  }`}
+                                  className={`trashbtn ${isUpdating ? "disabled" : ""
+                                    }`}
                                   onClick={() =>
                                     !isUpdating && removeCart(item)
                                   }
@@ -309,6 +307,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                         );
                       })
                     )}
+                  </div>
                   </div>
                 </div>
               </div>

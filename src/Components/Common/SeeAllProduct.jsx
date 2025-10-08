@@ -11,6 +11,7 @@ const SeeAllProduct = () => {
   const { name } = useParams();
   const location = useLocation();
   const [designerData, setDesignerData] = useState(location?.state?.desginerData || null);
+const [selectedSort, setSelectedSort] = useState("");
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setNewProducts] = useState([]);
@@ -87,7 +88,7 @@ const SeeAllProduct = () => {
           page: 1,
           pageSize: 10,
           filterIds: selectedFilters,
-          sortBy: SORT_BY_OPTIONS,
+          sortBy: selectedSort,
         },
       });
       setNewProducts(response?.results?.products || []);
@@ -97,7 +98,7 @@ const SeeAllProduct = () => {
     } finally {
       setLoading(false);
     }
-  }, [selectedFilters]);
+  }, [selectedSort,selectedFilters]);
 
   // ─── Get Attributes ────────────────────────────
   const getAttributes = async () => {
@@ -202,21 +203,23 @@ const SeeAllProduct = () => {
                   <div className="filtermainhead">Filter</div>
                 </div>
                 <div className="col-md-6 col-9 text-end">
-                  <div className="sortby">
-                    <span>Sort By:</span>
-                    <select id="sort" className="sort-select form-select">
-                      <option value="recommended" defaultValue>
-                        Recommended
-                      </option>
-                      <option value="newest">Newest</option>
-                      <option value="price-low-high">
-                        Price: Low to High
-                      </option>
-                      <option value="price-high-low">
-                        Price: High to Low
-                      </option>
-                    </select>
-                  </div>
+                 <div className="sortby">
+  <span>Sort By:</span>
+  <select
+    id="sort"
+    className="sort-select form-select"
+    value={selectedSort}
+    onChange={(e) => setSelectedSort(e.target.value)}
+  >
+    <option value="">Recommended</option>
+    {SORT_BY_OPTIONS.map((option) => (
+      <option key={option.id} value={option.name}>
+        {option.name}
+      </option>
+    ))}
+  </select>
+</div>
+
                 </div>
               </div>
             </div>

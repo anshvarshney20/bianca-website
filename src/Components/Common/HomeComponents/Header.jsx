@@ -10,6 +10,7 @@ import {
 } from "../../app/serviceSlices/commonSlice";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import Search from "./Search";
+import { getDeviceId } from "../../httpServices/deviceId";
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -17,6 +18,9 @@ const Header = () => {
 
   const [showProfile, setShowProfile] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [userCurrency, setUserCurrency] = useState("SAR - Saudi Riyal");
+  const [userCountry, setUserCountry] = useState("SA");
+  const [userTimezone, setUserTimezone] = useState("");
 
   const { cart, profile, isUserLoggedIn, wishList } = useSelector((state) => ({
     cart: state?.commonSlice?.cartState,
@@ -26,21 +30,161 @@ const Header = () => {
     wishList: state?.commonSlice?.wishState?.wishList?.length || 0,
   }));
 
+  // Function to update timezone with country information
+const updateTimeZone = async (timezone, countryName) => {
+  const deviceId = getDeviceId(); // ✅ get deviceId automatically
+  try {
+    const response = await callMiddleWare({
+      method: 'PUT',
+      endpoint: 'user/updateTimeZone',
+      data: {
+        deviceId:deviceId,
+        time_zone: timezone,
+        deviceOS: 'web',
+        country: countryName, // ✅ Pass full country name
+      }
+    });
+
+    if (response?.data?.success) {
+      console.log('Timezone updated successfully:', { timezone, countryName });
+    }
+  } catch (error) {
+    console.error('Error updating timezone:', error);
+  }
+};
+
+// Function to get user's timezone
+const getUserTimezone = () => {
+  try {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    setUserTimezone(timezone);
+    return timezone;
+  } catch (error) {
+    console.error('Error getting timezone:', error);
+    return "Asia/Riyadh"; // Default fallback
+  }
+};
+
+// Function to get user's country and set appropriate currency
+const detectUserCountryAndCurrency = async () => {
+  try {
+    const response = await fetch('https://ipapi.co/json/');
+    const data = await response.json();
+
+    const countryCode = data.country_code;
+    const countryName = data.country_name; // ✅ Full name
+    const timezone = data.timezone;
+
+    setUserCountry(countryName); // ✅ store full name instead of code
+
+    const currencyMap = {
+      'Saudi Arabia': 'SAR - Saudi Riyal',
+      'United States': 'USD - US Dollar',
+      'United Arab Emirates': 'AED - UAE Dirham',
+      'United Kingdom': 'GBP - British Pound',
+      'European Union': 'EUR - Euro',
+      'Canada': 'CAD - Canadian Dollar',
+      'Australia': 'AUD - Australian Dollar',
+      'India': 'INR - Indian Rupee',
+      'Japan': 'JPY - Japanese Yen',
+      'China': 'CNY - Chinese Yuan',
+      'South Korea': 'KRW - South Korean Won',
+      'Singapore': 'SGD - Singapore Dollar',
+      'Bahrain': 'BHD - Bahraini Dinar',
+      'Qatar': 'QAR - Qatari Riyal',
+      'Kuwait': 'KWD - Kuwaiti Dinar',
+      'Oman': 'OMR - Omani Rial',
+    };
+
+    const detectedCurrency = currencyMap[countryName] || 'USD - US Dollar';
+    setUserCurrency(detectedCurrency);
+
+    localStorage.setItem('userCurrency', detectedCurrency);
+    localStorage.setItem('userCountry', countryName); // ✅ Save full name
+
+    const finalTimezone = timezone || getUserTimezone();
+    setUserTimezone(finalTimezone);
+    console.log(finalTimezone);
+
+    // ✅ Pass full name here
+    if (finalTimezone && countryName) {
+      await updateTimeZone(finalTimezone, countryName);
+    }
+
+    return { countryName, timezone: finalTimezone };
+
+  } catch (error) {
+    console.error('Error detecting country:', error);
+    const savedCurrency = localStorage.getItem('userCurrency') || 'SAR - Saudi Riyal';
+    const savedCountry = localStorage.getItem('userCountry') || 'Saudi Arabia';
+    const fallbackTimezone = getUserTimezone();
+
+    setUserCurrency(savedCurrency);
+    setUserCountry(savedCountry);
+    setUserTimezone(fallbackTimezone);
+
+    if (fallbackTimezone && savedCountry) {
+      await updateTimeZone(fallbackTimezone, savedCountry);
+    }
+
+    return { countryName: savedCountry, timezone: fallbackTimezone };
+  }
+};
+
+
+  // Function to handle currency change
+  const handleCurrencyChange = (event) => {
+    const newCurrency = event.target.value;
+    setUserCurrency(newCurrency);
+    localStorage.setItem('userCurrency', newCurrency);
+
+    // You can dispatch an action here to update currency in your Redux store
+    // dispatch(updateCurrency(newCurrency));
+
+    toast.success(`Currency changed to ${newCurrency}`);
+  };
+
+  // Function to get all available currencies
+  const getAvailableCurrencies = () => {
+    return [
+      'SAR - Saudi Riyal',
+      'USD - US Dollar',
+      'AED - UAE Dirham',
+      'EUR - Euro',
+      'GBP - British Pound',
+      'CAD - Canadian Dollar',
+      'AUD - Australian Dollar',
+      'INR - Indian Rupee',
+      'JPY - Japanese Yen',
+      'CNY - Chinese Yuan',
+      'KRW - South Korean Won',
+      'SGD - Singapore Dollar',
+      'BHD - Bahraini Dinar',
+      'QAR - Qatari Riyal',
+      'KWD - Kuwaiti Dinar',
+      'OMR - Omani Rial'
+    ];
+  };
+
+  // Detect country and currency on component mount
+  useEffect(() => {
+    detectUserCountryAndCurrency();
+  }, []);
+
   // Toggle functions
-const toggleProfile = () => {
-  setShowProfile((prev) => {
-    if (!prev) setShowMenu(false); // close menu if opening profile
-    return !prev;
-  });
-};
+  const toggleProfile = () => {
+    setShowProfile((prev) => {
+      if (!prev) setShowMenu(false); // close menu if opening profile
+      return !prev;
+    });
+  };
 
-const toggleMenu = () => {
-  setShowMenu((prev) => {
-    if (!prev) setShowProfile(false); // close profile if opening menu
-    return !prev;
-  });
-};
-
+  const toggleMenu = () => {
+    setShowMenu((prev) => {
+      if (!prev) setShowProfile(false); // close profile if opening menu
+      return !prev;
+    });
+  };
 
   const handleLogout = () => {
     setShowProfile(false);
@@ -48,16 +192,13 @@ const toggleMenu = () => {
 
     dispatch(logoutProfile());
     toast.success("Logout successful");
-        document.getElementById("close").click();
-        navigate("/Authentication");
-
+    document.getElementById("close").click();
+    navigate("/Authentication");
   };
 
-  // Debounced search
-  
   // Handle navigation for protected routes
   const handleProtectedNavigation = (path) => {
-      navigate(path);
+    navigate(path);
   };
 
   return (
@@ -79,11 +220,16 @@ const toggleMenu = () => {
                     </select>
                   </div>
                   <div className="col-auto">
-                    <select className="custom-select">
-                      <option>SAR - Saudi Riyal</option>
-                      <option>USD - US Dollar</option>
-                      <option>AED - UAE Dirham</option>
-                      <option>EUR - Euro</option>
+                    <select
+                      className="custom-select"
+                      value={userCurrency}
+                      onChange={handleCurrencyChange}
+                    >
+                      {getAvailableCurrencies().map((currency) => (
+                        <option key={currency} value={currency}>
+                          {currency}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -105,7 +251,7 @@ const toggleMenu = () => {
             </div>
 
             {/* Search */}
-         <Search setShowProfile={setShowProfile} setShowMenu={setShowMenu}/>
+            <Search setShowProfile={setShowProfile} setShowMenu={setShowMenu} />
 
             {/* Icons */}
             <div className="col-auto">
@@ -132,7 +278,7 @@ const toggleMenu = () => {
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
-                            dispatch(setScreenState('Cart'))
+                      dispatch(setScreenState('Cart'));
                       handleProtectedNavigation("/Cart");
                     }}
                   >
@@ -207,7 +353,7 @@ const toggleMenu = () => {
                     } else {
                       navigate('/Authentication');
                     }
-                  }} href="#" style={{cursor: 'pointer'}}>
+                  }} href="#" style={{ cursor: 'pointer' }}>
                     <img src="/assets/img/barss.png" alt="Menu" />
                   </a>
 
@@ -290,7 +436,6 @@ const toggleMenu = () => {
                           href="#!"
                           data-bs-toggle="modal"
                           data-bs-target="#logout"
-
                         >
                           <span><img src="/assets/img/profileicon8.png" alt="Logout" /></span>
                           Logout
@@ -324,7 +469,7 @@ const toggleMenu = () => {
                       <a className="authbtns1" data-bs-dismiss="modal" id="close">NOT NOW</a>
                     </div>
                     <div className="col-md-6">
-                      <a className="authbtns2 mt-md-0 mt-2" onClick={handleLogout} style={{cursor: 'pointer'}}>LOGOUT</a>
+                      <a className="authbtns2 mt-md-0 mt-2" onClick={handleLogout} style={{ cursor: 'pointer' }}>LOGOUT</a>
                     </div>
                   </div>
                 </div>
