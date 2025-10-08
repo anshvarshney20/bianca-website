@@ -68,53 +68,59 @@ const OrderConfirm = () => {
 
     return null;
   }, [addressId, cartState]);
-const paymentData = localStorage.getItem('paymentData')
+  const paymentDataString = localStorage.getItem('paymentData')
   // Order creation
- 
-     const createOrder = async () => {
-        try {
-         
-          setIsProcessing(true);
-          // const payload = {
-          //   products: getCartProducts(),
-          //   giftCardId: "",
-          //   addressId: addressId,
-          //   amount: cartState?.price ?? 0,
-          //   paidAmount: cartState?.discountPrice ?? 0,
-          //   discount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
-          //   paymentMethod: selectedPaymentMethod,
-          // };
-    
-          const response = await callMiddleWare({
-            method: "post",
-            endpoint: "products/createOrder",
-            data: paymentData,
-          });
-    
-          if (!response?.data?.error) {
-           
-            
-    
-            // Optional: Navigate to success page
-            // navigate('/order-success', {
-            //   state: { order: response?.results?.order }
-            // });
-          } else {
-            throw new Error(response?.data?.message || "Order creation failed");
-          }
-        } catch (error) {
-          console.error("Order creation failed:", error);
-          
-        } finally {
-          setIsProcessing(false);
-        }
-      };
-      useEffect(()=>{
-        createOrder()
-      },[])
+
+  const createOrder = async () => {
+    try {
+
+      setIsProcessing(true);
+      // const payload = {
+      //   products: getCartProducts(),
+      //   giftCardId: "",
+      //   addressId: addressId,
+      //   amount: cartState?.price ?? 0,
+      //   paidAmount: cartState?.discountPrice ?? 0,
+      //   discount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
+      //   paymentMethod: selectedPaymentMethod,
+      // };
+      let paymentData = {};
+      try {
+        paymentData = paymentDataString ? JSON.parse(paymentDataString) : {};
+      } catch (error) {
+        console.error("Error parsing paymentData from localStorage:", error);
+        paymentData = {};
+      }
+      const response = await callMiddleWare({
+        method: "post",
+        endpoint: "products/createOrder",
+        data: paymentData,
+      });
+
+      if (!response?.data?.error) {
+
+
+
+        // Optional: Navigate to success page
+        // navigate('/order-success', {
+        //   state: { order: response?.results?.order }
+        // });
+      } else {
+        throw new Error(response?.data?.message || "Order creation failed");
+      }
+    } catch (error) {
+      console.error("Order creation failed:", error);
+
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+  useEffect(() => {
+    createOrder()
+  }, [])
   return (
-<>
-{/* <div className="payemntstatus padding">
+    <>
+      {/* <div className="payemntstatus padding">
   <div className="container py-md-5">
     <div className="row justify-content-center">
       <div className="col-md-6">
@@ -132,10 +138,10 @@ const paymentData = localStorage.getItem('paymentData')
     </div>
   </div>
 </div> */}
-<PaymentSuccess/>
+      <PaymentSuccess />
 
 
-</>
+    </>
   )
 }
 
