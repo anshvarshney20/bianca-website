@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import Coupons from "./Coupons";
 import { useDispatch, useSelector } from "react-redux";
 import { setScreenState } from "../../app/serviceSlices/commonSlice";
@@ -9,37 +9,40 @@ const Payment = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // Optimized selectors with proper error handling
+  // Selectors
   const addressList = useSelector(
     (state) => state?.commonSlice?.address?.addresses ?? []
   );
-  console.log(addressList)
 
   const cartState = useSelector(
     (state) => state?.commonSlice?.cartState?.carts ?? {}
   );
+
   const isLoading = useSelector((state) => state?.commonSlice?.isLoading);
   const giftCards = useSelector(
     (state) => state?.commonSlice?.giftCards?.gifts
   );
 
-  // Find default address safely
-  const defaultAddress = Array.isArray(addressList)
-    ? addressList.find((addr) => addr.isDefault)
-    : addressList?.[0];
+  // Safe default address (fallback to first address)
+  const defaultAddress =
+    Array.isArray(addressList) && addressList.length > 0
+      ? addressList.find((addr) => addr.isDefault) || addressList[0]
+      : null;
+
+  console.log("addressList:", addressList);
+  console.log("defaultAddress:", defaultAddress);
 
   const addressId = defaultAddress?._id;
-console.log(defaultAddress)
-  // State management
+
+  // State
   const [orderDetails, setOrderDetails] = useState({});
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("card");
   const [error, setError] = useState("");
 
-  // Memoized cart data preparation
+  // Memoized cart products
   const getCartProducts = useCallback(() => {
     if (!cartState?.products) return [];
-
     return cartState.products.map((item) => ({
       productId: item?.productId?._id,
       variantId: item?.variantId?._id,
@@ -54,41 +57,27 @@ console.log(defaultAddress)
     }));
   }, [cartState]);
 
-  // Validation functions
+  // Validation
   const validateOrder = useCallback(() => {
-    if (!addressId) {
-      return "Please select a delivery address";
-    }
-
-    if (!cartState?.products?.length) {
-      return "Your cart is empty";
-    }
-
-    if (cartState?.discountPrice <= 0) {
-      return "Invalid order amount";
-    }
-
+    if (!addressId) return "Please select a delivery address";
+    if (!cartState?.products?.length) return "Your cart is empty";
+    if ((cartState?.discountPrice ?? 0) <= 0) return "Invalid order amount";
     return null;
   }, [addressId, cartState]);
 
-  // Order creation
-
-
-  // Payment processing
+  // Payment submit
   const handlePaymentSubmit = async (e) => {
     e.preventDefault();
-
     try {
       setError("");
       setIsProcessing(true);
 
-      // Prepare payment data
       const paymentData = {
         amount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
         products: getCartProducts().map((item) => ({
           name_en: item.productId?.name_en || "Product",
           quantity: item.quantity,
-          price: item.price - cartState?.discountPrice ?? 0,
+          price: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
         })),
         name: defaultAddress?.name || "Customer",
         email: defaultAddress?.email || "",
@@ -100,10 +89,9 @@ console.log(defaultAddress)
           phoneNumber: defaultAddress?.phoneNumber || "",
           countryCode: defaultAddress?.countryCode || "",
           address:
-            `${defaultAddress?.address}, ${defaultAddress?.city}, ${defaultAddress?.zipCode}` ||
-            "",
+            `${defaultAddress?.address}, ${defaultAddress?.city}, ${defaultAddress?.zipCode}` || "",
         },
-        type: "web"
+        type: "web",
       };
 
       const response = await callMiddleWare({
@@ -113,59 +101,47 @@ console.log(defaultAddress)
       });
 
       if (!response?.error) {
-        // Handle successful payment response
         console.log("Payment successful:", response.data);
         const paymentLink = response?.results?.checkout?.Data?.InvoiceURL;
+
         const payload = {
           products: getCartProducts(),
           giftCardId: "",
           addressId: addressId,
-          address: {
-            name: defaultAddress?.name || "Customer",
-            email: defaultAddress?.email || "",
-            phoneNumber: defaultAddress?.phoneNumber || "",
-            countryCode: defaultAddress?.countryCode || "",
-            address:
-              `${defaultAddress?.address}, ${defaultAddress?.city}, ${defaultAddress?.zipCode}` ||
-              ""
-          },
+          address: paymentData.address,
           amount: cartState?.price ?? 0,
           paidAmount: cartState?.discountPrice ?? 0,
           discount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
           paymentMethod: selectedPaymentMethod,
         };
         localStorage.setItem("paymentData", JSON.stringify(payload));
+
         if (paymentLink) {
-          // Open link in a new tab immediately
           window.open(paymentLink, "_self");
         }
-        // Create order after successful payment
-        // await createOrder();
       } else {
         throw new Error(response?.data?.message || "Payment processing failed");
       }
-    } catch (error) {
-      console.error("Payment failed:", error);
-      setError(
-        error?.message || "Payment processing failed. Please try again."
-      );
+    } catch (err) {
+      console.error("Payment failed:", err);
+      setError(err?.message || "Payment processing failed. Please try again.");
     } finally {
       setIsProcessing(false);
     }
   };
 
-  // Address section component
+  // Address Section
   const renderAddressSection = () => (
     <div className="samedesignborder mb-3 adreestselected">
       {defaultAddress ? (
         <div className="row align-items-center">
           <div className="col">
             <div className="deliverto">
-              Deliver to: <span>{defaultAddress.name}</span>
+              Deliver to: <span>{defaultAddress?.name}</span>
             </div>
             <div className="delivertoaddress">
-              {defaultAddress.address}, {defaultAddress.city},{" "}
-              {defaultAddress.zipCode}
+              {defaultAddress?.address}, {defaultAddress?.city},{" "}
+              {defaultAddress?.zipCode}
             </div>
           </div>
           <div className="col-md-auto mt-md-0 mt-3">
@@ -192,7 +168,7 @@ console.log(defaultAddress)
     </div>
   );
 
-  // Error display component
+  // Error Display
   const renderError = () =>
     error && (
       <div className="alert alert-danger" role="alert">
@@ -208,7 +184,6 @@ console.log(defaultAddress)
             {renderAddressSection()}
             {renderError()}
 
-            {/* Payment Section */}
             <div className="samedesignborder mb-3">
               <div className="loginform p-0">
                 <h2>Make Payment</h2>
@@ -275,17 +250,16 @@ console.log(defaultAddress)
                             </button>
                           </div>
 
-                          {(!defaultAddress ||
-                            !cartState?.products?.length) && (
-                              <div className="col-12">
-                                <small className="text-muted">
-                                  {!defaultAddress &&
-                                    "Please select a delivery address. "}
-                                  {!cartState?.products?.length &&
-                                    "Your cart is empty."}
-                                </small>
-                              </div>
-                            )}
+                          {(!defaultAddress || !cartState?.products?.length) && (
+                            <div className="col-12">
+                              <small className="text-muted">
+                                {!defaultAddress &&
+                                  "Please select a delivery address. "}
+                                {!cartState?.products?.length &&
+                                  "Your cart is empty."}
+                              </small>
+                            </div>
+                          )}
                         </form>
                       </div>
                     </div>

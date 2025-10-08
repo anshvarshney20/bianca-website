@@ -38,6 +38,7 @@ const Address = ({ setCoupleApplicable }) => {
       fullName: "",
       phone: "",
       address: "",
+      email:"",
       city: "",
       zipCode: "",
       addressType: "Home",
@@ -74,7 +75,9 @@ const Address = ({ setCoupleApplicable }) => {
         // }
 
         const addressData = {
+          
           name: data.fullName.trim(),
+          email:data.email,
           phoneNumber: parsedNumber.nationalNumber,
           countryCode: `+${parsedNumber.countryCallingCode}`,
           address: data.address.trim(),
@@ -180,6 +183,7 @@ const Address = ({ setCoupleApplicable }) => {
       phone: "",
       address: "",
       city: "",
+      email:"",
       zipCode: "",
       addressType: "Home",
       latitude: null,
@@ -341,6 +345,37 @@ const Address = ({ setCoupleApplicable }) => {
                         )}
                       </div>
                     </div>
+
+{/* Email */}
+<div className="col-md-12 form-group mb-3">
+  <label className="labelinput">Email*</label>
+  <div className="position-relative">
+    <Controller
+      name="email"
+      control={control}
+      rules={{
+        required: "Email is required",
+        pattern: {
+          value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+          message: "Please enter a valid email address"
+        }
+      }}
+      render={({ field }) => (
+        <input
+          {...field}
+          type="email"
+          className={`form-control px-3 ${errors.email ? 'is-invalid' : ''}`}
+          placeholder="Enter your email"
+        />
+      )}
+    />
+    {errors.email && (
+      <div className="invalid-feedback">
+        {errors.email.message}
+      </div>
+    )}
+  </div>
+</div>
 
                     {/* Phone Number */}
                     <div className="col-md-12 form-group mb-3">
