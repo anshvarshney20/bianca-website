@@ -11,6 +11,7 @@ import BannerCategory from "./BannerCategory";
 import HomeService from "./HomeService";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import ChatBot from "../../Common/HomeComponents/ChatBot";
+import ProductDetail from "./ProductDetail";
 
 const Homepage = () => {
   const [category, setCategory] = useState([]);
@@ -265,7 +266,7 @@ const Homepage = () => {
     }
     // other sections
   };
-    const styles = {
+  const styles = {
     headerStyle: {
       background: '#000000ff',
       color: '#ffffff',
@@ -276,13 +277,13 @@ const Homepage = () => {
     },
     // ...other styles
   };
-    const flow = {
+  const flow = {
     "start": {
-        message: "Hello there!",
-        path: "end"
+      message: "Hello there!",
+      path: "end"
     },
     "end": {
-        message: "See you, goodbye!"
+      message: "See you, goodbye!"
     }
   }
   return (
@@ -295,9 +296,10 @@ const Homepage = () => {
         <BestSellingProduct products={bestSellingData} loading={loading} />
         <TrendingProduct products={trendingProduct} loading={loading} />
         <AIRecommendation products={recommendedData} loading={loading} />
+        <ProductDetail/>
         <TopDesigner fashionData={fashionData} loading={loading} />
         <HomeService />
-            <ChatBot/>
+        <ChatBot />
 
         <Footer />
       </div>

@@ -113,7 +113,9 @@ const Payment = () => {
           paidAmount: cartState?.discountPrice ?? 0,
           discount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
           paymentMethod: selectedPaymentMethod,
+          invoiceId:response?.results?.checkout?.Data?.InvoiceId
         };
+        console.log(response?.results?.checkout?.Data?.InvoiceId)
         localStorage.setItem("paymentData", JSON.stringify(payload));
 
         if (paymentLink) {
