@@ -7,7 +7,7 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import toast from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
-import { getProfile, userLogin } from '../../app/serviceSlices/commonSlice';
+import { getCart, getProfile, userLogin, wishCart, wishListCart } from '../../app/serviceSlices/commonSlice';
 import Swal from 'sweetalert2';
 
 const Login = ({ navigateTo }) => {
@@ -391,6 +391,8 @@ const Login = ({ navigateTo }) => {
         localStorage.setItem("bianca_web_language", "English");
         // toast.success("Login successful");
         dispatch(getProfile());
+        dispatch(getCart())
+        dispatch(wishListCart())
         navigate("/");
       } else {
         console.log(resultAction)

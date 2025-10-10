@@ -21,9 +21,9 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
   }));
   const cartProducts = Array.isArray(cartState?.carts?.products) ? cartState?.carts?.products : [];
   // Cart values
-  const subtotal = cartState?.carts?.price || 0;
-  const discounts = cartState?.carts?.discountPrice || 0;
-  const tax = cartState?.carts?.taxPrice || 0;
+  const subtotal = cartState?.carts?.price;
+  const discounts = cartState?.carts?.discountPrice;
+  const tax = cartState?.carts?.taxPrice;
 
   // Helpers
   const formatPrice = (n) => (Number(n) ? Number(n).toFixed(2) : "0.00");
@@ -106,16 +106,16 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
       });
       console.log(validationResponse)
       if (!validationResponse?.error) {
-         document.getElementById('cllose').click()
+        document.getElementById('cllose').click()
         dispatch(setAppliedCoupon(coupon));
         setCoupleApplicable(coupon._id);
-       
+
         toast.success("Coupon applied")
         console.log("Coupon applied:", coupon.name);
       }
     } catch (error) {
       console.error("Error applying coupon:", error);
-    
+
     } finally {
       setApplyingCoupon(null);
     }
@@ -204,7 +204,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
           screenState == "Cart" ? (
             ""
           ) : (
-          <div className="col-md-12 mb-3">
+            <div className="col-md-12 mb-3">
               {/* Render cart items from cartState */}
               {cartProducts.length === 0 ? (
                 <div className="cartproductbox">
@@ -254,7 +254,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                               <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
                                 <div className="cartselect">
                                   <div className="simpleBox" aria-label="Default select example" defaultValue={vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || ''} disabled>
-                                   Size : {vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}
+                                    Size : {vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}
                                     {/* Keep static options as placeholder — wiring change handlers is optional */}
 
                                   </div>
@@ -295,18 +295,25 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                 <strong>Subtotal</strong>
                 <span>{formatPrice(subtotal)} $</span>
               </div>
-              <div className="ordersummrytxt">
-                <strong>Discounts</strong>
-                <span>-{formatPrice(discounts)} $</span>
-              </div>
-              <div className="ordersummrytxt">
-                <strong>Coupon Discount</strong>
-                <span>-{formatPrice(couponDiscount)} $</span>
-              </div>
-              <div className="ordersummrytxt">
+              {
+                discounts > 0&& (
+                  <div className="ordersummrytxt">
+                    <strong>Discounts</strong>
+                    <span>-{formatPrice(discounts)} $</span>
+                  </div>
+                )
+              }
+              {couponDiscount > 0 && (
+                <div className="ordersummrytxt">
+                  <strong>Coupon Discount</strong>
+                  <span>-{formatPrice(couponDiscount)} $</span>
+                </div>
+              )}
+
+              {/* <div className="ordersummrytxt">
                 <strong>Tax</strong>
                 <span>{formatPrice(tax)} $</span>
-              </div>
+              </div> */}
             </div>
             <div className="ordersummrytotal">
               <strong>Grand Total</strong>

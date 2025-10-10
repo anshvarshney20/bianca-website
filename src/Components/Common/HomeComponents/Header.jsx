@@ -347,6 +347,14 @@ const Header = () => {
                           Help & Support
                         </Link>
                         {
+                          !profile && (
+                             <Link className="profilemenubox" to="/MyOrders" onClick={() => setShowProfile(false)}>
+                          <span><img src="/assets/img/profile.png" alt="Login" style={{width:'23px',height:'23px'}}/></span>
+                          Login / Signup
+                        </Link>
+                          )
+                        }
+                        {
                           profile && (
                             <a className="profilemenubox" data-bs-toggle="modal" data-bs-target="#logout">
                               <span><img src="/assets/img/profileicon8.png" alt="Logout" /></span>

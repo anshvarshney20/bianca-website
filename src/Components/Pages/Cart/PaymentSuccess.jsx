@@ -36,7 +36,7 @@ const PaymentSuccess = () => {
 
                 <div className="row mt-4 justify-content-center">
                   <div className="col-md-auto">
-                    <Link to="/orders" className="authbtns1 px-5 w-auto successButton">
+                    <Link to="/MyOrders" className="authbtns1 px-5 w-auto successButton">
                       View Orders
                     </Link>
                   </div>
@@ -71,9 +71,9 @@ const PaymentSuccess = () => {
 
               <div className="row mt-4 justify-content-center">
                 <div className="col-md-auto">
-                  <Link to="/" className="authbtns1 px-5 w-auto successButton">
+                  <a className="authbtns1 px-5 w-auto successButton">
                     Proceed Now
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>
