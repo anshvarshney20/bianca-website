@@ -2,7 +2,7 @@ import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { logoutProfile } from "../../app/serviceSlices/commonSlice";
 import toast from "react-hot-toast";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { persistor } from "../../app/store";
 
 const ProfileSidebar = () => {
@@ -16,24 +16,24 @@ const ProfileSidebar = () => {
     toast.success("Logout successful");
     navigate("/Authentication");
   };
+ const { isUserLoggedIn } = useSelector((state) => ({
 
+    isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+  }));
   return (
     <>
       <div className="col-auto profileleftcol">
         <div className="mainsidebar">
-          <NavLink to="/MyProfile">
+          {
+            isUserLoggedIn && (
+            <>
+              <NavLink to="/MyProfile">
             <span>
               <img src="/assets/img/sidebaricon1.png" alt="profile" />
             </span>
             My Profile
           </NavLink>
-
-          <NavLink to="/MyOrders">
-            <span>
-              <img src="/assets/img/sidebaricon2.png" alt="orders" />
-            </span>
-            My Orders
-          </NavLink>
+     
 
           <NavLink to="/MyCoupons">
             <span>
@@ -69,7 +69,16 @@ const ProfileSidebar = () => {
             </span>
             Settings
           </NavLink>
-
+          </>
+            )
+          }
+     
+<NavLink to="/MyOrders">
+            <span>
+              <img src="/assets/img/sidebaricon2.png" alt="orders" />
+            </span>
+            My Orders
+          </NavLink>
           <NavLink to="/Content/AboutUs">
             <span>
               <img src="/assets/img/sidebaricon8.png" alt="about" />

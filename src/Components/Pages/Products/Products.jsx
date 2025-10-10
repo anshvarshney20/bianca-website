@@ -110,14 +110,11 @@ const Products = ({ classType, products, loading }) => {
     }
     console.log(product);
     try {
-      const cartItem = {
-        productId: product?._id,
-        variantId: variant._id,
-        quantity: 1,
-      };
+    const cartItem = location?.pathname.startsWith("/MyWishlists")
+  ? { productId: product?.productId?._id, variantId: variant._id, quantity: 1 }
+  : { productId: product?._id, variantId: variant._id, quantity: 1 };
 
       const getAuthentication = localStorage.getItem("bianca_web_token");
-
       await dispatch(addCart(cartItem));
       dispatch(setScreenState("Cart"));
       dispatch(getCart());

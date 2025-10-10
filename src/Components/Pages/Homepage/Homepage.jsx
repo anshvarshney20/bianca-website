@@ -294,9 +294,9 @@ const Homepage = () => {
         <BannerCategory category={category} loading={loading} />
         <NewArrivals products={products} loading={loading} />
         <BestSellingProduct products={bestSellingData} loading={loading} />
+        <ProductDetail />
         <TrendingProduct products={trendingProduct} loading={loading} />
         <AIRecommendation products={recommendedData} loading={loading} />
-        <ProductDetail/>
         <TopDesigner fashionData={fashionData} loading={loading} />
         <HomeService />
         <ChatBot />

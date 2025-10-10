@@ -18,7 +18,7 @@ const PaymentSuccess = () => {
           <div className="row justify-content-center">
             <div className="col-md-6">
               <div className="paymentstatusmain text-center">
-                <img src="/assets/img/orderconfirmed.png" alt="Order Confirmed" />
+                <img src="/assets/img/paymentdone.png" alt="Order Confirmed" />
                 <h2>Order Confirmed</h2>
                 <p>
                   Your order has been successfully confirmed! Our team is preparing it for dispatch.

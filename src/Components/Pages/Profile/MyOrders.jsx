@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar';
 import Header from '../../Common/HomeComponents/Header';
 import Footer from '../../Common/HomeComponents/Footer';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import { Link } from 'react-router-dom';
 import OrderCancel from './OrderCancel';
@@ -13,6 +13,13 @@ const MyOrders = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [cancelOrder, setCancelOrder] = useState(false);
+    const [searchEmail, setSearchEmail] = useState('');
+    const [searchOrderId, setSearchOrderId] = useState('');
+    const [isSearching, setIsSearching] = useState(false);
+    
+    const { isUserLoggedIn } = useSelector((state) => ({
+        isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+    }));
 
     const getOrders = async () => {
         try {
@@ -34,18 +41,63 @@ const MyOrders = () => {
         }
     }
 
+    const searchOrders = async () => {
+        if (!searchEmail && !searchOrderId) {
+            setError("Please enter either email or order ID to search.");
+            return;
+        }
+
+        try {
+            setIsSearching(true);
+            setError(null);
+            
+            const response = await callMiddleWare({
+                method: 'PATCH',
+                endpoint: 'products/getOrderHistory', // You'll need to create this endpoint
+                data: {
+                    email: searchEmail,
+                    orderId: searchOrderId,
+                    page: 1,
+                    pageSize: 10
+                }
+            });
+
+            if (response && response?.results?.orders) {
+                setOrders(response.results.orders);
+                if (response.results.orders.length === 0) {
+                    setError("No orders found with the given criteria.");
+                }
+            } else {
+                setOrders([]);
+                setError("No orders found with the given criteria.");
+            }
+        } catch (error) {
+            console.error("Error searching orders:", error);
+            setError("Failed to search orders. Please try again later.");
+        } finally {
+            setIsSearching(false);
+        }
+    };
+
+    const resetSearch = () => {
+        setSearchEmail('');
+        setSearchOrderId('');
+        setError(null);
+        getOrders(); // Reset to show all orders
+    };
+
     useEffect(() => {
         getOrders();
     }, []);
 
     const normalizeProducts = (order) => {
         if (!order.products) return [];
-        
+
         // If products is already an array, return it
         if (Array.isArray(order.products)) {
             return order.products;
         }
-        
+
         // If products is an object, convert it to array
         if (typeof order.products === 'object' && order.products !== null) {
             // Check if it has the structure of a single product
@@ -53,11 +105,11 @@ const MyOrders = () => {
                 return [order.products];
             }
             // If it's a different structure, try to extract products
-            return Object.values(order.products).filter(item => 
+            return Object.values(order.products).filter(item =>
                 item && item.productId && item.variantId
             );
         }
-        
+
         return [];
     };
 
@@ -142,7 +194,7 @@ const MyOrders = () => {
             // Check tracking status for more specific status
             const tracking = order.tracking || [];
             const currentStatus = tracking.find(t => t.date) || tracking[0];
-            
+
             if (currentStatus?.status === "Picked") {
                 return {
                     status: "Out for Delivery",
@@ -227,6 +279,317 @@ const MyOrders = () => {
         return (amount / 100).toFixed(2);
     };
 
+    // Render search section for logged-in users
+    const renderSearchSection = () => (
+        <div className="search-section mb-4 p-4 bg-light rounded">
+            <h4 className="mb-3">Search Orders</h4>
+            <div className="row g-3 align-items-end">
+                <div className="col-md-4">
+                    <label htmlFor="searchEmail" className="form-label">Email Address</label>
+                    <input
+                        type="email"
+                        className="form-control"
+                        id="searchEmail"
+                        placeholder="Enter customer email"
+                        value={searchEmail}
+                        onChange={(e) => setSearchEmail(e.target.value)}
+                    />
+                </div>
+                <div className="col-md-4">
+                    <label htmlFor="searchOrderId" className="form-label">Order ID</label>
+                    <input
+                        type="text"
+                        className="form-control"
+                        id="searchOrderId"
+                        placeholder="Enter order ID"
+                        value={searchOrderId}
+                        onChange={(e) => setSearchOrderId(e.target.value)}
+                    />
+                </div>
+                <div className="col-md-4">
+                    <div className="d-flex gap-2">
+                        <button
+                            className="btn btn-primary"
+                            onClick={searchOrders}
+                            disabled={isSearching || (!searchEmail && !searchOrderId)}
+                        >
+                            {isSearching ? 'Searching...' : 'Search Orders'}
+                        </button>
+                        <button
+                            className="btn btn-outline-secondary"
+                            onClick={resetSearch}
+                            disabled={isSearching}
+                        >
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div className="mt-2">
+                <small className="text-muted">
+                    Enter either email address or order ID to search for specific orders.
+                </small>
+            </div>
+        </div>
+    );
+
+    // Render orders list
+    const renderOrdersList = () => (
+        <div className="profilerightpart ordersbg">
+            <div className="row mb-4 align-items-center">
+                <div className="col">
+                    <div className="profileheadings">
+                        <h2>{isUserLoggedIn ? 'All Orders' : 'My Orders'}</h2>
+                        <p className="text-muted">Total: {orders.length} orders</p>
+                    </div>
+                </div>
+                <div className="col-md-auto mt-md-0 mt-2 proflebtns">
+                    <div className="row">
+                        <div className="col-md-auto">
+                            <form className="profileheadsearch" action="#">
+                                <input
+                                    type="search"
+                                    className="form-control"
+                                    placeholder="Search for products, brands and more"
+                                />
+                            </form>
+                        </div>
+                        <div className="col-md-auto mt-md-0 mt-2">
+                            <div className="dropdown filterdropdown">
+                                <button
+                                    type="button"
+                                    id="dropdownMenuButton1"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                >
+                                    <img src="/assets/img/filtyer.png" alt="Filter" /> Filter
+                                </button>
+                                <ul className="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                                    <li><a className="dropdown-item" href="#">All Orders</a></li>
+                                    <li><a className="dropdown-item" href="#">Active</a></li>
+                                    <li><a className="dropdown-item" href="#">Delivered</a></li>
+                                    <li><a className="dropdown-item" href="#">Cancelled</a></li>
+                                    <li><a className="dropdown-item" href="#">Returned</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {error && (
+                <div className="alert alert-danger" role="alert">
+                    {error}
+                </div>
+            )}
+
+            {loading ? (
+                // Loading skeleton
+                <div className="row">
+                    {[...Array(3)].map((_, index) => (
+                        <div key={index} className="col-md-12 mb-4">
+                            <div className="orderboxmain">
+                                <div className="orderboxtop mb-3">
+                                    <div className="ordetboxtopimg skeleton"
+                                        style={{ width: '50px', height: '50px', borderRadius: '50%' }}></div>
+                                    <div className="orderupdate">
+                                        <h2 className="skeleton" style={{ width: '150px', height: '20px' }}></h2>
+                                        <span className="skeleton" style={{ width: '200px', height: '16px' }}></span>
+                                    </div>
+                                </div>
+                                <div className="orderboxbotom">
+                                    <div className="orderdetailsmain">
+                                        <div className="orderimgg">
+                                            <div className="skeleton" style={{ width: '80px', height: '80px' }}></div>
+                                        </div>
+                                        <div className="orderdetailsright">
+                                            <span className="skeleton" style={{ width: '60px', height: '16px' }}></span>
+                                            <div className="productnaam skeleton" style={{ width: '180px', height: '20px' }}></div>
+                                            <div className="pricecart skeleton" style={{ width: '80px', height: '20px' }}></div>
+                                            <div className="d-flex align-items-center">
+                                                <div className="btmdetails skeleton" style={{ width: '50px', height: '16px' }}></div>
+                                                <div className="btmdetails mx-2 skeleton" style={{ width: '10px', height: '16px' }}></div>
+                                                <div className="btmdetails skeleton" style={{ width: '50px', height: '16px' }}></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="skeleton mt-3" style={{ width: '120px', height: '40px', borderRadius: '4px' }}></div>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : orders.length > 0 ? (
+                // Orders list
+                <div className="row">
+                    {orders.map((order) => {
+                        const statusInfo = getOrderStatusInfo(order);
+                        const products = normalizeProducts(order);
+                        const firstProduct = products[0];
+                        const productAttributes = firstProduct ? getProductAttributes(firstProduct) : {};
+                        const orderId = order?._id;
+                        const totalItems = getTotalQuantity(order);
+
+                        return (
+                            <div key={order._id} className="col-md-12 mb-4">
+                                <div className="orderboxmain">
+                                    {/* Order Header */}
+                                    <div className="orderboxtop mb-3">
+                                        <div className="ordetboxtopimg">
+                                            <img src={`/assets/img/${statusInfo.icon}`} alt={statusInfo.status} />
+                                        </div>
+                                        <div className={`orderupdate ${statusInfo.class}`}>
+                                            <h2>{statusInfo.status}</h2>
+                                            <span>{statusInfo.text}</span>
+                                            <div className="order-id mt-1">
+                                                <small className="text-muted">Order ID: {order.orderId}</small>
+                                            </div>
+                                            {!isUserLoggedIn && order.email && (
+                                                <div className="customer-email mt-1">
+                                                    <small className="text-muted">Customer: {order.email}</small>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Order Products */}
+                                    <div className="orderboxbotom">
+                                        {firstProduct && (
+                                            <Link
+                                                to={`/OrderDetails/${firstProduct._id}/${orderId}`}
+                                                className="orderdetailsmain text-decoration-none"
+                                            >
+                                                <div className="orderimgg">
+                                                    <img
+                                                        src={getProductImage(firstProduct)}
+                                                        alt={firstProduct?.productId?.name_en}
+                                                        onError={(e) => {
+                                                            e.target.src = "/assets/img/product1.jpg";
+                                                        }}
+                                                    />
+                                                </div>
+                                                <div className="orderdetailsright">
+                                                    <span className="brand-name">
+                                                        {firstProduct?.productId?.brandId?.name_en || 'Brand'}
+                                                    </span>
+                                                    <div className="productnaam">
+                                                        {firstProduct?.productId?.name_en || 'Product Name'}
+                                                    </div>
+                                                    <div className="pricecart">
+                                                        ${getDisplayPrice(order.paidAmount || order.amount)}
+                                                    </div>
+                                                    <div className="d-flex align-items-center">
+                                                        {productAttributes.size && (
+                                                            <>
+                                                                <div className="btmdetails">
+                                                                    Size: {productAttributes.size}
+                                                                </div>
+                                                                <div className="btmdetails mx-2">|</div>
+                                                            </>
+                                                        )}
+                                                        {productAttributes.colour && (
+                                                            <>
+                                                                <div className="btmdetails">
+                                                                    Color: {productAttributes.colour}
+                                                                </div>
+                                                                <div className="btmdetails mx-2">|</div>
+                                                            </>
+                                                        )}
+                                                        <div className="btmdetails">
+                                                            Qty: {totalItems}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </Link>
+                                        )}
+
+                                        {/* Status Messages */}
+                                        {statusInfo.status === "Delivered" && (
+                                            <div className="bottomnote mt-2 text-muted">
+                                                Return window closes on {getReturnWindowEnd(order.updatedAt)}
+                                            </div>
+                                        )}
+                                        {(statusInfo.status === "Returned" || statusInfo.status === "Cancelled") && (
+                                            <div className=" mt-2 text-success">
+                                                Refund of ${getDisplayPrice(order.paidAmount || order.amount)} processed on {formatDate(order.updatedAt)}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Additional Products */}
+                                    {products.length > 1 && (
+                                        <div className="additional-products mt-3 p-3 bg-light rounded">
+                                            <p className="mb-2 fw-bold">
+                                                + {products.length - 1} more item(s) in this order
+                                            </p>
+                                            <div className="row">
+                                                {products.slice(1).map((product, index) => {
+                                                    const productAttrs = getProductAttributes(product);
+                                                    return (
+                                                        <div key={index} className="col-12 mb-2">
+                                                            <div className="d-flex align-items-center">
+                                                                <div className="me-3" style={{ width: '50px', height: '50px' }}>
+                                                                    <img
+                                                                        src={getProductImage(product)}
+                                                                        alt={product?.productId?.name_en}
+                                                                        className="img-fluid rounded"
+                                                                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                                                        onError={(e) => {
+                                                                            e.target.src = "/assets/img/product1.jpg";
+                                                                        }}
+                                                                    />
+                                                                </div>
+                                                                <div className="flex-grow-1">
+                                                                    <div className="productnaam small fw-medium">
+                                                                        {product?.productId?.name_en}
+                                                                    </div>
+                                                                    <div className="d-flex align-items-center text-muted small">
+                                                                        {productAttrs.size && (
+                                                                            <div className="me-2">
+                                                                                Size: {productAttrs.size}
+                                                                            </div>
+                                                                        )}
+                                                                        {productAttrs.colour && (
+                                                                            <div className="me-2">
+                                                                                Color: {productAttrs.colour}
+                                                                            </div>
+                                                                        )}
+                                                                        <div>
+                                                                            Qty: {product?.quantity || 1}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            ) : (
+                // No orders message
+                <div className="text-center py-5">
+                    <div className="empty-state">
+                        <h4 className="text-muted">No orders found</h4>
+                        <p className="text-muted">
+                            {isUserLoggedIn ? 'No orders found with the given search criteria.' : "You haven't placed any orders yet."}
+                        </p>
+                        {!isUserLoggedIn && (
+                            <Link to="/" className="btn btn-primary mt-3">
+                                Start Shopping
+                            </Link>
+                        )}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+
     return (
         <>
             <Header />
@@ -238,272 +601,11 @@ const MyOrders = () => {
                             <OrderCancel />
                         ) : (
                             <div className="col-auto profilerightcol">
-                                <div className="profilerightpart ordersbg">
-                                    <div className="row mb-4 align-items-center">
-                                        <div className="col">
-                                            <div className="profileheadings">
-                                                <h2>All Orders</h2>
-                                                <p className="text-muted">Total: {orders.length} orders</p>
-                                            </div>
-                                        </div>
-                                        <div className="col-md-auto mt-md-0 mt-2 proflebtns">
-                                            <div className="row">
-                                                <div className="col-md-auto">
-                                                    <form className="profileheadsearch" action="#">
-                                                        <input 
-                                                            type="search" 
-                                                            className="form-control" 
-                                                            placeholder="Search for products, brands and more" 
-                                                        />
-                                                    </form>
-                                                </div>
-                                                <div className="col-md-auto mt-md-0 mt-2">
-                                                    <div className="dropdown filterdropdown">
-                                                        <button 
-                                                            type="button" 
-                                                            id="dropdownMenuButton1" 
-                                                            data-bs-toggle="dropdown" 
-                                                            aria-expanded="false"
-                                                        >
-                                                            <img src="/assets/img/filtyer.png" alt="Filter" /> Filter
-                                                        </button>
-                                                        <ul className="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                                                            <li><a className="dropdown-item" href="#">All Orders</a></li>
-                                                            <li><a className="dropdown-item" href="#">Active</a></li>
-                                                            <li><a className="dropdown-item" href="#">Delivered</a></li>
-                                                            <li><a className="dropdown-item" href="#">Cancelled</a></li>
-                                                            <li><a className="dropdown-item" href="#">Returned</a></li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {error && (
-                                        <div className="alert alert-danger" role="alert">
-                                            {error}
-                                        </div>
-                                    )}
-
-                                    {loading ? (
-                                        // Loading skeleton
-                                        <div className="row">
-                                            {[...Array(3)].map((_, index) => (
-                                                <div key={index} className="col-md-12 mb-4">
-                                                    <div className="orderboxmain">
-                                                        <div className="orderboxtop mb-3">
-                                                            <div className="ordetboxtopimg skeleton" 
-                                                                style={{ width: '50px', height: '50px', borderRadius: '50%' }}></div>
-                                                            <div className="orderupdate">
-                                                                <h2 className="skeleton" style={{ width: '150px', height: '20px' }}></h2>
-                                                                <span className="skeleton" style={{ width: '200px', height: '16px' }}></span>
-                                                            </div>
-                                                        </div>
-                                                        <div className="orderboxbotom">
-                                                            <div className="orderdetailsmain">
-                                                                <div className="orderimgg">
-                                                                    <div className="skeleton" style={{ width: '80px', height: '80px' }}></div>
-                                                                </div>
-                                                                <div className="orderdetailsright">
-                                                                    <span className="skeleton" style={{ width: '60px', height: '16px' }}></span>
-                                                                    <div className="productnaam skeleton" style={{ width: '180px', height: '20px' }}></div>
-                                                                    <div className="pricecart skeleton" style={{ width: '80px', height: '20px' }}></div>
-                                                                    <div className="d-flex align-items-center">
-                                                                        <div className="btmdetails skeleton" style={{ width: '50px', height: '16px' }}></div>
-                                                                        <div className="btmdetails mx-2 skeleton" style={{ width: '10px', height: '16px' }}></div>
-                                                                        <div className="btmdetails skeleton" style={{ width: '50px', height: '16px' }}></div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div className="skeleton mt-3" style={{ width: '120px', height: '40px', borderRadius: '4px' }}></div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : orders.length > 0 ? (
-                                        // Orders list
-                                        <div className="row">
-                                            {orders.map((order) => {
-                                                const statusInfo = getOrderStatusInfo(order);
-                                                const products = normalizeProducts(order);
-                                                const firstProduct = products[0];
-                                                const productAttributes = firstProduct ? getProductAttributes(firstProduct) : {};
-                                                const orderId = order?._id;
-                                                const totalItems = getTotalQuantity(order);
-
-                                                return (
-                                                    <div key={order._id} className="col-md-12 mb-4">
-                                                        <div className="orderboxmain">
-                                                            {/* Order Header */}
-                                                            <div className="orderboxtop mb-3">
-                                                                <div className="ordetboxtopimg">
-                                                                    <img src={`//assets/img/${statusInfo.icon}`} alt={statusInfo.status} />
-                                                                </div>
-                                                                <div className={`orderupdate ${statusInfo.class}`}>
-                                                                    <h2>{statusInfo.status}</h2>
-                                                                    <span>{statusInfo.text}</span>
-                                                                    <div className="order-id mt-1">
-                                                                        <small className="text-muted">Order ID: {order.orderId}</small>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            {/* Order Products */}
-                                                            <div className="orderboxbotom">
-                                                                {firstProduct && (
-                                                                    <Link 
-                                                                        to={`/OrderDetails/${firstProduct._id}/${orderId}`} 
-                                                                        className="orderdetailsmain text-decoration-none"
-                                                                    >
-                                                                        <div className="orderimgg">
-                                                                            <img 
-                                                                                src={getProductImage(firstProduct)} 
-                                                                                alt={firstProduct?.productId?.name_en} 
-                                                                                onError={(e) => {
-                                                                                    e.target.src = "/assets/img/product1.jpg";
-                                                                                }}
-                                                                            />
-                                                                        </div>
-                                                                        <div className="orderdetailsright">
-                                                                            <span className="brand-name">
-                                                                                {firstProduct?.productId?.brandId?.name_en || 'Brand'}
-                                                                            </span>
-                                                                            <div className="productnaam">
-                                                                                {firstProduct?.productId?.name_en || 'Product Name'}
-                                                                            </div>
-                                                                            <div className="pricecart">
-                                                                                ${getDisplayPrice(order.paidAmount || order.amount)}
-                                                                            </div>
-                                                                            <div className="d-flex align-items-center">
-                                                                                {productAttributes.size && (
-                                                                                    <>
-                                                                                        <div className="btmdetails">
-                                                                                            Size: {productAttributes.size}
-                                                                                        </div>
-                                                                                        <div className="btmdetails mx-2">|</div>
-                                                                                    </>
-                                                                                )}
-                                                                                {productAttributes.colour && (
-                                                                                    <>
-                                                                                        <div className="btmdetails">
-                                                                                            Color: {productAttributes.colour}
-                                                                                        </div>
-                                                                                        <div className="btmdetails mx-2">|</div>
-                                                                                    </>
-                                                                                )}
-                                                                                <div className="btmdetails">
-                                                                                    Qty: {totalItems}
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </Link>
-                                                                )}
-
-                                                                {/* Action Buttons */}
-                                                                {/* <div className="order-actions mt-3">
-                                                                    {statusInfo.status === "Processing" || statusInfo.status === "Out for Delivery" ? (
-                                                                        <button 
-                                                                            className="btn btn-outline-danger btn-sm"
-                                                                            onClick={() => setCancelOrder(true)}
-                                                                        >
-                                                                            Cancel Order
-                                                                        </button>
-                                                                    ) : statusInfo.status === "Delivered" ? (
-                                                                        <div className="d-flex gap-2">
-                                                                            <button className="btn btn-outline-primary btn-sm">
-                                                                                Buy Again
-                                                                            </button>
-                                                                            <button className="btn btn-outline-secondary btn-sm">
-                                                                                Rate & Review
-                                                                            </button>
-                                                                        </div>
-                                                                    ) : null}
-                                                                </div> */}
-
-                                                                {/* Status Messages */}
-                                                                {statusInfo.status === "Delivered" && (
-                                                                    <div className="bottomnote mt-2 text-muted">
-                                                                        Return window closes on {getReturnWindowEnd(order.updatedAt)}
-                                                                    </div>
-                                                                )}
-                                                                {(statusInfo.status === "Returned" || statusInfo.status === "Cancelled") && (
-                                                                    <div className=" mt-2 text-success">
-                                                                        Refund of ${getDisplayPrice(order.paidAmount || order.amount)} processed on {formatDate(order.updatedAt)}
-                                                                    </div>
-                                                                )}
-                                                            </div>
-
-                                                            {/* Additional Products */}
-                                                            {products.length > 1 && (
-                                                                <div className="additional-products mt-3 p-3 bg-light rounded">
-                                                                    <p className="mb-2 fw-bold">
-                                                                        + {products.length - 1} more item(s) in this order
-                                                                    </p>
-                                                                    <div className="row">
-                                                                        {products.slice(1).map((product, index) => {
-                                                                            const productAttrs = getProductAttributes(product);
-                                                                            return (
-                                                                                <div key={index} className="col-12 mb-2">
-                                                                                    <div className="d-flex align-items-center">
-                                                                                        <div className="me-3" style={{ width: '50px', height: '50px' }}>
-                                                                                            <img
-                                                                                                src={getProductImage(product)}
-                                                                                                alt={product?.productId?.name_en}
-                                                                                                className="img-fluid rounded"
-                                                                                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                                                                                                onError={(e) => {
-                                                                                                    e.target.src = "/assets/img/product1.jpg";
-                                                                                                }}
-                                                                                            />
-                                                                                        </div>
-                                                                                        <div className="flex-grow-1">
-                                                                                            <div className="productnaam small fw-medium">
-                                                                                                {product?.productId?.name_en}
-                                                                                            </div>
-                                                                                            <div className="d-flex align-items-center text-muted small">
-                                                                                                {productAttrs.size && (
-                                                                                                    <div className="me-2">
-                                                                                                        Size: {productAttrs.size}
-                                                                                                    </div>
-                                                                                                )}
-                                                                                                {productAttrs.colour && (
-                                                                                                    <div className="me-2">
-                                                                                                        Color: {productAttrs.colour}
-                                                                                                    </div>
-                                                                                                )}
-                                                                                                <div>
-                                                                                                    Qty: {product?.quantity || 1}
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            );
-                                                                        })}
-                                                                    </div>
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    ) : (
-                                        // No orders message
-                                        <div className="text-center py-5">
-                                            <div className="empty-state">
-                                                {/* <img src="/assets/img/empty-orders.png" alt="No orders" className="mb-4" style={{width: '120px', opacity: '0.7'}} /> */}
-                                                <h4 className="text-muted">No orders found</h4>
-                                                <p className="text-muted">You haven't placed any orders yet.</p>
-                                                <Link to="/" className="btn btn-primary mt-3">
-                                                    Start Shopping
-                                                </Link>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
+                                {/* Show search section only for logged-in users */}
+                                {!isUserLoggedIn && renderSearchSection()}
+                                
+                                {/* Render orders list */}
+                                {renderOrdersList()}
                             </div>
                         )}
                     </div>
@@ -611,6 +713,11 @@ const MyOrders = () => {
                     border-left: 4px solid #2c5aa0;
                 }
                 
+                .search-section {
+                    border: 1px solid #dee2e6;
+                    border-radius: 8px;
+                }
+                
                 @media (max-width: 768px) {
                     .orderboxtop {
                         flex-direction: column;
@@ -635,6 +742,15 @@ const MyOrders = () => {
                     .order-actions .btn {
                         width: 100%;
                         margin-bottom: 5px;
+                    }
+                    
+                    .search-section .row {
+                        flex-direction: column;
+                    }
+                    
+                    .search-section .col-md-4 {
+                        width: 100%;
+                        margin-bottom: 15px;
                     }
                 }
             `}</style>

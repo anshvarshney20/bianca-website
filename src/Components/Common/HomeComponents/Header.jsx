@@ -11,6 +11,7 @@ import {
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import Search from "./Search";
 import { getDeviceId } from "../../httpServices/deviceId";
+import { persistor } from "../../app/store";
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -31,105 +32,105 @@ const Header = () => {
   }));
 
   // Function to update timezone with country information
-const updateTimeZone = async (timezone, countryName) => {
-  const deviceId = getDeviceId(); // ✅ get deviceId automatically
-  try {
-    const response = await callMiddleWare({
-      method: 'PUT',
-      endpoint: 'user/updateTimeZone',
-      data: {
-        deviceId:deviceId,
-        time_zone: timezone,
-        deviceOS: 'web',
-        country: countryName, // ✅ Pass full country name
+  const updateTimeZone = async (timezone, countryName) => {
+    const deviceId = getDeviceId(); // ✅ get deviceId automatically
+    try {
+      const response = await callMiddleWare({
+        method: 'PUT',
+        endpoint: 'user/updateTimeZone',
+        data: {
+          deviceId: deviceId,
+          time_zone: timezone,
+          deviceOS: 'web',
+          country: countryName, // ✅ Pass full country name
+        }
+      });
+
+      if (response?.data?.success) {
+        console.log('Timezone updated successfully:', { timezone, countryName });
       }
-    });
-
-    if (response?.data?.success) {
-      console.log('Timezone updated successfully:', { timezone, countryName });
+    } catch (error) {
+      console.error('Error updating timezone:', error);
     }
-  } catch (error) {
-    console.error('Error updating timezone:', error);
-  }
-};
+  };
 
-// Function to get user's timezone
-const getUserTimezone = () => {
-  try {
-    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    setUserTimezone(timezone);
-    return timezone;
-  } catch (error) {
-    console.error('Error getting timezone:', error);
-    return "Asia/Riyadh"; // Default fallback
-  }
-};
-
-// Function to get user's country and set appropriate currency
-const detectUserCountryAndCurrency = async () => {
-  try {
-    const response = await fetch('https://ipapi.co/json/');
-    const data = await response.json();
-
-    const countryCode = data.country_code;
-    const countryName = data.country_name; // ✅ Full name
-    const timezone = data.timezone;
-
-    setUserCountry(countryName); // ✅ store full name instead of code
-
-    const currencyMap = {
-      'Saudi Arabia': 'SAR - Saudi Riyal',
-      'United States': 'USD - US Dollar',
-      'United Arab Emirates': 'AED - UAE Dirham',
-      'United Kingdom': 'GBP - British Pound',
-      'European Union': 'EUR - Euro',
-      'Canada': 'CAD - Canadian Dollar',
-      'Australia': 'AUD - Australian Dollar',
-      'India': 'INR - Indian Rupee',
-      'Japan': 'JPY - Japanese Yen',
-      'China': 'CNY - Chinese Yuan',
-      'South Korea': 'KRW - South Korean Won',
-      'Singapore': 'SGD - Singapore Dollar',
-      'Bahrain': 'BHD - Bahraini Dinar',
-      'Qatar': 'QAR - Qatari Riyal',
-      'Kuwait': 'KWD - Kuwaiti Dinar',
-      'Oman': 'OMR - Omani Rial',
-    };
-
-    const detectedCurrency = currencyMap[countryName] || 'USD - US Dollar';
-    setUserCurrency(detectedCurrency);
-
-    localStorage.setItem('userCurrency', detectedCurrency);
-    localStorage.setItem('userCountry', countryName); // ✅ Save full name
-
-    const finalTimezone = timezone || getUserTimezone();
-    setUserTimezone(finalTimezone);
-    console.log(finalTimezone);
-
-    // ✅ Pass full name here
-    if (finalTimezone && countryName) {
-      await updateTimeZone(finalTimezone, countryName);
+  // Function to get user's timezone
+  const getUserTimezone = () => {
+    try {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      setUserTimezone(timezone);
+      return timezone;
+    } catch (error) {
+      console.error('Error getting timezone:', error);
+      return "Asia/Riyadh"; // Default fallback
     }
+  };
 
-    return { countryName, timezone: finalTimezone };
+  // Function to get user's country and set appropriate currency
+  const detectUserCountryAndCurrency = async () => {
+    try {
+      const response = await fetch('https://ipapi.co/json/');
+      const data = await response.json();
 
-  } catch (error) {
-    console.error('Error detecting country:', error);
-    const savedCurrency = localStorage.getItem('userCurrency') || 'SAR - Saudi Riyal';
-    const savedCountry = localStorage.getItem('userCountry') || 'Saudi Arabia';
-    const fallbackTimezone = getUserTimezone();
+      const countryCode = data.country_code;
+      const countryName = data.country_name; // ✅ Full name
+      const timezone = data.timezone;
 
-    setUserCurrency(savedCurrency);
-    setUserCountry(savedCountry);
-    setUserTimezone(fallbackTimezone);
+      setUserCountry(countryName); // ✅ store full name instead of code
 
-    if (fallbackTimezone && savedCountry) {
-      await updateTimeZone(fallbackTimezone, savedCountry);
+      const currencyMap = {
+        'Saudi Arabia': 'SAR - Saudi Riyal',
+        'United States': 'USD - US Dollar',
+        'United Arab Emirates': 'AED - UAE Dirham',
+        'United Kingdom': 'GBP - British Pound',
+        'European Union': 'EUR - Euro',
+        'Canada': 'CAD - Canadian Dollar',
+        'Australia': 'AUD - Australian Dollar',
+        'India': 'INR - Indian Rupee',
+        'Japan': 'JPY - Japanese Yen',
+        'China': 'CNY - Chinese Yuan',
+        'South Korea': 'KRW - South Korean Won',
+        'Singapore': 'SGD - Singapore Dollar',
+        'Bahrain': 'BHD - Bahraini Dinar',
+        'Qatar': 'QAR - Qatari Riyal',
+        'Kuwait': 'KWD - Kuwaiti Dinar',
+        'Oman': 'OMR - Omani Rial',
+      };
+
+      const detectedCurrency = currencyMap[countryName] || 'USD - US Dollar';
+      setUserCurrency(detectedCurrency);
+
+      localStorage.setItem('userCurrency', detectedCurrency);
+      localStorage.setItem('userCountry', countryName); // ✅ Save full name
+
+      const finalTimezone = timezone || getUserTimezone();
+      setUserTimezone(finalTimezone);
+      console.log(finalTimezone);
+
+      // ✅ Pass full name here
+      if (finalTimezone && countryName) {
+        await updateTimeZone(finalTimezone, countryName);
+      }
+
+      return { countryName, timezone: finalTimezone };
+
+    } catch (error) {
+      console.error('Error detecting country:', error);
+      const savedCurrency = localStorage.getItem('userCurrency') || 'SAR - Saudi Riyal';
+      const savedCountry = localStorage.getItem('userCountry') || 'Saudi Arabia';
+      const fallbackTimezone = getUserTimezone();
+
+      setUserCurrency(savedCurrency);
+      setUserCountry(savedCountry);
+      setUserTimezone(fallbackTimezone);
+
+      if (fallbackTimezone && savedCountry) {
+        await updateTimeZone(fallbackTimezone, savedCountry);
+      }
+
+      return { countryName: savedCountry, timezone: fallbackTimezone };
     }
-
-    return { countryName: savedCountry, timezone: fallbackTimezone };
-  }
-};
+  };
 
 
   // Function to handle currency change
@@ -191,6 +192,9 @@ const detectUserCountryAndCurrency = async () => {
     setShowMenu(false);
 
     dispatch(logoutProfile());
+    persistor.purge();
+    localStorage.clear();
+    sessionStorage.clear();
     toast.success("Logout successful");
     document.getElementById("close").click();
     navigate("/Authentication");
@@ -294,11 +298,11 @@ const detectUserCountryAndCurrency = async () => {
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
-                      if (profile) {
-                        toggleProfile();
-                      } else {
-                        navigate('/Authentication');
-                      }
+                      // if (profile) {
+                      toggleProfile();
+                      // } else {
+                      //   navigate('/Authentication');
+                      // }
                     }}
                   >
                     <img src="/assets/img/profile.png" alt="Profile" />
@@ -307,26 +311,33 @@ const detectUserCountryAndCurrency = async () => {
                   <div className={`profilemenuss ${showProfile ? "active" : ""}`}>
                     <div className="container px-3">
                       <div className="profilemenuinner">
-                        <Link to="/MyProfile" className="profilemenubox" onClick={() => setShowProfile(false)}>
-                          <span><img src="/assets/img/profileicon1.png" alt="Profile" /></span>
-                          My Profile
-                        </Link>
+                        {
+                          profile && (
+                            <>
+                              <Link to="/MyProfile" className="profilemenubox" onClick={() => setShowProfile(false)}>
+                                <span><img src="/assets/img/profileicon1.png" alt="Profile" /></span>
+                                My Profile
+                              </Link>
+                              <Link className="profilemenubox" to="/MyCoupons" onClick={() => setShowProfile(false)}>
+                                <span><img src="/assets/img/profileicon3.png" alt="Coupons" /></span>
+                                My Coupons
+                              </Link>
+                              <Link className="profilemenubox" to="/MyLoyaltyPoints" onClick={() => setShowProfile(false)}>
+                                <span><img src="/assets/img/profileicon4.png" alt="Loyalty Points" /></span>
+                                My Loyalty Points
+                              </Link>
+                              <Link className="profilemenubox" to="/SavedAddress" onClick={() => setShowProfile(false)}>
+                                <span><img src="/assets/img/profileicon5.png" alt="Address" /></span>
+                                Saved Address
+                              </Link>
+                            </>
+                          )
+                        }
                         <Link className="profilemenubox" to="/MyOrders" onClick={() => setShowProfile(false)}>
                           <span><img src="/assets/img/profileicon2.png" alt="Orders" /></span>
                           My Orders
                         </Link>
-                        <Link className="profilemenubox" to="/MyCoupons" onClick={() => setShowProfile(false)}>
-                          <span><img src="/assets/img/profileicon3.png" alt="Coupons" /></span>
-                          My Coupons
-                        </Link>
-                        <Link className="profilemenubox" to="/MyLoyaltyPoints" onClick={() => setShowProfile(false)}>
-                          <span><img src="/assets/img/profileicon4.png" alt="Loyalty Points" /></span>
-                          My Loyalty Points
-                        </Link>
-                        <Link className="profilemenubox" to="/SavedAddress" onClick={() => setShowProfile(false)}>
-                          <span><img src="/assets/img/profileicon5.png" alt="Address" /></span>
-                          Saved Address
-                        </Link>
+
                         <Link className="profilemenubox" to="/Career" onClick={() => setShowProfile(false)}>
                           <span><img src="/assets/img/profileicon6.png" alt="Career" /></span>
                           Career
@@ -335,10 +346,14 @@ const detectUserCountryAndCurrency = async () => {
                           <span><img src="/assets/img/profileicon7.png" alt="Support" /></span>
                           Help & Support
                         </Link>
-                        <a className="profilemenubox" data-bs-toggle="modal" data-bs-target="#logout">
-                          <span><img src="/assets/img/profileicon8.png" alt="Logout" /></span>
-                          Logout
-                        </a>
+                        {
+                          profile && (
+                            <a className="profilemenubox" data-bs-toggle="modal" data-bs-target="#logout">
+                              <span><img src="/assets/img/profileicon8.png" alt="Logout" /></span>
+                              Logout
+                            </a>
+                          )
+                        }
                       </div>
                     </div>
                   </div>
