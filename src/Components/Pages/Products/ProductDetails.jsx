@@ -18,7 +18,7 @@ const ProductDetails = () => {
   const [selectedVariant, setSelectedVariant] = useState(0);
   const [selectedColor, setSelectedColor] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
-  const [wishlistStatus, setWishlistStatus] = useState({});  
+  const [wishlistStatus, setWishlistStatus] = useState({});
   const { isUserLoggedIn } = useSelector((state) => ({
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
   }));
@@ -659,9 +659,9 @@ const ProductDetails = () => {
                                                 backgroundColor: COLOUR_MAP[color.name_en] || '#CCCCCC', // fallback grey
                                                 border:
                                                   selectedColor === color._id ? "1px solid #000" : "1px solid #ddd",
-                                                  width:'50px',
-                                                  height:'50px',
-                                                  borderRadius:'50%',
+                                                width: '50px',
+                                                height: '50px',
+                                                borderRadius: '50%',
                                               }}
 
                                               onClick={() =>
@@ -987,6 +987,14 @@ const ProductDetails = () => {
                     <div className="col-md-12">
 
                       <a className="authbtns1" onClick={() => {
+                        document
+                          .querySelector(".modal")
+                          .classList.remove("show");
+                        document
+                          .querySelector(
+                            ".modal-backdrop"
+                          )
+                          .remove();
                         document.getElementById('ccncl').click()
                         navigate(`/Product/TryOn/${id}`)
                       }}>

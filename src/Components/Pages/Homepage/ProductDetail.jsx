@@ -736,6 +736,14 @@ const ProductDetail = () => {
 
                       <a className="authbtns1" onClick={() => {
                         document.getElementById('ccncl').click()
+                         document
+                                                .querySelector(".modal")
+                                                .classList.remove("show");
+                                              document
+                                                .querySelector(
+                                                  ".modal-backdrop"
+                                                )
+                                                .remove();
                         navigate(`/Product/TryOn/${productDetails?.productId?._id}`)
                       }}>
                         OKAY
