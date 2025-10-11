@@ -167,47 +167,59 @@ const TryOn = () => {
   };
 
   // Handle Generate (send image binary + variantId to API)
-  const handleGenerate = async () => {
-    if (!uploadedImage) {
-      Swal.fire('Please upload an image first!', '', 'warning');
-      return;
+// Handle Generate (send image binary + variantId to API)
+const handleGenerate = async () => {
+  if (!uploadedImage) {
+    Swal.fire('Please upload an image first!', '', 'warning');
+    return;
+  }
+
+  const variantId = getVariantIdForColor();
+  if (!variantId) {
+    Swal.fire('No variant found for selected color!', '', 'error');
+    return;
+  }
+
+  try {
+    setIsGenerating(true);
+
+    const formData = new FormData();
+    formData.append('model_image', uploadedImage);
+    formData.append('variantId', variantId);
+
+    const response = await callMiddleWare({
+      method: 'POST',
+      endpoint: 'model/generate',
+      data: formData,
+      isFormData: true,
+    });
+
+    // Check for API-level errors
+    if (response.error) {
+      throw new Error(response.message || 'Failed to generate image');
     }
 
-    const variantId = getVariantIdForColor();
-    if (!variantId) {
-      Swal.fire('No variant found for selected color!', '', 'error');
-      return;
-    }
-
-    try {
-      setIsGenerating(true);
-
-      const formData = new FormData();
-      formData.append('model_image', uploadedImage);
-      formData.append('variantId', variantId);
-
-      const response = await callMiddleWare({
-        method: 'POST',
-        endpoint: 'model/generate', // Replace with your API endpoint
-        data: formData,
-        isFormData: true,
-      });
-
-      if (response.error) throw new Error(response.message || 'Failed to generate image');
-
+    // Check the specific response structure you provided
+    if (response.error === false && response.results?.result?.url) {
+      // Success case - update the selected image with generated image URL
+      const generatedImageUrl = response.results.result.url;
+      setSelectedImage(generatedImageUrl);
+      
+      // Optional: Clear the preview since we now have the generated image
+      setPreviewUrl(null);
+      
       Swal.fire('Success!', 'Try-on image generated successfully.', 'success');
-
-      if (response.results?.generatedImageUrl) {
-        setSelectedImage(response.results.generatedImageUrl);
-      }
-
-    } catch (err) {
-      Swal.fire('Error', err.message, 'error');
-    } finally {
-      setIsGenerating(false);
+    } else {
+      throw new Error('Invalid response format from generation API');
     }
-  };
 
+  } catch (err) {
+    console.error('Generation error:', err);
+    Swal.fire('Error', err.message || 'Failed to generate try-on image', 'error');
+  } finally {
+    setIsGenerating(false);
+  }
+};
   useEffect(() => {
     getProductDetails();
   }, [id]);
@@ -357,26 +369,52 @@ const TryOn = () => {
             </div>
 
             {/* Right Section */}
-            <div className="col-lg-7 tryonrightcol">
-              <div className="genrateimg">
-                <div className="genrateimginer">
-                  {selectedImage ? (
-                    <img
-                      src={selectedImage}
-                      alt={product.name_en}
-                      style={{
-                        width: '100%',
-                        height: 'auto',
-                        maxHeight: '500px',
-                        objectFit: 'contain',
-                      }}
-                    />
-                  ) : (
-                    <img src="/assets/img/productmainimg.jpg" alt="Default product" />
-                  )}
-                </div>
-              </div>
-            </div>
+  {/* Right Section */}
+<div className="col-lg-7 tryonrightcol">
+  <div className="genrateimg">
+    <div className="genrateimginer">
+      {isGenerating ? (
+        <div className="text-center py-5">
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Generating...</span>
+          </div>
+          <p className="mt-2">Generating your try-on image...</p>
+        </div>
+      ) : selectedImage ? (
+        <img
+          src={selectedImage}
+          alt={product?.name_en || "Generated try-on"}
+          style={{
+            width: '100%',
+            height: 'auto',
+            maxHeight: '500px',
+            objectFit: 'contain',
+            borderRadius: '8px',
+          }}
+          onError={(e) => {
+            console.error('Failed to load image:', selectedImage);
+            e.target.src = '/assets/img/productmainimg.jpg';
+          }}
+        />
+      ) : (
+        <div className="text-center py-5">
+          <img 
+            src="/assets/img/productmainimg.jpg" 
+            alt="Default product" 
+            style={{
+              width: '100%',
+              height: 'auto',
+              maxHeight: '500px',
+              objectFit: 'contain',
+              opacity: 0.5
+            }}
+          />
+          <p className="mt-2 text-muted">Upload an image and generate to see try-on result</p>
+        </div>
+      )}
+    </div>
+  </div>
+</div>
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@ import Footer from '../../Common/HomeComponents/Footer'
 import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar'
 import { useSelector, useDispatch } from 'react-redux'
 import { callMiddleWare } from '../../httpServices/webHttpServices'
+import { getProfile } from '../../app/serviceSlices/commonSlice'
 
 const MyProfile = () => {
   const dispatch = useDispatch();
@@ -65,7 +66,6 @@ const MyProfile = () => {
     }
 
     // Age validation for DOB
-    // Age validation for DOB
     if (name === 'dob' && value) {
       const today = new Date();
       const birthDate = new Date(value);
@@ -99,13 +99,17 @@ const MyProfile = () => {
 
     // Clear error for this field when user starts typing
     if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }));
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[name];
+        return newErrors;
+      });
     }
+  };
 
-    // Real-time validation
+  // Handle blur event for validation
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
     const error = validateField(name, value);
     if (error) {
       setErrors(prev => ({
@@ -119,8 +123,19 @@ const MyProfile = () => {
   const validateForm = () => {
     const newErrors = {};
 
-    Object.keys(formData).forEach(key => {
-      if (key !== 'profileImage') { // Skip profile image validation
+    // Only validate required fields and fields with values
+    const fieldsToValidate = ['fullName', 'email'];
+    
+    fieldsToValidate.forEach(key => {
+      const error = validateField(key, formData[key]);
+      if (error) {
+        newErrors[key] = error;
+      }
+    });
+
+    // Validate optional fields only if they have values
+    ['phoneNumber', 'dob'].forEach(key => {
+      if (formData[key] && formData[key].trim()) {
         const error = validateField(key, formData[key]);
         if (error) {
           newErrors[key] = error;
@@ -162,10 +177,11 @@ const MyProfile = () => {
           ...prev,
           profileImage: event.target.result
         }));
-        setErrors(prev => ({
-          ...prev,
-          profileImage: ''
-        }));
+        setErrors(prev => {
+          const newErrors = { ...prev };
+          delete newErrors.profileImage;
+          return newErrors;
+        });
       };
       reader.readAsDataURL(file);
     }
@@ -211,31 +227,27 @@ const MyProfile = () => {
         profileImage: formData.profileImage
       };
 
-      // Here you would make your API call
-      // const response = await updateProfile(updateData);
-
-      // Simulate API call
       const response = await callMiddleWare({
-        method: 'user/updateProfile',
-        endpoint: 'PUT',
+        method: 'PUT',
+        endpoint: 'user/updateProfile',
         data: updateData
-      })
+      });
+
       if (!response?.error) {
         setIsEditing(false);
         setErrors({});
-        await new Promise(resolve => setTimeout(resolve, 1000));
-
-        // Show success message (you can implement toast notifications)
+        dispatch(getProfile())
+        // Show success message
         alert('Profile updated successfully!');
-
-
+        
+        // Update Redux store if needed
+        // dispatch(updateUserProfile(response.data));
+      } else {
+        setErrors({ submit: response.message || 'Failed to update profile. Please try again.' });
       }
-      // Update Redux store with new data
-      // dispatch(updateUserProfile(updateData));
-
     } catch (error) {
       console.error('Error updating profile:', error);
-      // setErrors({ submit: 'Failed to update profile. Please try again.' });
+      setErrors({ submit: error.message || 'Failed to update profile. Please try again.' });
     } finally {
       setLoading(false);
     }
@@ -314,7 +326,6 @@ const MyProfile = () => {
                                 width: '120px',
                                 height: '120px',
                                 objectFit: 'cover',
-                                // borderRadius: '50%'
                               }}
                             />
                           </div>
@@ -352,6 +363,7 @@ const MyProfile = () => {
                             placeholder="Enter name"
                             value={formData.fullName}
                             onChange={handleInputChange}
+                            onBlur={handleBlur}
                             disabled={!isEditing}
                             maxLength="50"
                           />
@@ -395,6 +407,7 @@ const MyProfile = () => {
                                 placeholder="Enter phone number"
                                 value={formData.phoneNumber}
                                 onChange={handleInputChange}
+                                onBlur={handleBlur}
                                 disabled={!isEditing}
                                 maxLength="15"
                               />
@@ -421,6 +434,7 @@ const MyProfile = () => {
                             placeholder="Email Id"
                             value={formData.email}
                             onChange={handleInputChange}
+                            onBlur={handleBlur}
                             disabled={!isEditing}
                             maxLength="100"
                           />
@@ -444,6 +458,7 @@ const MyProfile = () => {
                             placeholder="Date of Birth"
                             value={formData.dob}
                             onChange={handleInputChange}
+                            onBlur={handleBlur}
                             disabled={!isEditing}
                             max={new Date().toISOString().split('T')[0]}
                           />
@@ -505,7 +520,7 @@ const MyProfile = () => {
                           <button
                             type="submit"
                             className="authbtns2 px-md-5 d-md-inline-flex w-auto"
-                            disabled={loading || Object.keys(errors).some(key => errors[key])}
+                            disabled={loading}
                           >
                             {loading ? (
                               <>
