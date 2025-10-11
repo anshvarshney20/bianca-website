@@ -1,11 +1,27 @@
 import React, { useEffect, useState } from 'react'
 import { callMiddleWare } from '../../httpServices/webHttpServices';
+import { addCart, getCart, wishCart, wishListCart } from '../../app/serviceSlices/commonSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 const ProductDetail = () => {
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
     const [productDetails, setProductDetails] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+    const [selectedColor, setSelectedColor] = useState(null);
+    const [selectedSize, setSelectedSize] = useState(null);
+    const [availableColors, setAvailableColors] = useState([]);
+    const [availableSizes, setAvailableSizes] = useState([]);
+    const [wishlistStatus, setWishlistStatus] = useState({});
+    const [selectedVariant, setSelectedVariant] = useState(null);
+
+    const { isUserLoggedIn } = useSelector((state) => ({
+        isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+    }));
 
     const getProductDetails = async () => {
         try {
@@ -16,10 +32,11 @@ const ProductDetail = () => {
                 endpoint: "products/getHomeProductList",
                 data: { page: 1, pageSize: 10 },
             });
-            
+
             const firstProduct = response?.results?.homeProducts?.[0];
             if (firstProduct) {
                 setProductDetails(firstProduct);
+                extractColorAndSizeOptions(firstProduct);
             } else {
                 setError("No product details found");
             }
@@ -31,12 +48,190 @@ const ProductDetail = () => {
         }
     }
 
+    // Extract unique colors and sizes from variants and find matching variant
+    const extractColorAndSizeOptions = (product) => {
+        if (!product?.productId?.variants) return;
+
+        const colors = new Set();
+        const sizes = new Set();
+
+        product.productId.variants.forEach(variant => {
+            variant.combination.forEach(comb => {
+                if (comb.attributeId.name_en === 'Colour') {
+                    colors.add({
+                        id: comb.valueId._id,
+                        name: comb.valueId.name_en,
+                        value: comb.valueId.name_en.toLowerCase()
+                    });
+                }
+                if (comb.attributeId.name_en === 'Size') {
+                    sizes.add({
+                        id: comb.valueId._id,
+                        name: comb.valueId.name_en,
+                        value: comb.valueId.name_en
+                    });
+                }
+            });
+        });
+
+        const colorsArray = Array.from(colors);
+        const sizesArray = Array.from(sizes);
+
+        setAvailableColors(colorsArray);
+        setAvailableSizes(sizesArray);
+
+        // Set initial selections
+        if (colorsArray.length > 0) setSelectedColor(colorsArray[0]);
+        if (sizesArray.length > 0) setSelectedSize(sizesArray[0]);
+
+        // Find initial variant based on selections
+        findMatchingVariant(product.productId, colorsArray[0], sizesArray[0]);
+    }
+
+    // Find variant that matches selected color and size
+    const findMatchingVariant = (product, color, size) => {
+        if (!product?.variants || !color || !size) return;
+
+        const matchingVariant = product.variants.find(variant => {
+            const hasColor = variant.combination.some(comb =>
+                comb.attributeId.name_en === 'Colour' &&
+                comb.valueId._id === color.id
+            );
+            const hasSize = variant.combination.some(comb =>
+                comb.attributeId.name_en === 'Size' &&
+                comb.valueId._id === size.id
+            );
+            return hasColor && hasSize;
+        });
+
+        setSelectedVariant(matchingVariant || product.variants[0]);
+    }
+
     useEffect(() => {
         getProductDetails();
     }, []);
 
+    // Update variant when color or size changes
+    useEffect(() => {
+        if (productDetails && selectedColor && selectedSize) {
+            findMatchingVariant(productDetails.productId, selectedColor, selectedSize);
+        }
+    }, [selectedColor, selectedSize, productDetails]);
+
     const changeImage = (index) => {
         setSelectedImageIndex(index);
+    }
+
+    const handleAddtoCart = async () => {
+        if (!selectedVariant || !selectedVariant._id) {
+            toast.error("Please select a variant");
+            return;
+        }
+
+        try {
+            const cartItem = {
+                productId: productDetails?.productId?._id,
+                variantId: selectedVariant._id,
+                quantity: 1,
+            };
+
+            await dispatch(addCart(cartItem));
+            dispatch(getCart());
+            toast.success("Product added to cart successfully!");
+        } catch (error) {
+            console.error("Add to cart error:", error);
+            toast.error(error?.message || "Something went wrong");
+        }
+    };
+
+    const handleBuyNow = async () => {
+        if (!selectedVariant || !selectedVariant._id) {
+            toast.error("Please select a variant");
+            return;
+        }
+
+        try {
+            const cartItem = {
+                productId: productDetails?.productId?._id,
+                variantId: selectedVariant._id,
+                quantity: 1,
+            };
+
+            await dispatch(addCart(cartItem));
+            dispatch(getCart());
+            navigate("/cart");
+        } catch (error) {
+            console.error("Buy now error:", error);
+            toast.error(error?.message || "Something went wrong");
+        }
+    };
+
+    const addToWishlist = async () => {
+        if (!selectedVariant || !selectedVariant._id) {
+            toast.error("Invalid variant");
+            return;
+        }
+
+        try {
+            if (isUserLoggedIn) {
+                // 🔹 Optimistic UI update
+                setWishlistStatus((prev) => ({
+                    ...prev,
+                    [selectedVariant._id]: !prev[selectedVariant._id],
+                }));
+
+                const result = await dispatch(
+                    wishCart({
+                        productId: productDetails?.productId?._id,
+                        variantId: selectedVariant._id,
+                    })
+                );
+                dispatch(wishListCart())
+
+                if (result?.error) {
+                    // rollback if API fails
+                    setWishlistStatus((prev) => ({
+                        ...prev,
+                        [selectedVariant._id]: !prev[selectedVariant._id],
+                    }));
+                    toast.error(result?.message || "Failed to update wishlist");
+                } else {
+                    toast.success(
+                        wishlistStatus[selectedVariant._id]
+                            ? "Removed from Wishlist"
+                            : "Added to Wishlist"
+                    );
+                }
+            } else {
+                navigate("/login");
+            }
+        } catch (error) {
+            console.error(error?.message);
+            toast.error("Failed to update wishlist");
+        }
+    };
+
+    const handleColorSelect = (color) => {
+        setSelectedColor(color);
+    }
+
+    const handleSizeSelect = (size) => {
+        setSelectedSize(size);
+    }
+
+    // Generate color classes dynamically
+    const getColorClass = (colorName, index) => {
+        const colorMap = {
+            'lavender': 'c_color1',
+            'red': 'c_color2',
+            'blue': 'c_color3',
+            'green': 'c_color4',
+            'black': 'c_color5',
+            'white': 'c_color6',
+            'yellow': 'c_color7'
+        };
+
+        return colorMap[colorName] || `c_color${(index % 7) + 1}`;
     }
 
     // Skeleton Loading Component
@@ -57,7 +252,7 @@ const ProductDetail = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     {/* Product Info Skeleton */}
                     <div className="col-md-6 colright">
                         <div className="productright">
@@ -66,7 +261,7 @@ const ProductDetail = () => {
                                 <div className="skeleton mb-2" style={{ height: '28px', width: '200px' }}></div>
                                 <div className="skeleton mb-3" style={{ height: '24px', width: '100px' }}></div>
                             </div>
-                            
+
                             <div className="productdetilmid mb-4">
                                 {/* Color Selection Skeleton */}
                                 <div className="row mb-4">
@@ -79,7 +274,7 @@ const ProductDetail = () => {
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 {/* Size Selection Skeleton */}
                                 <div className="row mb-4">
                                     <div className="col-md-12 mb-3">
@@ -94,13 +289,13 @@ const ProductDetail = () => {
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 {/* Button Skeleton */}
                                 <div className="row">
-                                    <div className="col-md-12 mb-3 py-2">
+                                    <div className="col-md-12 mb-md-0 mb-3 py-2">
                                         <div className="skeleton" style={{ height: '50px' }}></div>
                                     </div>
-                                    <div className="col-md-6 mb-3">
+                                    <div className="col-md-6 mb-md-0 mb-3">
                                         <div className="skeleton" style={{ height: '50px' }}></div>
                                     </div>
                                     <div className="col-md-6">
@@ -108,7 +303,7 @@ const ProductDetail = () => {
                                     </div>
                                 </div>
                             </div>
-                            
+
                             {/* Accordion Skeleton */}
                             <div className="productdetbottom">
                                 {[1, 2, 3].map((item) => (
@@ -136,11 +331,11 @@ const ProductDetail = () => {
                 <div className="container">
                     <div className="alert alert-danger text-center">
                         {error}
-                        <button 
-                            className="btn btn-primary ms-3" 
+                        <button
+                            className="btn btn-primary ms-3"
                             onClick={getProductDetails}
                         >
-                            Retry
+                            Try Again
                         </button>
                     </div>
                 </div>
@@ -171,27 +366,45 @@ const ProductDetail = () => {
                     <div className="col-md-6 colleft">
                         <div className="productshow">
                             <div className="productmainimg">
-                                <img 
-                                    id="mainProductImage" 
-                                    src={mainImage.url} 
+                                <img
+                                    id="mainProductImage"
+                                    src={mainImage.url}
                                     alt={product?.name_en || "Product Image"}
                                     style={{ width: '100%', height: '780px', objectFit: 'cover' }}
                                 />
-                                <a className="favicon" href="javascript:void(0);">
-                                    <img src="/assets/img/heart.png" alt="Add to favorites" />
-                                </a>
+                                <button
+                                    className="favicon"
+                                    onClick={addToWishlist}
+                                    style={{
+                                        background: 'none',
+                                        border: 'none',
+                                        cursor: 'pointer',
+                                        position: 'absolute',
+                                        top: '10px',
+                                        right: '10px'
+                                    }}
+                                >
+                                    <img
+                                        src={
+                                            wishlistStatus[selectedVariant?._id]
+                                                ? "/assets/img/liked.png"
+                                                : "/assets/img/heart.png"
+                                        }
+                                        alt="Add to favorites"
+                                    />
+                                </button>
                             </div>
                             {images.length > 0 && (
                                 <div className="producthumbnail mt-3">
                                     {images.map((image, index) => (
                                         <div key={index} className="thumbnailbox">
-                                            <img 
-                                                src={image.url} 
+                                            <img
+                                                src={image.url}
                                                 alt={`Thumbnail ${index + 1}`}
                                                 onClick={() => changeImage(index)}
-                                                style={{ 
-                                                    width: '80px', 
-                                                    height: '80px', 
+                                                style={{
+                                                    width: '80px',
+                                                    height: '80px',
                                                     objectFit: 'cover',
                                                     cursor: 'pointer',
                                                     border: selectedImageIndex === index ? '2px solid #007bff' : '1px solid #ddd'
@@ -215,13 +428,27 @@ const ProductDetail = () => {
                                             {product?.name_en || "Product Name"}
                                         </div>
                                         <div className="prdtpriceee">
-                                            ${product?.price || "0.00"}
+                                            ${selectedVariant?.price || product?.price || "0.00"}
                                         </div>
                                     </div>
                                     <div className="col-auto">
-                                        <a href="javascript:void(0);">
+                                        <button
+                                            style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+                                            onClick={() => {
+                                                if (navigator.share) {
+                                                    navigator.share({
+                                                        title: product?.name_en,
+                                                        text: product?.description_en,
+                                                        url: window.location.href,
+                                                    });
+                                                } else {
+                                                    navigator.clipboard.writeText(window.location.href);
+                                                    toast.success('Link copied to clipboard!');
+                                                }
+                                            }}
+                                        >
                                             <img src="/assets/img/upload.png" alt="Share" />
-                                        </a>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -229,71 +456,96 @@ const ProductDetail = () => {
                                 <div className="row mb-4">
                                     <div className="col-md-12 mb-0">
                                         <div className="row addtocartmodalmain">
-                                            <div className="col-md-12 mb-3 border-bottom pb-3">
-                                                <div className="row">
-                                                    <div className="col-md-12 mb-2">
-                                                        <div className="cartoptionhead">
-                                                            Select Color
+                                            {/* Color Selection */}
+                                            {availableColors.length > 0 && (
+                                                <div className="col-md-12 mb-3 border-bottom pb-3">
+                                                    <div className="row">
+                                                        <div className="col-md-12 mb-2">
+                                                            <div className="cartoptionhead">
+                                                                Select Color
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div className="col-md-12">
-                                                        <div className="row flex-nowrap px-2">
-                                                            {[1, 2, 3, 4, 5, 6, 7].map((item) => (
-                                                                <div key={item} className="col-auto px-1">
-                                                                    <a 
-                                                                        className={`cartcolor c_color${item}`} 
-                                                                        href="javascript:void(0);"
-                                                                    />
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="col-md-12 mb-3">
-                                                <div className="row">
-                                                    <div className="col-md-12 mb-2 d-flex align-items-center justify-content-between">
-                                                        <div className="cartoptionhead">
-                                                            Select Size
-                                                        </div>
-                                                        <a className="sizeguide" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#sizeguide">
-                                                            Size Guide
-                                                        </a>
-                                                    </div>
-                                                    <div className="col-md-12">
-                                                        <div className="row flex-nowrap px-2">
-                                                            {['40', '42', '44', '46', '48', '50', '52'].map((size) => (
-                                                                <div key={size} className="col-auto px-1">
-                                                                    <a 
-                                                                        className="selectsizee" 
-                                                                        href="javascript:void(0);"
-                                                                    >
-                                                                        {size}
-                                                                    </a>
-                                                                </div>
-                                                            ))}
+                                                        <div className="col-md-12">
+                                                            <div className="row flex-nowrap px-2">
+                                                                {availableColors.map((color, index) => (
+                                                                    <div key={color.id} className="col-auto px-1">
+                                                                        <button
+                                                                            className={`cartcolor ${getColorClass(color.value, index)} ${selectedColor?.id === color.id ? 'active' : ''}`}
+                                                                            onClick={() => handleColorSelect(color)}
+                                                                            title={color.name}
+                                                                            style={{ border: 'none', cursor: 'pointer' }}
+                                                                        />
+                                                                    </div>
+                                                                ))}
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
+                                            )}
+
+                                            {/* Size Selection */}
+                                            {availableSizes.length > 0 && (
+                                                <div className="col-md-12 mb-3">
+                                                    <div className="row">
+                                                        <div className="col-md-12 mb-2 d-flex align-items-center justify-content-between">
+                                                            <div className="cartoptionhead">
+                                                                Select Size
+                                                            </div>
+                                                            <button
+                                                                className="sizeguide"
+                                                                                                  href="javascript:void(0);"
+                                  data-bs-toggle="modal"
+                                  data-bs-target="#sizeguide"
+                                                                style={{ background: 'none', border: 'none', textDecoration: 'underline', cursor: 'pointer' }}
+                                                            >
+                                                                Size Guide
+                                                            </button>
+                                                        </div>
+                                                        <div className="col-md-12">
+                                                            <div className="row flex-nowrap px-2">
+                                                                {availableSizes.map((size) => (
+                                                                    <div key={size.id} className="col-auto px-1">
+                                                                        <button
+                                                                            className={`selectsizee ${selectedSize?.id === size.id ? 'active' : ''}`}
+                                                                            onClick={() => handleSizeSelect(size)}
+                                                                            style={{ background: selectedSize?.id === size.id ? '#007bff' : 'white', border: '1px solid #ddd', cursor: 'pointer' }}
+                                                                        >
+                                                                            {size.name}
+                                                                        </button>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
                                 <div className="row">
                                     <div className="col-md-12 mb-md-0 mb-3 py-2">
-                                        <a className="authbtns1" href="add-to-cart.html">
-                                            Try On
-                                        </a>
+                                        <button className="authbtns1" style={{ width: '100%' }}                       data-bs-toggle="modal"
+                      data-bs-target="#warning">
+                                            <img src="/assets/img/tryon.png" alt="Try on" /> Try On
+                                        </button>
                                     </div>
                                     <div className="col-md-6 mb-md-0 mb-3">
-                                        <a className="authbtns1" href="add-to-cart.html">
+                                        <button
+                                            className="authbtns1"
+                                            style={{ width: '100%' }}
+                                            onClick={handleBuyNow}
+                                        >
                                             BUY NOW
-                                        </a>
+                                        </button>
                                     </div>
                                     <div className="col-md-6">
-                                        <a className="authbtns2" href="add-to-cart.html">
+                                        <button
+                                            className="authbtns2"
+                                            style={{ width: '100%' }}
+                                            onClick={handleAddtoCart}
+                                        >
                                             ADD TO CART
-                                        </a>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -309,7 +561,7 @@ const ProductDetail = () => {
                                             <div className="accordion-body">
                                                 <div className="d-flex justify-content-between pb-2">
                                                     <span>Category</span>
-                                                    <span>{product?.categoryId?.[0] || "Dress"}</span>
+                                                    <span>{product?.categoryId?.[0]?.name_en || "Dress"}</span>
                                                 </div>
                                                 <div className="d-flex justify-content-between pb-2">
                                                     <span>Brand</span>
@@ -359,68 +611,274 @@ const ProductDetail = () => {
                     </div>
                 </div>
             </div>
+   <div
+        className="modal fade sizeguidemodal addtocartmodal"
+        id="sizeguide"
+        tabIndex={-1}
+        aria-labelledby="exampleModalLabel"
+        aria-hidden="true"
+      >
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content">
+            <div className="modal-body position-relative">
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              />
+              <div className="row pt-3">
+                <div className="col-md-6">
+                  <div className="tryontable">
+                    <div className="table-responsive">
+                      <table className="table">
+                        <thead>
+                          <tr>
+                            <th>STANDARD</th>
+                            <th>US SIZE</th>
+                            <th>EU SIZE</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>XXS</td>
+                            <td>4</td>
+                            <td>34</td>
+                          </tr>
+                          <tr>
+                            <td>XS</td>
+                            <td>6</td>
+                            <td>36</td>
+                          </tr>
+                          <tr>
+                            <td>S</td>
+                            <td>8</td>
+                            <td>38</td>
+                          </tr>
+                          <tr>
+                            <td>M</td>
+                            <td>10</td>
+                            <td>40</td>
+                          </tr>
+                          <tr>
+                            <td>L</td>
+                            <td>12</td>
+                            <td>42</td>
+                          </tr>
+                          <tr>
+                            <td>XL</td>
+                            <td>14</td>
+                            <td>44</td>
+                          </tr>
+                          <tr>
+                            <td>XXL</td>
+                            <td>16</td>
+                            <td>46</td>
+                          </tr>
+                          <tr>
+                            <td>3XL</td>
+                            <td>18</td>
+                            <td>48</td>
+                          </tr>
+                          <tr>
+                            <td>4XL</td>
+                            <td>16</td>
+                            <td>46</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-md-6">
+                  <div className="tryonimg">
+                    <img src="/assets/img/tryonimg.png" alt />
+                  </div>
+                </div>
+                <div className="col-md-12 mb-2 text-center">
+                  <div className="noteee">
+                    *Please note the measurements may vary according to
+                    different brands and style.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        className="modal fade commanmodal"
+        id="warning"
+        tabIndex={-1}
+        aria-labelledby="exampleModalLabel"
+        aria-hidden="true"
+      >
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content">
+            <div className="modal-body position-relative">
+              <div className="row">
+                <div className="col-md-12">
+                  <div className="commanmodaltop">
+                    <img src="/assets/img/warnning.png" alt />
+                    <h2>Warning</h2>
+                    <button type="button" class="close d-none" id="ccncl" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                    <p>
+                      This feature lets you preview clothes on a virtual model
+                      for a better shopping experience.
+                    </p>
+                  </div>
+                </div>
+                <div className="col-md-12 mt-4">
+                  <div className="row">
+                    <div className="col-md-12">
 
-            <style jsx>{`
-                .skeleton {
-                    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-                    background-size: 200% 100%;
-                    animation: loading 1.5s infinite;
-                    border-radius: 4px;
-                }
-                
-                @keyframes loading {
-                    0% {
-                        background-position: 200% 0;
+                      <a className="authbtns1" onClick={() => {
+                        document.getElementById('ccncl').click()
+                        navigate(`/Product/TryOn/${productDetails?.productId?._id}`)
+                      }}>
+                        OKAY
+                      </a>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+            <style jsx>  {`
+                    .skeleton-box {
+                        width: 100%;
                     }
-                    100% {
-                        background-position: -200% 0;
+                    
+                    .skeleton-image {
+                        width: 100%;
+                        height: 400px;
+                        background: #e0e0e0;
+                        border-radius: 8px;
+                        margin-bottom: 15px;
+                        animation: pulse 1.5s infinite;
                     }
-                }
-                
-                .producthumbnail {
-                    display: flex;
-                    gap: 10px;
-                    overflow-x: auto;
-                }
-                
-                .thumbnailbox {
-                    flex-shrink: 0;
-                }
-                
-                .cartcolor {
-                    display: block;
-                    width: 30px;
-                    height: 30px;
-                    border-radius: 50%;
-                    border: 2px solid transparent;
-                }
-                
-                .cartcolor:hover {
-                    border-color: #007bff;
-                }
-                
-                .c_color1 { background-color: #ff0000; }
-                .c_color2 { background-color: #00ff00; }
-                .c_color3 { background-color: #0000ff; }
-                .c_color4 { background-color: #ffff00; }
-                .c_color5 { background-color: #ff00ff; }
-                
-                .selectsizee {
-                    display: inline-block;
-                    padding: 8px 12px;
-                    border: 1px solid #ddd;
-                    border-radius: 4px;
-                    text-decoration: none;
-                    color: #333;
-                }
-                
-                .selectsizee:hover,
-                .selectsizee.active {
-                    background-color: #007bff;
-                    color: white;
-                    border-color: #007bff;
-                }
-            `}</style>
+                    
+                    .skeleton-thumbnails {
+                        display: flex;
+                        gap: 10px;
+                    }
+                    
+                    .skeleton-thumbnail {
+                        width: 80px;
+                        height: 80px;
+                        background: #e0e0e0;
+                        border-radius: 4px;
+                        animation: pulse 1.5s infinite;
+                    }
+                    
+                    .skeleton-info {
+                        width: 100%;
+                    }
+                    
+                    .skeleton-line {
+                        height: 16px;
+                        background: #e0e0e0;
+                        margin-bottom: 12px;
+                        border-radius: 4px;
+                        animation: pulse 1.5s infinite;
+                    }
+                    
+                    .skeleton-line.short {
+                        width: 30%;
+                    }
+                    
+                    .skeleton-line.medium {
+                        width: 60%;
+                    }
+                    
+                    .skeleton-line.long {
+                        width: 100%;
+                    }
+                    
+                    .skeleton-options {
+                        margin-bottom: 20px;
+                    }
+                    
+                    .skeleton-color-options, .skeleton-size-options {
+                        display: flex;
+                        gap: 10px;
+                        margin-top: 10px;
+                    }
+                    
+                    .skeleton-color {
+                        width: 40px;
+                        height: 40px;
+                        border-radius: 50%;
+                        background: #e0e0e0;
+                        animation: pulse 1.5s infinite;
+                    }
+                    
+                    .skeleton-size {
+                        width: 50px;
+                        height: 40px;
+                        border-radius: 4px;
+                        background: #e0e0e0;
+                        animation: pulse 1.5s infinite;
+                    }
+                    
+                    .skeleton-buttons {
+                        display: flex;
+                        gap: 15px;
+                        margin-bottom: 30px;
+                    }
+                    
+                    .skeleton-button {
+                        flex: 1;
+                        height: 50px;
+                        background: #e0e0e0;
+                        border-radius: 4px;
+                        animation: pulse 1.5s infinite;
+                    }
+                    
+                    .skeleton-accordions {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 15px;
+                    }
+                    
+                    .skeleton-accordion {
+                        height: 50px;
+                        background: #e0e0e0;
+                        border-radius: 4px;
+                        animation: pulse 1.5s infinite;
+                    }
+                    
+                    @keyframes pulse {
+                        0% {
+                            opacity: 1;
+                        }
+                        50% {
+                            opacity: 0.5;
+                        }
+                        100% {
+                            opacity: 1;
+                        }
+                    }
+                    
+                    .cartcolor.active {
+                        border: 2px solid #000 !important;
+                        transform: scale(1.1);
+
+                        width: 50px;
+                        height: 50px;
+                        border-radius: 50%;
+                    }
+                    
+                    .selectsizee.active {
+                        background-color: #000;
+                        color: #fff;
+                    }
+                `}</style>
         </div>
     )
 }

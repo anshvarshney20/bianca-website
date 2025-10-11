@@ -11,13 +11,14 @@ const ProductDetails = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const { id } = useParams();
-  const [wishlistStatus, setWishlistStatus] = useState({});
+
   const [productData, setProductData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedVariant, setSelectedVariant] = useState(0);
   const [selectedColor, setSelectedColor] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
+  const [wishlistStatus, setWishlistStatus] = useState({});  
   const { isUserLoggedIn } = useSelector((state) => ({
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
   }));
@@ -474,7 +475,7 @@ const ProductDetails = () => {
           <nav className="breadcrumb">
             <Link to="/">Home</Link>
             <span>/</span>
-            <a>Product</a>
+            <Link to="/Product">Product</Link>
             <span>/</span>
             <span className="active">
               {loading
@@ -641,7 +642,7 @@ const ProductDetails = () => {
                                   <div className="col-md-12">
                                     <div
                                       className="row flex-nowrap px-2"
-                                      style={{ overflowX: "auto" }}
+                                      style={{ overflowX: "inherit" }}
                                     >
                                       {productData.attributes[0].values.map(
                                         (color, index) => (
@@ -657,7 +658,10 @@ const ProductDetails = () => {
                                               style={{
                                                 backgroundColor: COLOUR_MAP[color.name_en] || '#CCCCCC', // fallback grey
                                                 border:
-                                                  selectedColor === color._id ? "2px solid #000" : "1px solid #ddd",
+                                                  selectedColor === color._id ? "1px solid #000" : "1px solid #ddd",
+                                                  width:'50px',
+                                                  height:'50px',
+                                                  borderRadius:'50%',
                                               }}
 
                                               onClick={() =>
@@ -1122,6 +1126,8 @@ const ProductDetails = () => {
                     .cartcolor.active {
                         border: 2px solid #000 !important;
                         transform: scale(1.1);
+
+                        
                     }
                     
                     .selectsizee.active {

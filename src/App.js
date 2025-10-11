@@ -64,6 +64,7 @@ function App() {
             <Route path="/" element={<Homepage />} />
             <Route path="/Authentication" element={<Authentication />} />
             <Route path="/Product/All/:name" element={<SeeAll />} />
+            <Route path="/Product" element={<SeeAll />} />
             <Route path="/Product/:id" element={<ProductDetails />} />
             <Route path="/Content/:name" element={<ContentManagement />} />
             <Route path="/MyWishlists" element={<MyWishlist />} />

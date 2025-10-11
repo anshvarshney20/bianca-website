@@ -3,6 +3,7 @@ import Header from '../../Common/HomeComponents/Header';
 import { Link, useParams } from 'react-router-dom';
 import Footer from '../../Common/HomeComponents/Footer';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
+import Swal from 'sweetalert2';
 
 const TryOn = () => {
   const { id } = useParams();
@@ -11,190 +12,238 @@ const TryOn = () => {
   const [error, setError] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [uploadedImage, setUploadedImage] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [isGenerating, setIsGenerating] = useState(false);
 
+ const COLOUR_MAP = {
+    Red: '#FF0000',
+    Green: '#008000',
+    Blue: '#0000FF',
+    Yellow: '#FFFF00',
+    Orange: '#FFA500',
+    Purple: '#800080',
+    Pink: '#FFC0CB',
+    Brown: '#A52A2A',
+    Black: '#000000',
+    White: '#FFFFFF',
+    Gray: '#808080',
+    Grey: '#808080',
+    LightGray: '#D3D3D3',
+    LightGrey: '#D3D3D3',
+    DarkGray: '#A9A9A9',
+    DarkGrey: '#A9A9A9',
+    Cyan: '#00FFFF',
+    Magenta: '#FF00FF',
+    Maroon: '#800000',
+    Navy: '#000080',
+    Teal: '#008080',
+    Lime: '#00FF00',
+    Olive: '#808000',
+    Beige: '#F5F5DC',
+    Ivory: '#FFFFF0',
+    Coral: '#FF7F50',
+    Salmon: '#FA8072',
+    Gold: '#FFD700',
+    Silver: '#C0C0C0',
+    Bronze: '#CD7F32',
+    Mint: '#98FF98',
+    Turquoise: '#40E0D0',
+    Indigo: '#4B0082',
+    Lavender: '#E6E6FA',
+    Peach: '#FFE5B4',
+    Khaki: '#F0E68C',
+    Chocolate: '#D2691E',
+    Crimson: '#DC143C',
+    Plum: '#DDA0DD',
+    'Sky Blue': '#87CEEB',
+    Aquamarine: '#7FFFD4',
+    Azure: '#F0FFFF',
+    SlateGray: '#708090',
+    'Light Blue': '#ADD8E6',
+    'Dark Blue': '#00008B',
+    'Light Green': '#90EE90',
+    'Dark Green': '#006400',
+    'Light Pink': '#FFB6C1',
+    'Hot Pink': '#FF69B4',
+    Copper: '#B87333',
+    'Dark Beige': '#D8B89E',
+    'Dark Fuchsia': '#8C006A',
+    'Dark Olive': '#556B2F',
+    Kiwi: '#8EE53F',
+    Kurkumi: '#F4A300',
+    Linen: '#FAF0E6',
+    Melon: '#FDBCB4',
+    'Of White': '#F8F8FF',
+    Petroli: '#1D4459',
+    'Rose Gold': '#B76E79',
+    Simo: '#9E7B77',
+    Tiffany: '#0ABAB5',
+    Tutti: '#A2D5C6',
+    Vinous: '#9E1B32',
+  };
+
+
+  // Fetch product details
   const getProductDetails = async () => {
     try {
       setLoading(true);
       const response = await callMiddleWare({
-        method: "GET",
-        endpoint: "products/getProductDetails",
+        method: 'GET',
+        endpoint: 'products/getProductDetails',
         id,
       });
 
-      if (response.error) {
-        throw new Error(response.message || "Failed to fetch product details");
-      }
+      if (response.error) throw new Error(response.message || 'Failed to fetch product details');
 
       setProductData(response.results);
 
-      // Set initial color & image
-      if (response.results.variants && response.results.variants.length > 0) {
-        const firstVariant = response.results.variants[0];
-        const colorCombination = findColorCombination(firstVariant);
-        if (colorCombination?.valueId?._id) {
-          setSelectedColor(colorCombination.valueId._id);
-        }
+      // set default color
+      const colorAttribute = response.results.attributes?.find(
+        (attr) => attr.name_en === 'Colour' || attr.name_en === 'Color'
+      );
+      if (colorAttribute && colorAttribute.values?.length > 0) {
+        const firstColor = colorAttribute.values[0];
+        setSelectedColor(firstColor._id);
 
-        if (firstVariant.images && firstVariant.images.length > 0) {
-          setSelectedImage(firstVariant.images[0].url);
+        const variantWithColor = response.results.product.variants.find((variant) =>
+          variant.combination?.some((comb) => comb.valueId._id === firstColor._id)
+        );
+
+        if (variantWithColor?.images?.length > 0) {
+          setSelectedImage(variantWithColor.images[0].url);
         }
       }
-
-    } catch (error) {
-      console.error(error?.message);
-      setError(error.message);
+    } catch (err) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
-  // Find color attribute in variant combination
-  const findColorCombination = (variant) => {
-    if (!variant.combination) return null;
-
-    return variant.combination.find(combo => {
-      const attributeName = combo.attributeId?.name_en?.toLowerCase() || '';
-      return attributeName.includes('colour') ||
-        attributeName.includes('color') ||
-        attributeName.includes('clr') ||
-        attributeName === 'colour' ||
-        attributeName === 'color';
-    });
-  };
-
-  // Handle color change
-  const handleColorSelect = (colorId, variant) => {
+  // Handle color select
+  const handleColorSelect = (colorId) => {
     setSelectedColor(colorId);
-    if (variant.images && variant.images.length > 0) {
+    if (!productData?.product?.variants) return;
+
+    const variant = productData.product.variants.find((v) =>
+      v.combination?.some(
+        (comb) =>
+          comb.valueId &&
+          comb.valueId._id === colorId &&
+          (comb.attributeId.name_en === 'Colour' || comb.attributeId.name_en === 'Color')
+      )
+    );
+
+    if (variant?.images?.length > 0) {
       setSelectedImage(variant.images[0].url);
     }
   };
 
-  // Extract unique colors from variants
-  const getUniqueColors = () => {
-    if (!productData?.variants) return [];
+  // Get variant ID for selected color
+  const getVariantIdForColor = () => {
+    if (!productData?.product?.variants || !selectedColor) return null;
 
-    const colorsMap = new Map();
-    productData.variants.forEach((variant) => {
-      const colorCombo = findColorCombination(variant);
-      if (colorCombo?.valueId) {
-        const colorId = colorCombo.valueId._id;
-        const colorName = colorCombo.valueId.name_en;
-        if (!colorsMap.has(colorId)) {
-          colorsMap.set(colorId, {
-            colorId: colorId,
-            colorName: colorName,
-            variant: variant,
-          });
-        }
-      }
-    });
+    const variant = productData.product.variants.find((v) =>
+      v.combination?.some(
+        (comb) =>
+          comb.valueId &&
+          comb.valueId._id === selectedColor &&
+          (comb.attributeId.name_en === 'Colour' || comb.attributeId.name_en === 'Color')
+      )
+    );
 
-    return Array.from(colorsMap.values());
+    return variant?._id || null;
   };
 
-  // Convert color name to hex value
-  const getColorValue = (colorName) => {
-    if (!colorName) return '#CCCCCC';
+  // Handle image upload & preview
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-    const colorMap = {
-      'red': '#FF0000',
-      'green': '#008000',
-      'blue': '#0000FF',
-      'yellow': '#FFFF00',
-      'orange': '#FFA500',
-      'purple': '#800080',
-      'pink': '#FFC0CB',
-      'brown': '#A52A2A',
-      'black': '#000000',
-      'white': '#FFFFFF',
-      'gray': '#808080',
-      'grey': '#808080',
-      'gold': '#FFD700',
-      'silver': '#C0C0C0',
-      'cyan': '#00FFFF',
-      'magenta': '#FF00FF',
-      'maroon': '#800000',
-      'navy': '#000080',
-      'teal': '#008080',
-      'lime': '#00FF00',
-      'olive': '#808000',
+    const preview = URL.createObjectURL(file);
+    setPreviewUrl(preview);
+    setUploadedImage(file);
+  };
 
-      // ✅ Custom shades
-      'sky blue': '#87CEEB',
-      'turquoise': '#40E0D0',
-      'light blue': '#ADD8E6',
-      'dark blue': '#00008B',
-      'cream': '#FFFDD0',
-      'beige': '#F5F5DC',
-    };
+  // Handle Generate (send image binary + variantId to API)
+  const handleGenerate = async () => {
+    if (!uploadedImage) {
+      Swal.fire('Please upload an image first!', '', 'warning');
+      return;
+    }
 
-    const normalized = colorName.toLowerCase().trim();
-    if (colorMap[normalized]) return colorMap[normalized];
+    const variantId = getVariantIdForColor();
+    if (!variantId) {
+      Swal.fire('No variant found for selected color!', '', 'error');
+      return;
+    }
 
-    if (normalized.includes('sky')) return '#87CEEB';
-    if (normalized.includes('turquoise')) return '#40E0D0';
-    if (normalized.includes('blue')) return '#0000FF';
-    if (normalized.includes('green')) return '#008000';
-    if (normalized.includes('red')) return '#FF0000';
-    if (normalized.includes('black')) return '#000000';
-    if (normalized.includes('white')) return '#FFFFFF';
-    if (normalized.includes('gold')) return '#FFD700';
-    if (normalized.includes('silver')) return '#C0C0C0';
+    try {
+      setIsGenerating(true);
 
-    return '#CCCCCC';
+      const formData = new FormData();
+      formData.append('model_image', uploadedImage);
+      formData.append('variantId', variantId);
+
+      const response = await callMiddleWare({
+        method: 'POST',
+        endpoint: 'model/generate', // Replace with your API endpoint
+        data: formData,
+        isFormData: true,
+      });
+
+      if (response.error) throw new Error(response.message || 'Failed to generate image');
+
+      Swal.fire('Success!', 'Try-on image generated successfully.', 'success');
+
+      if (response.results?.generatedImageUrl) {
+        setSelectedImage(response.results.generatedImageUrl);
+      }
+
+    } catch (err) {
+      Swal.fire('Error', err.message, 'error');
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   useEffect(() => {
     getProductDetails();
   }, [id]);
 
-  if (loading) {
+  if (loading)
     return (
       <>
         <Header />
-        <div className="container text-center py-5">
-          <div>Loading product details...</div>
+        <div className="container text-center py-5">Loading product details...</div>
+        <Footer />
+      </>
+    );
+
+  if (error)
+    return (
+      <>
+        <Header />
+        <div className="container text-center py-5 text-danger">
+          Error: {error}
+          <Link to="/" className="authbtns2 mt-3 d-inline-block">
+            Go Back Home
+          </Link>
         </div>
         <Footer />
       </>
     );
-  }
 
-  if (error) {
-    return (
-      <>
-        <Header />
-        <div className="container text-center py-5">
-          <div className="text-danger">Error: {error}</div>
-          <Link to="/" className="authbtns2 mt-3 d-inline-block">Go Back Home</Link>
-        </div>
-        <Footer />
-      </>
-    );
-  }
-
-  if (!productData?.product) {
-    return (
-      <>
-        <Header />
-        <div className="container text-center py-5">
-          <div>Product not found</div>
-          <Link to="/" className="authbtns2 mt-3 d-inline-block">Go Back Home</Link>
-        </div>
-        <Footer />
-      </>
-    );
-  }
-
-  const uniqueColors = getUniqueColors();
-  const { product } = productData;
+  const { product } = productData || {};
+  const colorAttribute = productData?.attributes?.find(
+    (attr) => attr.name_en === 'Colour' || attr.name_en === 'Color'
+  );
 
   return (
     <>
       <Header />
 
-      {/* Breadcrumb */}
       <div className="py-3">
         <div className="container">
           <nav className="breadcrumb">
@@ -202,82 +251,92 @@ const TryOn = () => {
             <span>/</span>
             <a>Product</a>
             <span>/</span>
-            <span className="active">
-              {product?.categoryId?.[0]?.name_en || "Product"}
-            </span>
+            <span className="active">{product?.categoryId?.[0]?.name_en || 'Product'}</span>
           </nav>
         </div>
       </div>
 
-      {/* Main Try-On Section */}
       <div className="tryonpage pb-5">
         <div className="container">
           <div className="row">
-            {/* Left Column */}
-            <div className="col-lg-5 tryonleftcol pt-lg-4 mb-lg-0 mb-md-4 mb-4">
+            {/* Left Section */}
+            <div className="col-lg-5 tryonleftcol pt-lg-4 mb-4">
               {/* Color Selection */}
               <div className="tryonselectcolor border-bottom pb-4 mb-4">
-                <div className="row">
-                  <div className="col-md-12 mb-3">
-                    <div className="tryoninnerhead">Select Color</div>
+                <div className="tryoninnerhead mb-3">Select Color</div>
+                {colorAttribute?.values?.length > 0 ? (
+                  <div className="d-flex gap-3 flex-wrap">
+                    {colorAttribute.values.map((color) => (
+                      <div key={color._id} className="text-center" style={{ minWidth: '70px' }}>
+                        <button
+                          className={`cartcolor ${selectedColor === color._id ? 'active' : ''}`}
+                          onClick={() => handleColorSelect(color._id)}
+                          style={{
+                            backgroundColor: COLOUR_MAP[color.name_en] || '#CCCCCC',
+                            border: selectedColor === color._id ? '3px solid #000' : '2px solid #ddd',
+                            width: '50px',
+                            height: '50px',
+                            borderRadius: '50%',
+                            cursor: 'pointer',
+                            display: 'block',
+                            margin: '0 auto 8px',
+                          }}
+                          title={color.name_en}
+                        />
+                        <small>{color.name_en}</small>
+                      </div>
+                    ))}
                   </div>
-                  <div className="col-md-12">
-                    <div className="row flex-nowrap px-2">
-                      {uniqueColors.length > 0 ? (
-                        uniqueColors.map((color) => (
-                          <div key={color.colorId} className="col-auto px-1 text-center">
-                            <button
-                              className={`cartcolor ${selectedColor === color.colorId ? 'active' : ''}`}
-                              onClick={() => handleColorSelect(color.colorId, color.variant)}
-                              style={{
-                                backgroundColor: getColorValue(color.colorName),
-                                border: selectedColor === color.colorId ? '2px solid #000' : '1px solid #ddd',
-                                width: '40px',
-                                height: '40px',
-                                borderRadius: '50%',
-                                cursor: 'pointer',
-                                display: 'block',
-                                margin: '0 auto'
-                              }}
-                              title={color.colorName}
-                            />
-                            <small>{color.colorName}</small>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="col-12">
-                          <p className="text-muted">No colors available</p>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                ) : (
+                  <p className="text-muted">No colors available</p>
+                )}
               </div>
 
               {/* Upload Section */}
               <div className="tryonselectcolor border-bottom">
-                <div className="row">
-                  <div className="col-md-12 mb-1">
-                    <div className="tryoninnerhead">Upload Image</div>
-                  </div>
-                  <div className="col-md-12 mb-4">
-                    <div className="uploadform">
-                      <label>Upload your Image to try on</label>
-                      <div className="uploadboxmain">
-                        <input type="file" className="d-none" id="uploadfile" />
-                        <label htmlFor="uploadfile">
-                          <div className="text-center">
-                            <img src="/assets/img/upload1.png" alt="Upload" />
-                            <span>Upload Your Image</span>
-                          </div>
-                        </label>
-                      </div>
+                <div className="tryoninnerhead mb-2">Upload Image</div>
+                <label>Upload your image to try on</label>
+                <div className="uploadboxmain text-center">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="d-none"
+                    id="uploadfile"
+                    onChange={handleImageUpload}
+                  />
+                  <label htmlFor="uploadfile">
+                    <div className="text-center">
+                      <img src="/assets/img/upload1.png" alt="Upload" />
+                      <span>Upload Your Image</span>
                     </div>
-                  </div>
-                  <div className="col-md-12">
-                    <button className="authbtns2">GENERATE</button>
-                  </div>
+                  </label>
                 </div>
+
+                {/* Preview Image Below Upload */}
+                {previewUrl && (
+                  <div className="mt-3 text-center">
+                    <div>Preview:</div>
+                    <img
+                      src={previewUrl}
+                      alt="Preview"
+                      style={{
+                        width: '100%',
+                        maxWidth: '250px',
+                        height: 'auto',
+                        borderRadius: '8px',
+                        marginTop: '8px',
+                      }}
+                    />
+                  </div>
+                )}
+
+                <button
+                  className="authbtns2 mt-3"
+                  onClick={handleGenerate}
+                  disabled={isGenerating}
+                >
+                  {isGenerating ? 'Generating...' : 'GENERATE'}
+                </button>
               </div>
 
               {/* Product Info */}
@@ -289,15 +348,15 @@ const TryOn = () => {
                     <strong>Brand:</strong> {product.brandId.name_en}
                   </p>
                 )}
-                {productData.variants && productData.variants.length > 0 && (
+                {product.variants?.length > 0 && (
                   <div className="price-info">
-                    <strong>Price: </strong>${productData.variants[0].price?.toFixed(2) || 'N/A'}
+                    <strong>Price: </strong>${product.variants[0].price?.toFixed(2) || 'N/A'}
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Right Column */}
+            {/* Right Section */}
             <div className="col-lg-7 tryonrightcol">
               <div className="genrateimg">
                 <div className="genrateimginer">
@@ -309,7 +368,7 @@ const TryOn = () => {
                         width: '100%',
                         height: 'auto',
                         maxHeight: '500px',
-                        objectFit: 'contain'
+                        objectFit: 'contain',
                       }}
                     />
                   ) : (
@@ -323,6 +382,14 @@ const TryOn = () => {
       </div>
 
       <Footer />
+      <style>
+        {`
+          .cartcolor.active {
+            border: 3px solid #000 !important;
+            transform: scale(1.1);
+          }
+        `}
+      </style>
     </>
   );
 };

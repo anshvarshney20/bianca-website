@@ -82,19 +82,20 @@ const Header = () => {
         'Saudi Arabia': 'SAR - Saudi Riyal',
         'United States': 'USD - US Dollar',
         'United Arab Emirates': 'AED - UAE Dirham',
-        'United Kingdom': 'GBP - British Pound',
-        'European Union': 'EUR - Euro',
-        'Canada': 'CAD - Canadian Dollar',
-        'Australia': 'AUD - Australian Dollar',
-        'India': 'INR - Indian Rupee',
-        'Japan': 'JPY - Japanese Yen',
-        'China': 'CNY - Chinese Yuan',
-        'South Korea': 'KRW - South Korean Won',
-        'Singapore': 'SGD - Singapore Dollar',
-        'Bahrain': 'BHD - Bahraini Dinar',
-        'Qatar': 'QAR - Qatari Riyal',
-        'Kuwait': 'KWD - Kuwaiti Dinar',
-        'Oman': 'OMR - Omani Rial',
+                'Qatar': 'QAR - Qatari Riyal',
+        // 'United Kingdom': 'GBP - British Pound',
+        // 'European Union': 'EUR - Euro',
+        // 'Canada': 'CAD - Canadian Dollar',
+        // 'Australia': 'AUD - Australian Dollar',
+        // 'India': 'INR - Indian Rupee',
+        // 'Japan': 'JPY - Japanese Yen',
+        // 'China': 'CNY - Chinese Yuan',
+        // 'South Korea': 'KRW - South Korean Won',
+        // 'Singapore': 'SGD - Singapore Dollar',
+        // 'Bahrain': 'BHD - Bahraini Dinar',
+
+        // 'Kuwait': 'KWD - Kuwaiti Dinar',
+        // 'Oman': 'OMR - Omani Rial',
       };
 
       const detectedCurrency = currencyMap[countryName] || 'USD - US Dollar';
@@ -151,19 +152,20 @@ const Header = () => {
       'SAR - Saudi Riyal',
       'USD - US Dollar',
       'AED - UAE Dirham',
-      'EUR - Euro',
-      'GBP - British Pound',
-      'CAD - Canadian Dollar',
-      'AUD - Australian Dollar',
-      'INR - Indian Rupee',
-      'JPY - Japanese Yen',
-      'CNY - Chinese Yuan',
-      'KRW - South Korean Won',
-      'SGD - Singapore Dollar',
-      'BHD - Bahraini Dinar',
-      'QAR - Qatari Riyal',
-      'KWD - Kuwaiti Dinar',
-      'OMR - Omani Rial'
+            'QAR - Qatari Riyal',
+      // 'EUR - Euro',
+      // 'GBP - British Pound',
+      // 'CAD - Canadian Dollar',
+      // 'AUD - Australian Dollar',
+      // 'INR - Indian Rupee',
+      // 'JPY - Japanese Yen',
+      // 'CNY - Chinese Yuan',
+      // 'KRW - South Korean Won',
+      // 'SGD - Singapore Dollar',
+      // 'BHD - Bahraini Dinar',
+
+      // 'KWD - Kuwaiti Dinar',
+      // 'OMR - Omani Rial'
     ];
   };
 
@@ -348,7 +350,7 @@ const Header = () => {
                         </Link>
                         {
                           !profile && (
-                             <Link className="profilemenubox" to="/MyOrders" onClick={() => setShowProfile(false)}>
+                             <Link className="profilemenubox" to="/Authentication" onClick={() => setShowProfile(false)}>
                           <span><img src="/assets/img/profile.png" alt="Login" style={{width:'23px',height:'23px'}}/></span>
                           Login / Signup
                         </Link>

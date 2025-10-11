@@ -15,8 +15,9 @@ const Products = ({ classType, products, loading }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [wishlistStatus, setWishlistStatus] = useState({});
-  const { isUserLoggedIn } = useSelector((state) => ({
+  const { isUserLoggedIn, isLoading } = useSelector((state) => ({
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+    isLoading: state?.commonSlice?.isLoading,
   }));
   const COLOUR_MAP = {
     Red: "#FF0000",
@@ -110,9 +111,9 @@ const Products = ({ classType, products, loading }) => {
     }
     console.log(product);
     try {
-    const cartItem = location?.pathname.startsWith("/MyWishlists")
-  ? { productId: product?.productId?._id, variantId: variant._id, quantity: 1 }
-  : { productId: product?._id, variantId: variant._id, quantity: 1 };
+      const cartItem = location?.pathname.startsWith("/MyWishlists")
+        ? { productId: product?.productId?._id, variantId: variant._id, quantity: 1 }
+        : { productId: product?._id, variantId: variant._id, quantity: 1 };
 
       const getAuthentication = localStorage.getItem("bianca_web_token");
       await dispatch(addCart(cartItem));
@@ -203,113 +204,113 @@ const Products = ({ classType, products, loading }) => {
     <>
       {loading
         ? // 🔹 Skeleton Loader
-          Array.from({ length: 4 }).map((_, i) => (
+        Array.from({ length: 4 }).map((_, i) => (
+          <div
+            className={
+              classType === "col-medium"
+                ? "col-auto"
+                : classType === "col-large"
+                  ? "col-lg-4 col-md-4 mb-md-0 mb-4"
+                  : classType === "col-small"
+                    ? "col-lg-3 col-md-4 mb-4"
+                    : ""
+            }
+            key={i}
+          >
+            <div className="productcomman animate-pulse">
+              <div
+                className="productcommanimg mb-2 bg-light"
+                style={{ height: 200 }}
+              />
+              <div className="productcommandetails">
+                <div className="h-4 bg-light rounded mb-2 w-75" />
+                <div className="h-4 bg-light rounded mb-2 w-50" />
+                <div className="h-4 bg-light rounded w-25" />
+              </div>
+            </div>
+          </div>
+        ))
+        : // 🔹 Actual Products
+        productList.map((item) => {
+          const { product, variant } = getProductData(item);
+          const imageUrl =
+            variant?.images?.[0]?.url || "/assets/img/dummy.jpg";
+
+          // ✅ Wishlist state from API or local state
+          const isWishlisted =
+            variant?.isAddedInWishList === true ||
+            (Array.isArray(product?.wishlists) &&
+              product.wishlists.length > 0) ||
+            wishlistStatus[variant?._id] === true;
+
+          return (
             <div
               className={
                 classType === "col-medium"
-                  ? "col-auto"
+                  ? "col-auto py-3"
                   : classType === "col-large"
-                  ? "col-lg-4 col-md-4 mb-md-0 mb-4"
-                  : classType === "col-small"
-                  ? "col-lg-3 col-md-4 mb-4"
-                  : ""
-              }
-              key={i}
-            >
-              <div className="productcomman animate-pulse">
-                <div
-                  className="productcommanimg mb-2 bg-light"
-                  style={{ height: 200 }}
-                />
-                <div className="productcommandetails">
-                  <div className="h-4 bg-light rounded mb-2 w-75" />
-                  <div className="h-4 bg-light rounded mb-2 w-50" />
-                  <div className="h-4 bg-light rounded w-25" />
-                </div>
-              </div>
-            </div>
-          ))
-        : // 🔹 Actual Products
-          productList.map((item) => {
-            const { product, variant } = getProductData(item);
-            const imageUrl =
-              variant?.images?.[0]?.url || "/assets/img/dummy.jpg";
-
-            // ✅ Wishlist state from API or local state
-            const isWishlisted =
-              variant?.isAddedInWishList === true ||
-              (Array.isArray(product?.wishlists) &&
-                product.wishlists.length > 0) ||
-              wishlistStatus[variant?._id] === true;
-
-            return (
-              <div
-                className={
-                  classType === "col-medium"
-                    ? "col-auto py-3"
-                    : classType === "col-large"
                     ? "col-lg-4 col-md-4 mb-md-0 mb-4"
                     : classType === "col-small"
-                    ? "col-lg-3 col-md-4 mb-4"
-                    : ""
-                }
-                key={product._id}
-              >
-                <div className="productcomman">
-                  <div className="productcommanimg mb-2">
-                    <img
-                      src={imageUrl}
-                      alt={product?.name_en || item?.name_en}
-                    />
-                    {location?.pathname.startsWith("/MyWishlists") ? (
-                      <a className="favicon">
-                        <img
-                          src={"/assets/img/deletebtn.png"}
-                          alt="wishlist"
-                          onClick={() => handleRemoveWishlist(product, variant)}
-                          style={{ cursor: "pointer" }}
+                      ? "col-lg-3 col-md-4 mb-4"
+                      : ""
+              }
+              key={product._id}
+            >
+              <div className="productcomman">
+                <div className="productcommanimg mb-2">
+                  <img
+                    src={imageUrl}
+                    alt={product?.name_en || item?.name_en}
+                  />
+                  {location?.pathname.startsWith("/MyWishlists") ? (
+                    <a className="favicon">
+                      <img
+                        src={"/assets/img/deletebtn.png"}
+                        alt="wishlist"
+                        onClick={() => handleRemoveWishlist(product, variant)}
+                        style={{ cursor: "pointer" }}
+                      />
+                    </a>
+                  ) : (
+                    <a className="favicon">
+                      <img
+                        src={
+                          isWishlisted
+                            ? "/assets/img/liked.png"
+                            : "/assets/img/heart.png"
+                        }
+                        alt="wishlist"
+                        onClick={() => addToWishlist(item?._id, variant)}
+                        style={{ cursor: "pointer" }}
+                      />
+                    </a>
+                  )}
+                </div>
+                <div className="productcommandetails">
+                  {/* 🔹 Colors */}
+                  {/* 🔹 Colors */}
+                  <div className="colorboxes d-flex align-items-center mb-2">
+                    {(product?.allCombinations || item?.allCombinations || [])
+                      ?.filter((c) => c?.attributeId?.name_en === "Colour")
+                      ?.slice(0, 3) // show only first 3
+                      ?.map((c) => (
+                        <div
+                          key={c._id}
+                          className="cb_cmn"
+                          title={c?.valueId?.name_en}
+                          style={{
+                            backgroundColor:
+                              COLOUR_MAP[c?.valueId?.name_en] || "#CCCCCC", // fallback grey
+                            border: "1px solid #ddd",
+                          }}
                         />
-                      </a>
-                    ) : (
-                      <a className="favicon">
-                        <img
-                          src={
-                            isWishlisted
-                              ? "/assets/img/liked.png"
-                              : "/assets/img/heart.png"
-                          }
-                          alt="wishlist"
-                          onClick={() => addToWishlist(item?._id, variant)}
-                          style={{ cursor: "pointer" }}
-                        />
-                      </a>
-                    )}
-                  </div>
-                  <div className="productcommandetails">
-                    {/* 🔹 Colors */}
-                    {/* 🔹 Colors */}
-                    <div className="colorboxes d-flex align-items-center mb-2">
-                      {(product?.allCombinations || item?.allCombinations || [])
-                        ?.filter((c) => c?.attributeId?.name_en === "Colour")
-                        ?.slice(0, 3) // show only first 3
-                        ?.map((c) => (
-                          <div
-                            key={c._id}
-                            className="cb_cmn"
-                            title={c?.valueId?.name_en}
-                            style={{
-                              backgroundColor:
-                                COLOUR_MAP[c?.valueId?.name_en] || "#CCCCCC", // fallback grey
-                              border: "1px solid #ddd",
-                            }}
-                          />
-                        ))}
+                      ))}
 
-                      {/* Show +X more if exceeds 3 */}
-                      {(
-                        product?.allCombinations || item?.allCombinations
-                      )?.filter((c) => c?.attributeId?.name_en === "Colour")
-                        .length > 3 && (
+                    {/* Show +X more if exceeds 3 */}
+                    {(
+                      product?.allCombinations || item?.allCombinations
+                    )?.filter((c) => c?.attributeId?.name_en === "Colour")
+                      .length > 3 && (
                         <span className="ms-2">
                           +
                           {(
@@ -319,57 +320,57 @@ const Products = ({ classType, products, loading }) => {
                           more
                         </span>
                       )}
+                  </div>
+
+                  {/* 🔹 Product Name */}
+                  <Link to={`/Product/${product?._id || item?._id}`}>
+                    <div className="productname">
+                      {product?.name_en || item?.name_en
+                        ? (product?.name_en || item?.name_en).length > 23
+                          ? (product?.name_en || item?.name_en).slice(0, 23) +
+                          "..."
+                          : product?.name_en || item?.name_en
+                        : ""}
                     </div>
+                  </Link>
 
-                    {/* 🔹 Product Name */}
-                    <Link to={`/Product/${product?._id || item?._id}`}>
-                      <div className="productname">
-                        {product?.name_en || item?.name_en
-                          ? (product?.name_en || item?.name_en).length > 23
-                            ? (product?.name_en || item?.name_en).slice(0, 23) +
-                              "..."
-                            : product?.name_en || item?.name_en
-                          : ""}
-                      </div>
-                    </Link>
-
-                    {/* 🔹 Price */}
-                    <div className="productprice mb-2">
-                      {variant?.discountPrice || item?.discountPrice ? (
-                        <>
-                          <span className="text-decoration-line-through me-2">
-                            ${Math.floor(variant?.price || item?.price)}
-                          </span>
-                          <span className="fw-bold text-danger">
-                            $
-                            {Math.floor(
-                              variant?.discountPrice || item?.discountPrice
-                            )}
-                          </span>
-                        </>
-                      ) : (
-                        <span>
+                  {/* 🔹 Price */}
+                  <div className="productprice mb-2">
+                    {variant?.discountPrice || item?.discountPrice ? (
+                      <>
+                        <span className="text-decoration-line-through me-2">
                           ${Math.floor(variant?.price || item?.price)}
                         </span>
-                      )}
-                    </div>
-
-                    {/* 🔹 Add to Cart */}
-                    <button
-                      className="addtocart"
-                      onClick={() => handleAddtoCart(item, variant)}
-                      disabled={
-                        !variant || !variant._id || variant?.isAddedInCart
-                      }
-                    >
-                      <img src="/assets/img/bag.png" alt="bag" />{" "}
-                      {variant?.isAddedInCart ? "ADDED TO CART" : "ADD TO CART"}
-                    </button>
+                        <span className="fw-bold text-danger">
+                          $
+                          {Math.floor(
+                            variant?.discountPrice || item?.discountPrice
+                          )}
+                        </span>
+                      </>
+                    ) : (
+                      <span>
+                        ${Math.floor(variant?.price || item?.price)}
+                      </span>
+                    )}
                   </div>
+
+                  {/* 🔹 Add to Cart */}
+                  <button
+                    className="addtocart"
+                    onClick={() => handleAddtoCart(item, variant)}
+                    disabled={
+                      !variant || !variant._id || variant?.isAddedInCart || isLoading
+                    }
+                  >
+                    <img src="/assets/img/bag.png" alt="bag" />{" "}
+                    {variant?.isAddedInCart ? "ADDED TO CART" : "ADD TO CART"}
+                  </button>
                 </div>
               </div>
-            );
-          })}
+            </div>
+          );
+        })}
     </>
   );
 };

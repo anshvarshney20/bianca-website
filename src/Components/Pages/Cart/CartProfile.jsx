@@ -15,18 +15,16 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
     useSelector((state) => ({
       cartState: state?.commonSlice?.cartState,
       data: state?.getProfileCalling?.data,
-      isLoading: state?.getCartSlices?.isLoading,
+      isLoading: state?.commonSlice?.isLoading,
       screenState: state?.commonSlice?.screenState,
       isUserLoggedIn: state?.authSlice?.isUserLoggedIn,
     }));
   const dispatch = useDispatch();
-  console.log(cartState?.carts?.products?.length);
+
   const cartProducts = Array.isArray(cartState?.carts?.products)
     ? cartState?.carts?.products
     : [];
-  // Compute totals: prefer server-provided price fields, fall back to local calculations
 
-  console.log(cartState?.carts?.products?.length);
   const [products, setNewProducts] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -45,7 +43,6 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
         data: payload,
       });
       setNewProducts(response?.results?.products || []);
-      setLoading(false);
     } catch (error) {
       console.error("New arrivals fetch error:", error?.message);
       setError(error?.message);
@@ -68,6 +65,13 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
       variantId: data?.variantId?._id,
       quantity: data?.quantity,
     };
+
+    // Mark item as updating
+    setUpdatingItems((prev) => ({
+      ...prev,
+      [`${data.productId?._id}-${data.variantId?._id}`]: true,
+    }));
+
     try {
       const response = await callMiddleWare({
         method: "post",
@@ -78,9 +82,17 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
         toast.success(response?.message);
         dispatch(getCart());
         setScreenState("Cart");
+      } else {
+        toast.error(response?.message || "Failed to remove item");
       }
     } catch (error) {
       console.log(error?.message);
+      toast.error("Failed to remove item");
+    } finally {
+      setUpdatingItems((prev) => ({
+        ...prev,
+        [`${data.productId?._id}-${data.variantId?._id}`]: false,
+      }));
     }
   };
 
@@ -109,7 +121,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
 
       if (!response?.error) {
         toast.success("Quantity updated successfully");
-        dispatch(getCart()); // Refresh cart data
+        dispatch(getCart());
       } else {
         toast.error(response?.message || "Failed to update quantity");
       }
@@ -151,163 +163,163 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
 
                   <div className="col-md-12 mb-3">
                     <div className="cart-products-container">
-                    {/* Render cart items from cartState */}
-                    {cartProducts.length === 0 ? (
-                      <div className="cartproductbox">
-                        <div className="row">
-                          <div className="col-12">
-                            <div className="text-center py-4">
-                              Your cart is empty.
+                      {cartProducts.length === 0 ? (
+                        <div className="cartproductbox">
+                          <div className="row">
+                            <div className="col-12">
+                              <div className="text-center py-4">
+                                Your cart is empty.
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    ) : (
-                      cartProducts.map((item) => {
-                        console.log(item);
-                        const pid = item?.productId || {};
-                        const productId = item?.productId?._id || "";
-                        const vid = item?.variantId || {};
-                        const img =
-                          vid?.images?.[0]?.url ||
-                          pid?.images?.[0]?.url ||
-                          "assets/img/cartproduct.png";
-                        const name = pid?.name_en || pid?.name_ar || "Product";
-                        const sku = pid?.productId || pid?._id || "";
-                        const price = Number(vid?.price ?? pid?.price ?? 0);
-                        const qty = Number(
-                          item?.quantity ?? vid?.quantity ?? 1
-                        );
-                        const key = `${pid?._id ?? pid?.productId}-${vid?._id ?? Math.random()
-                          }`;
-                        const isUpdating =
-                          updatingItems[
-                          `${item.productId?._id}-${item.variantId?._id}`
-                          ];
+                      ) : (
+                        cartProducts.map((item) => {
+                          const pid = item?.productId || {};
+                          const productId = item?.productId?._id || "";
+                          const vid = item?.variantId || {};
+                          const img =
+                            vid?.images?.[0]?.url ||
+                            pid?.images?.[0]?.url ||
+                            "assets/img/cartproduct.png";
+                          const name = pid?.name_en || pid?.name_ar || "Product";
+                          const sku = pid?.productId || pid?._id || "";
+                          const price = Number(vid?.price ?? pid?.price ?? 0);
+                          const qty = Number(
+                            item?.quantity ?? vid?.quantity ?? 1
+                          );
+                          const key = `${pid?._id ?? pid?.productId}-${vid?._id ?? Math.random()}`;
+                          const isUpdating =
+                            updatingItems[`${item.productId?._id}-${item.variantId?._id}`];
 
-                        return (
-                          <div className="cartproductbox mt-3" key={key}>
-                            <div className="row">
-                              <div className="col-md-auto mb-md-0 mb-3">
-                                <div className="cartproductimg">
-                                  <img src={img} alt={name} />
+                          return (
+                            <div className="cartproductbox mt-3" key={key}>
+                              <div className="row">
+                                <div className="col-md-auto mb-md-0 mb-3">
+                                  <div className="cartproductimg">
+                                    <img src={img} alt={name} />
+                                  </div>
                                 </div>
-                              </div>
 
-                              <div className="col mb-md-0 mb-3">
-                                <div className="cartproductcontent">
-                                  <Link
-                                    to={`/Product/${productId}`}
-                                    className="cartproduct mb-1"
-                                    href="javascript:;"
-                                  >
-                                    {name}
-                                  </Link>
-                                  <span>{sku}</span>
-                                  <div className="pricecart mb-1">
-                                    $ {formatPrice(price)}{" "}
-                                    {vid?.discountPrice ? (
-                                      <del>
-                                        $ {formatPrice(vid.discountPrice)}
-                                      </del>
-                                    ) : null}
-                                  </div>
-                                  <div className="deliverytime mb-1">
-                                    <img
-                                      src="assets/img/cartvan.png"
-                                      alt="delivery"
-                                    />{" "}
-                                    18-25 days delivery
-                                  </div>
+                                <div className="col mb-md-0 mb-3">
+                                  <div className="cartproductcontent">
+                                    <Link
+                                      to={`/Product/${productId}`}
+                                      className="cartproduct mb-1"
+                                    >
+                                      {name}
+                                    </Link>
+                                    <span>{sku}</span>
+                                    <div className="pricecart mb-1">
+                                      $ {formatPrice(price)}{" "}
+                                      {vid?.discountPrice ? (
+                                        <del>$ {formatPrice(vid.discountPrice)}</del>
+                                      ) : null}
+                                    </div>
+                                    <div className="deliverytime mb-1">
+                                      <img src="assets/img/cartvan.png" alt="delivery" />{" "}
+                                      18-25 days delivery
+                                    </div>
 
-                                  <div className="row mt-2">
-                                    {vid?.combination?.some((c) => c.attributeId?.name_en === "Size") && (
-                                      <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
-                                        <div className="cartselect">
-                                          <div
-                                            className="simpleBox"
-                                            aria-label="Default select example"
-                                            defaultValue={
-                                              vid?.combination?.find((c) => c.attributeId?.name_en === "Size")
-                                                ?.valueId?.name_en || ""
-                                            }
-                                            disabled
-                                          >
-                                            Size:{" "}
-                                            {
-                                              vid?.combination?.find((c) => c.attributeId?.name_en === "Size")
-                                                ?.valueId?.name_en
-                                            }
+                                    <div className="row mt-2">
+                                      {vid?.combination?.some(
+                                        (c) => c.attributeId?.name_en === "Size"
+                                      ) && (
+                                        <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
+                                          <div className="cartselect">
+                                            <div
+                                              className="simpleBox"
+                                              aria-label="Default select example"
+                                              defaultValue={
+                                                vid?.combination?.find(
+                                                  (c) =>
+                                                    c.attributeId?.name_en ===
+                                                    "Size"
+                                                )?.valueId?.name_en || ""
+                                              }
+                                              disabled
+                                            >
+                                              Size:{" "}
+                                              {
+                                                vid?.combination?.find(
+                                                  (c) =>
+                                                    c.attributeId?.name_en ===
+                                                    "Size"
+                                                )?.valueId?.name_en
+                                              }
+                                            </div>
                                           </div>
                                         </div>
-                                      </div>
-                                    )}
+                                      )}
 
-
-                                    <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
-                                      <div className="cartselect">
-                                        <select
-                                          className={`form-select ${isUpdating ? "updating" : ""
+                                      <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
+                                        <div className="cartselect">
+                                          <select
+                                            className={`form-select ${
+                                              isUpdating ? "updating" : ""
                                             }`}
-                                          aria-label="Quantity select"
-                                          value={qty}
-                                          onChange={(e) =>
-                                            handleQuantityChange(item, e)
-                                          }
-                                          disabled={isUpdating}
-                                        >
-                                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(
-                                            (num) => (
-                                              <option key={num} value={num}>
-                                                {isUpdating
-                                                  ? `Updating...`
-                                                  : `Qty: ${num
-                                                    .toString()
-                                                    .padStart(2, "0")}`}
-                                              </option>
-                                            )
-                                          )}
-                                        </select>
-                                        {isUpdating && (
-                                          <div
-                                            className="spinner-border spinner-border-sm ms-2"
-                                            role="status"
+                                            aria-label="Quantity select"
+                                            value={qty}
+                                            onChange={(e) =>
+                                              handleQuantityChange(item, e)
+                                            }
+                                            disabled={isUpdating}
                                           >
-                                            <span className="visually-hidden">
-                                              Loading...
-                                            </span>
-                                          </div>
-                                        )}
+                                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(
+                                              (num) => (
+                                                <option key={num} value={num}>
+                                                  Qty: {num.toString().padStart(2, "0")}
+                                                </option>
+                                              )
+                                            )}
+                                          </select>
+                                          {/* {isUpdating && (
+                                            <div
+                                              className="spinner-border spinner-border-sm ms-2"
+                                              role="status"
+                                            >
+                                              <span className="visually-hidden">
+                                                Loading...
+                                              </span>
+                                            </div>
+                                          )} */}
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
                                 </div>
-                              </div>
 
-                              <div className="col-md-auto">
-                                <a
-                                  className={`trashbtn ${isUpdating ? "disabled" : ""
-                                    }`}
-                                  onClick={() =>
-                                    !isUpdating && removeCart(item)
-                                  }
-                                  style={{
-                                    pointerEvents: isUpdating ? "none" : "auto",
-                                    opacity: isUpdating ? 0.5 : 1,
-                                  }}
-                                >
-                                  <img
-                                    src="assets/img/carttrash.png"
-                                    alt="remove"
-                                  />
-                                </a>
+                                <div className="col-md-auto">
+                                  <a
+                                    className={`trashbtn ${isUpdating ? "disabled" : ""}`}
+                                    onClick={() => !isUpdating && removeCart(item)}
+                                    style={{
+                                      pointerEvents: isUpdating ? "none" : "auto",
+                                      opacity: isUpdating ? 0.5 : 1,
+                                      cursor: isUpdating ? "not-allowed" : "pointer",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                    }}
+                                  >
+                                    {isUpdating ? (
+                                      <div
+                                        className="spinner-border spinner-border-sm"
+                                        role="status"
+                                      >
+                                        <span className="visually-hidden">Loading...</span>
+                                      </div>
+                                    ) : (
+                                      <img src="assets/img/carttrash.png" alt="remove" />
+                                    )}
+                                  </a>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
+                          );
+                        })
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
