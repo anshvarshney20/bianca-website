@@ -136,6 +136,26 @@ const ProductDetails = () => {
       setLoading(false);
     }
   };
+  const handleShare = async () => {
+    const shareData = {
+      title: "Check this out!",
+      text: "I found something really interesting — take a look!",
+      url: window.location.href,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        console.log("Shared successfully!");
+      } catch (error) {
+        console.error("Error sharing:", error);
+      }
+    } else {
+      // fallback for browsers that don't support navigator.share
+      navigator.clipboard.writeText(shareData.url);
+      alert("Sharing not supported — link copied to clipboard!");
+    }
+  };
 
   useEffect(() => {
     getProductDetails();
@@ -618,7 +638,7 @@ const ProductDetails = () => {
                         </div>
                       </div>
                       <div className="col-auto">
-                        <a href="javascript:void(0);">
+                        <a onClick={handleShare}>
                           <img src="/assets/img/upload.png" alt="Share" />
                         </a>
                       </div>
