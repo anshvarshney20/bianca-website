@@ -30,7 +30,7 @@ const Header = () => {
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
     wishList: state?.commonSlice?.wishState?.wishList?.length || 0,
   }));
-
+console.log(isUserLoggedIn)
   // Function to update timezone with country information
   const updateTimeZone = async (timezone, countryName) => {
     const deviceId = getDeviceId(); // ✅ get deviceId automatically

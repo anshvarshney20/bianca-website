@@ -2,64 +2,77 @@ import axios from "axios";
 import Swal from "sweetalert2";
 import { getDeviceId } from "./deviceId";
 
-const BASE_URL = `${process.env.REACT_APP_API_URL}`;
+import { setUserAuthentication } from "../app/serviceSlices/commonSlice";
+import { store } from "../app/store";
+
+const BASE_URL = process.env.REACT_APP_API_URL;
 
 export async function callMiddleWare({
-    method,
-    endpoint,
-    id = "",
-    data = null,
-    params = null,
+  method,
+  endpoint,
+  id = "",
+  data = null,
+  params = null,
 }) {
-    const token_user = localStorage.getItem("bianca_web_token");
-    const deviceId = getDeviceId(); // ✅ fetch deviceId
-    // console.log(deviceId)
-    const url = id ? `${BASE_URL}/${endpoint}/${id}` : `${BASE_URL}/${endpoint}`;
+  const token_user = localStorage.getItem("bianca_web_token");
+  const deviceId = getDeviceId();
+  const url = id ? `${BASE_URL}/${endpoint}/${id}` : `${BASE_URL}/${endpoint}`;
 
-    return axios({
-        method,
-        url,
-        data,
-        params,
-        headers: {
-            ...(token_user ? { "x-auth-token-user": token_user } : {}),
-            "x-auth-user-type": "User",
-            "x-user-deviceId": deviceId,
-            // "x-auth-language": "English",
-        },
-    })
-        .then((response) => {
-            return response.data;
-        })
-        .catch((error) => {
-            if (error?.response?.status === 401 || error?.response?.status === 403) { // ✅ fixed check
-                // localStorage.removeItem("bianca_web_token");
+  try {
+    const response = await axios({
+      method,
+      url,
+      data,
+      params,
+      headers: {
+        ...(token_user ? { "x-auth-token-user": token_user } : {}),
+        "x-auth-user-type": "User",
+        "x-user-deviceId": deviceId,
+      },
+    });
 
-                Swal.fire({
-                    theme: "dark",
-                    toast: true,
-                    icon: "error",
-                    position: "top-end",
-                    title: error?.response?.data?.message || "Unauthorized. Please login again.",
-                    showConfirmButton: false,
-                    timerProgressBar: true,
-                    timer: 3000,
-                });
+    return response.data;
+  } catch (error) {
+    
+    const status = error?.response?.status;
 
-                // window.location.href = "/"; 
-                return;
-            }
+    // Handle unauthorized (401/403)
+    if (status === 401 || status === 403) {
+      // Clear auth and update redux state
+      localStorage.removeItem("bianca_web_token");
+      store.dispatch(setUserAuthentication(false));
 
-            Swal.fire({
-                toast: true,
-                icon: "error",
-                position: "top-end",
-                title: error.response?.data?.message || "Something went wrong",
-                showConfirmButton: false,
-                timerProgressBar: true,
-                timer: 3000,
-            });
+    //   Swal.fire({
+    //     toast: true,
+    //     icon: "error",
+    //     position: "top-end",
+    //     title:
+    //       error?.response?.data?.message ||
+    //       "Session expired. Please login again.",
+    //     showConfirmButton: false,
+    //     timerProgressBar: true,
+    //     timer: 3000,
+    //   });
 
-            throw error;
-        });
+      // Optionally redirect
+    //   setTimeout(() => {
+    //     window.location.href = "/";
+    //   }, 2000);
+
+      return;
+    }
+
+    // Handle other errors
+    Swal.fire({
+      toast: true,
+      icon: "error",
+      position: "top-end",
+      title: error.response?.data?.message || "Something went wrong",
+      showConfirmButton: false,
+      timerProgressBar: true,
+      timer: 3000,
+    });
+
+    throw error;
+  }
 }

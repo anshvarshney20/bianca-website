@@ -187,7 +187,10 @@ const commonSlice = createSlice({
    },
    setOrderDetails : (state,action)=>{
     state.orderDetails = action.payload
-   }
+   },
+   setUserAuthentication: (state, action) => {
+      state.isUserLoggedIn = action.payload;
+    },
   },
   extraReducers: (builder) => {
     addAsyncThunkHandlers(builder, getAddress, "address");
@@ -209,5 +212,5 @@ const commonSlice = createSlice({
 
 // ─── EXPORTS ───────────────────────────────────────────────
 
-export const { logoutProfile, setScreenState ,setAppliedCoupon,setOrderDetails } = commonSlice.actions;
+export const { logoutProfile, setScreenState ,setAppliedCoupon,setOrderDetails,setUserAuthentication } = commonSlice.actions;
 export default commonSlice.reducer;
