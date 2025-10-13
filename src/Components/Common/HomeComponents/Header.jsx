@@ -30,7 +30,7 @@ const Header = () => {
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
     wishList: state?.commonSlice?.wishState?.wishList?.length || 0,
   }));
-console.log(isUserLoggedIn)
+  console.log(isUserLoggedIn)
   // Function to update timezone with country information
   const updateTimeZone = async (timezone, countryName) => {
     const deviceId = getDeviceId(); // ✅ get deviceId automatically
@@ -82,7 +82,7 @@ console.log(isUserLoggedIn)
         'Saudi Arabia': 'SAR - Saudi Riyal',
         'United States': 'USD - US Dollar',
         'United Arab Emirates': 'AED - UAE Dirham',
-                'Qatar': 'QAR - Qatari Riyal',
+        'Qatar': 'QAR - Qatari Riyal',
         // 'United Kingdom': 'GBP - British Pound',
         // 'European Union': 'EUR - Euro',
         // 'Canada': 'CAD - Canadian Dollar',
@@ -152,7 +152,7 @@ console.log(isUserLoggedIn)
       'SAR - Saudi Riyal',
       'USD - US Dollar',
       'AED - UAE Dirham',
-            'QAR - Qatari Riyal',
+      'QAR - Qatari Riyal',
       // 'EUR - Euro',
       // 'GBP - British Pound',
       // 'CAD - Canadian Dollar',
@@ -350,10 +350,10 @@ console.log(isUserLoggedIn)
                         </Link>
                         {
                           !profile && (
-                             <Link className="profilemenubox" to="/Authentication" onClick={() => setShowProfile(false)}>
-                          <span><img src="/assets/img/profile.png" alt="Login" style={{width:'23px',height:'23px'}}/></span>
-                          Login / Signup
-                        </Link>
+                            <Link className="profilemenubox" to="/Authentication" onClick={() => setShowProfile(false)}>
+                              <span><img src="/assets/img/profile.png" alt="Login" style={{ width: '23px', height: '23px' }} /></span>
+                              Login / Signup
+                            </Link>
                           )
                         }
                         {

@@ -4,10 +4,11 @@ import { setScreenState } from '../../app/serviceSlices/commonSlice'
 import { useDispatch, useSelector } from 'react-redux'
 import { callMiddleWare } from '../../httpServices/webHttpServices'
 import PaymentSuccess from './PaymentSuccess'
+import toast from 'react-hot-toast'
 
 const OrderConfirm = () => {
   const dispatch = useDispatch();
-
+  const [payment, setPayment] = useState([])
 
   // Optimized selectors with proper error handling
   const addressList = useSelector(
@@ -97,9 +98,10 @@ const OrderConfirm = () => {
         data: paymentData,
       });
 
-      if (!response?.data?.error) {
-
-
+      if (!response?.error) {
+        toast.success('Order placed successfully')
+        setPayment(response?.results)
+        console.log(response)
 
         // Optional: Navigate to success page
         // navigate('/order-success', {
