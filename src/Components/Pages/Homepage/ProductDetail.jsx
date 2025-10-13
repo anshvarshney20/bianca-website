@@ -137,7 +137,7 @@ const ProductDetail = () => {
 
             await dispatch(addCart(cartItem));
             dispatch(getCart());
-            toast.success("Product added to cart successfully!");
+            // toast.success("Product added to cart successfully!");
         } catch (error) {
             console.error("Add to cart error:", error);
             toast.error(error?.message || "Something went wrong");
@@ -473,7 +473,10 @@ const ProductDetail = () => {
                                                                             className={`cartcolor ${getColorClass(color.value, index)} ${selectedColor?.id === color.id ? 'active' : ''}`}
                                                                             onClick={() => handleColorSelect(color)}
                                                                             title={color.name}
-                                                                            style={{ border: 'none', cursor: 'pointer' }}
+                                                    
+                                                                            style={{ border: 'none', cursor: 'pointer' ,                                                width: '50px',
+                                                height: '50px',
+                                                borderRadius: '50%',}}
                                                                         />
                                                                     </div>
                                                                 ))}

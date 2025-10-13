@@ -75,9 +75,9 @@ const PaymentSuccess = ({ payment }) => {
 
               <div className="row mt-4 justify-content-center">
                 <div className="col-md-auto">
-                  <a className="authbtns1 px-5 w-auto successButton">
+                  <button className="authbtns1 px-5 w-auto successButton">
                     Proceed Now
-                  </a>
+                  </button>
                 </div>
               </div>
             </div>
