@@ -473,10 +473,12 @@ const ProductDetail = () => {
                                                                             className={`cartcolor ${getColorClass(color.value, index)} ${selectedColor?.id === color.id ? 'active' : ''}`}
                                                                             onClick={() => handleColorSelect(color)}
                                                                             title={color.name}
-                                                    
-                                                                            style={{ border: 'none', cursor: 'pointer' ,                                                width: '50px',
-                                                height: '50px',
-                                                borderRadius: '50%',}}
+
+                                                                            style={{
+                                                                                border: 'none', cursor: 'pointer', width: '50px',
+                                                                                height: '50px',
+                                                                                borderRadius: '50%',
+                                                                            }}
                                                                         />
                                                                     </div>
                                                                 ))}
@@ -496,9 +498,9 @@ const ProductDetail = () => {
                                                             </div>
                                                             <button
                                                                 className="sizeguide"
-                                                                                                  href="javascript:void(0);"
-                                  data-bs-toggle="modal"
-                                  data-bs-target="#sizeguide"
+                                                                href="javascript:void(0);"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#sizeguide"
                                                                 style={{ background: 'none', border: 'none', textDecoration: 'underline', cursor: 'pointer' }}
                                                             >
                                                                 Size Guide
@@ -527,8 +529,8 @@ const ProductDetail = () => {
                                 </div>
                                 <div className="row">
                                     <div className="col-md-12 mb-md-0 mb-3 py-2">
-                                        <button className="authbtns1" style={{ width: '100%' }}                       data-bs-toggle="modal"
-                      data-bs-target="#warning">
+                                        <button className="authbtns1" style={{ width: '100%' }} data-bs-toggle="modal"
+                                            data-bs-target="#warning">
                                             <img src="/assets/img/tryon.png" alt="Try on" /> Try On
                                         </button>
                                     </div>
@@ -614,152 +616,156 @@ const ProductDetail = () => {
                     </div>
                 </div>
             </div>
-   <div
-        className="modal fade sizeguidemodal addtocartmodal"
-        id="sizeguide"
-        tabIndex={-1}
-        aria-labelledby="exampleModalLabel"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-body position-relative">
-              <button
-                type="button"
-                className="btn-close"
-                data-bs-dismiss="modal"
-                aria-label="Close"
-              />
-              <div className="row pt-3">
-                <div className="col-md-6">
-                  <div className="tryontable">
-                    <div className="table-responsive">
-                      <table className="table">
-                        <thead>
-                          <tr>
-                            <th>STANDARD</th>
-                            <th>US SIZE</th>
-                            <th>EU SIZE</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td>XXS</td>
-                            <td>4</td>
-                            <td>34</td>
-                          </tr>
-                          <tr>
-                            <td>XS</td>
-                            <td>6</td>
-                            <td>36</td>
-                          </tr>
-                          <tr>
-                            <td>S</td>
-                            <td>8</td>
-                            <td>38</td>
-                          </tr>
-                          <tr>
-                            <td>M</td>
-                            <td>10</td>
-                            <td>40</td>
-                          </tr>
-                          <tr>
-                            <td>L</td>
-                            <td>12</td>
-                            <td>42</td>
-                          </tr>
-                          <tr>
-                            <td>XL</td>
-                            <td>14</td>
-                            <td>44</td>
-                          </tr>
-                          <tr>
-                            <td>XXL</td>
-                            <td>16</td>
-                            <td>46</td>
-                          </tr>
-                          <tr>
-                            <td>3XL</td>
-                            <td>18</td>
-                            <td>48</td>
-                          </tr>
-                          <tr>
-                            <td>4XL</td>
-                            <td>16</td>
-                            <td>46</td>
-                          </tr>
-                        </tbody>
-                      </table>
+            <div
+                className="modal fade sizeguidemodal addtocartmodal"
+                id="sizeguide"
+                tabIndex={-1}
+                aria-labelledby="exampleModalLabel"
+                aria-hidden="true"
+            >
+                <div className="modal-dialog modal-dialog-centered">
+                    <div className="modal-content">
+                        <div className="modal-body position-relative">
+                            <button
+                                type="button"
+                                className="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close"
+                            />
+                            <div className="row pt-3">
+                                <div className="col-md-6">
+                                    <div className="tryontable">
+                                        <div className="table-responsive">
+                                            <table className="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>STANDARD</th>
+                                                        <th>US SIZE</th>
+                                                        <th>EU SIZE</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>XXS</td>
+                                                        <td>4</td>
+                                                        <td>34</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>XS</td>
+                                                        <td>6</td>
+                                                        <td>36</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>S</td>
+                                                        <td>8</td>
+                                                        <td>38</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>M</td>
+                                                        <td>10</td>
+                                                        <td>40</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>L</td>
+                                                        <td>12</td>
+                                                        <td>42</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>XL</td>
+                                                        <td>14</td>
+                                                        <td>44</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>XXL</td>
+                                                        <td>16</td>
+                                                        <td>46</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>3XL</td>
+                                                        <td>18</td>
+                                                        <td>48</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>4XL</td>
+                                                        <td>16</td>
+                                                        <td>46</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="col-md-6">
+                                    <div className="tryonimg">
+                                        <img src="/assets/img/tryonimg.png" alt />
+                                    </div>
+                                </div>
+                                <div className="col-md-12 mb-2 text-center">
+                                    <div className="noteee">
+                                        *Please note the measurements may vary according to
+                                        different brands and style.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                  </div>
                 </div>
-                <div className="col-md-6">
-                  <div className="tryonimg">
-                    <img src="/assets/img/tryonimg.png" alt />
-                  </div>
-                </div>
-                <div className="col-md-12 mb-2 text-center">
-                  <div className="noteee">
-                    *Please note the measurements may vary according to
-                    different brands and style.
-                  </div>
-                </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </div>
-      <div
-        className="modal fade commanmodal"
-        id="warning"
-        tabIndex={-1}
-        aria-labelledby="exampleModalLabel"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-body position-relative">
-              <div className="row">
-                <div className="col-md-12">
-                  <div className="commanmodaltop">
-                    <img src="/assets/img/warnning.png" alt />
-                    <h2>Warning</h2>
-                    <button type="button" class="close d-none" id="ccncl" data-dismiss="modal" aria-label="Close">
-                      <span aria-hidden="true">&times;</span>
-                    </button>
-                    <p>
-                      This feature lets you preview clothes on a virtual model
-                      for a better shopping experience.
-                    </p>
-                  </div>
-                </div>
-                <div className="col-md-12 mt-4">
-                  <div className="row">
-                    <div className="col-md-12">
+            <div
+                className="modal fade commanmodal"
+                id="warning"
+                tabIndex={-1}
+                aria-labelledby="exampleModalLabel"
+                aria-hidden="true"
+            >
+                <div className="modal-dialog modal-dialog-centered">
+                    <div className="modal-content">
+                        <div className="modal-body position-relative">
+                            <div className="row">
+                                <div className="col-md-12">
+                                    <div className="commanmodaltop">
+                                        <img src="/assets/img/warnning.png" alt />
+                                        <h2>Warning</h2>
+                                        <button type="button" class="close d-none" id="ccncl" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        <p>
+                                            This feature lets you preview clothes on a virtual model
+                                            for a better shopping experience.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="col-md-12 mt-4">
+                                    <div className="row">
+                                        <div className="col-md-12">
 
-                      <a className="authbtns1" onClick={() => {
-                        document.getElementById('ccncl').click()
-                         document
-                                                .querySelector(".modal")
-                                                .classList.remove("show");
-                                              document
-                                                .querySelector(
-                                                  ".modal-backdrop"
-                                                )
-                                                .remove();
-                        navigate(`/Product/TryOn/${productDetails?.productId?._id}`)
-                      }}>
-                        OKAY
-                      </a>
+                                            <a className="authbtns1" 
+                                            style={{
+                                                cursor:'pointer'
+                                            }}
+                                            onClick={() => {
+                                                document.getElementById('ccncl').click()
+                                                document
+                                                    .querySelector(".modal")
+                                                    .classList.remove("show");
+                                                document
+                                                    .querySelector(
+                                                        ".modal-backdrop"
+                                                    )
+                                                    .remove();
+                                                navigate(`/Product/TryOn/${productDetails?.productId?._id}`)
+                                            }}>
+                                                OKAY
+                                            </a>
 
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                  </div>
                 </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </div>
             <style jsx>  {`
                     .skeleton-box {
                         width: 100%;

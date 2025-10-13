@@ -1017,7 +1017,11 @@ const ProductDetails = () => {
                           .remove();
                         document.getElementById('ccncl').click()
                         navigate(`/Product/TryOn/${id}`)
-                      }}>
+                      }}
+                        style={{
+                          cursor: 'pointer'
+                        }}
+                      >
                         OKAY
                       </a>
 
