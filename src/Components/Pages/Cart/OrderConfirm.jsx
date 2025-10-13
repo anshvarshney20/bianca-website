@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { callMiddleWare } from '../../httpServices/webHttpServices'
 import PaymentSuccess from './PaymentSuccess'
 import toast from 'react-hot-toast'
+import { persistor } from '../../app/store'
 
 const OrderConfirm = () => {
   const dispatch = useDispatch();
@@ -102,7 +103,9 @@ const OrderConfirm = () => {
         toast.success('Order placed successfully')
         setPayment(response?.results)
         console.log(response)
-
+        persistor.purge();
+        localStorage.clear();
+        sessionStorage.clear();
         // Optional: Navigate to success page
         // navigate('/order-success', {
         //   state: { order: response?.results?.order }
