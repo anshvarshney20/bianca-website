@@ -128,10 +128,10 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
       dispatch(setAppliedCoupon(null));
       setCoupleApplicable(null);
       console.log("Coupon removed successfully");
-
+      toast.success("Coupon removed")
     } catch (error) {
       console.error("Error removing coupon:", error);
-      alert("Error removing coupon. Please try again.");
+      // alert("Error removing coupon. Please try again.");
     }
   };
 
@@ -296,7 +296,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                 <span>{formatPrice(subtotal)} $</span>
               </div>
               {
-                discounts > 0&& (
+                discounts > 0 && (
                   <div className="ordersummrytxt">
                     <strong>Discounts</strong>
                     <span>-{formatPrice(discounts)} $</span>
