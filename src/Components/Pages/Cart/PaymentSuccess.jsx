@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
-const PaymentSuccess = () => {
+const PaymentSuccess = ({ payment }) => {
   const location = useLocation();
 
   // Parse query parameters
@@ -26,21 +26,25 @@ const PaymentSuccess = () => {
                 </p>
 
                 {/* Optional details */}
-                {/* {paymentId && (
+                {payment?.token && (
                   <div className="text-muted small mt-2">
-                    <strong>Payment ID:</strong> {paymentId}
+                    <strong>Order ID:</strong> {payment?.order?.orderId}
                     <br />
-                    <strong>Order ID:</strong> {Id}
+                    {/* <strong>Order ID:</strong> {Id} */}
                   </div>
-                )} */}
+                )}
 
-                <div className="row mt-4 justify-content-center">
-                  <div className="col-md-auto">
-                    <Link to="/MyOrders" className="authbtns1 px-5 w-auto successButton">
-                      View Orders
-                    </Link>
-                  </div>
-                </div>
+                {
+                  payment?.token && (
+                    <div className="row mt-4 justify-content-center">
+                      <div className="col-md-auto">
+                        <Link to="/MyOrders" className="authbtns1 px-5 w-auto successButton">
+                          View Orders
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+
               </div>
             </div>
           </div>

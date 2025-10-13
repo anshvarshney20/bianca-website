@@ -143,7 +143,7 @@ const OrderConfirm = () => {
     </div>
   </div>
 </div> */}
-      <PaymentSuccess />
+      <PaymentSuccess payment={payment}/>
 
 
     </>
