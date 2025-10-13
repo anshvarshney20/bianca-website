@@ -48,7 +48,7 @@ const Payment = () => {
       variantId: item?.variantId?._id,
       vendorId: item?.productId?.userId?._id,
       quantity: item?.quantity ?? 1,
-      price: item?.variantId?.price ?? 0,
+      price: item?.variantId?.price - item?.variantId?.discountPrice ?? 0 ,
       cartId:item?._id,
       discountPrice: item?.variantId?.discountPrice ?? 0,
       discountPercentage: item?.variantId?.discountPercentage ?? 0,
