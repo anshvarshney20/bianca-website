@@ -555,7 +555,10 @@ const ProductDetails = () => {
                       />
                     </a>
 
-                    <a
+ {productData.product.categoryId[0].name_en === 'Accessories' ? (
+                                   null
+                                        ) : (
+                                                     <a
                       className="tryonbtn"
                       data-bs-toggle="modal"
                       data-bs-target="#warning"
@@ -563,6 +566,9 @@ const ProductDetails = () => {
                     >
                       <img src="/assets/img/tryon.png" alt="Try on" /> Try on
                     </a>
+                                        )}
+
+                  
                   </div>
 
                   {productData?.product?.variants?.[selectedVariant]?.images

@@ -323,7 +323,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                   </div>
                 </div>
               </div>
-              {isUserLoggedIn && (
+              {!isUserLoggedIn && (
                 <div className="samedesignborder mb-3">
                   <div className="loginbottom d-md-flex justify-content-between align-items-center">
                     <p>

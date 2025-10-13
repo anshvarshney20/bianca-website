@@ -261,7 +261,7 @@ const handleGenerate = async () => {
           <nav className="breadcrumb">
             <Link to="/">Home</Link>
             <span>/</span>
-            <a>Product</a>
+            <Link to="/Product">Product</Link>
             <span>/</span>
             <span className="active">{product?.categoryId?.[0]?.name_en || 'Product'}</span>
           </nav>

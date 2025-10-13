@@ -529,10 +529,15 @@ const ProductDetail = () => {
                                 </div>
                                 <div className="row">
                                     <div className="col-md-12 mb-md-0 mb-3 py-2">
-                                        <button className="authbtns1" style={{ width: '100%' }} data-bs-toggle="modal"
-                                            data-bs-target="#warning">
-                                            <img src="/assets/img/tryon.png" alt="Try on" /> Try On
-                                        </button>
+                                        {product?.categoryId?.[0]?.name_en === 'Accessories' ? (
+                                   null
+                                        ) : (
+                                                     <button className="authbtns1" style={{ width: '100%' }} data-bs-toggle="modal"
+                                                data-bs-target="#warning">
+                                                <img src="/assets/img/tryon.png" alt="Try on" /> Try On
+                                            </button>
+                                        )}
+
                                     </div>
                                     <div className="col-md-6 mb-md-0 mb-3">
                                         <button
@@ -739,22 +744,22 @@ const ProductDetail = () => {
                                     <div className="row">
                                         <div className="col-md-12">
 
-                                            <a className="authbtns1" 
-                                            style={{
-                                                cursor:'pointer'
-                                            }}
-                                            onClick={() => {
-                                                document.getElementById('ccncl').click()
-                                                document
-                                                    .querySelector(".modal")
-                                                    .classList.remove("show");
-                                                document
-                                                    .querySelector(
-                                                        ".modal-backdrop"
-                                                    )
-                                                    .remove();
-                                                navigate(`/Product/TryOn/${productDetails?.productId?._id}`)
-                                            }}>
+                                            <a className="authbtns1"
+                                                style={{
+                                                    cursor: 'pointer'
+                                                }}
+                                                onClick={() => {
+                                                    document.getElementById('ccncl').click()
+                                                    document
+                                                        .querySelector(".modal")
+                                                        .classList.remove("show");
+                                                    document
+                                                        .querySelector(
+                                                            ".modal-backdrop"
+                                                        )
+                                                        .remove();
+                                                    navigate(`/Product/TryOn/${productDetails?.productId?._id}`)
+                                                }}>
                                                 OKAY
                                             </a>
 
