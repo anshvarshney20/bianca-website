@@ -1,88 +1,140 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import Coupons from "./Coupons";
 import { useDispatch, useSelector } from "react-redux";
 import { setScreenState } from "../../app/serviceSlices/commonSlice";
 import { useNavigate } from "react-router-dom";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
+import toast from "react-hot-toast";
 
-const Payment = () => {
+const Payment = ({ setCoupleApplicable }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // Selectors
+  // Redux selectors (safe access)
+  const cartState = useSelector(
+    (state) => state?.commonSlice?.cartState ?? {}
+  );
   const addressList = useSelector(
     (state) => state?.commonSlice?.address?.addresses ?? []
   );
-
-  const cartState = useSelector(
-    (state) => state?.commonSlice?.cartState?.carts ?? {}
+  const couponApplication = useSelector(
+    (state) => state?.commonSlice?.appliedCoupon ?? null
   );
-
   const isLoading = useSelector((state) => state?.commonSlice?.isLoading);
-  const giftCards = useSelector(
-    (state) => state?.commonSlice?.giftCards?.gifts
-  );
+  const giftCards = useSelector((state) => state?.commonSlice?.giftCards?.gifts);
 
-  // Safe default address (fallback to first address)
+  // Normalize inner cart object (your store used cartState.carts)
+  const carts = cartState?.carts ?? {};
+  const cartProducts = Array.isArray(carts?.products) ? carts.products : [];
+
+  // Cart numeric values (safe fallback to 0)
+  const subtotal = Number(carts?.price ?? 0);
+  const discounts = Number(carts?.discountPrice ?? 0);
+  const tax = Number(carts?.taxPrice ?? 0);
+  // Default address
   const defaultAddress =
     Array.isArray(addressList) && addressList.length > 0
       ? addressList.find((addr) => addr.isDefault) || addressList[0]
       : null;
+  const addressId = defaultAddress?._id ?? null;
 
-  console.log("addressList:", addressList);
-  console.log("defaultAddress:", defaultAddress);
-
-  const addressId = defaultAddress?._id;
-
-  // State
+  // Local state
   const [orderDetails, setOrderDetails] = useState({});
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("card");
   const [error, setError] = useState("");
 
-  // Memoized cart products
+  // Helpers
+  const formatPrice = (n) => (Number(n) ? Number(n).toFixed(2) : "0.00");
+
+  // Coupon discount computation (same logic as Coupons component)
+  function getDiscountValue(coupon) {
+    if (!coupon) return 0;
+    if (coupon.type === "Percentage") {
+      // percent applied to (subtotal - discounts)
+      return ((subtotal - discounts) * (coupon.percentage ?? 0)) / 100;
+    }
+    if (coupon.type === "Fixed") {
+      return Number(coupon.amount ?? 0);
+    }
+    return 0;
+  }
+
+  const couponDiscount = couponApplication ? getDiscountValue(couponApplication) :""
+
+  // Grand total = subtotal - discounts - couponDiscount + tax
+  const grandTotal = Number(subtotal - discounts - couponDiscount + tax);
+
+  // Memoized cart products mapping for backend
   const getCartProducts = useCallback(() => {
-    if (!cartState?.products) return [];
-    return cartState.products.map((item) => ({
-      productId: item?.productId?._id,
-      variantId: item?.variantId?._id,
-      vendorId: item?.productId?.userId?._id,
-      quantity: item?.quantity ?? 1,
-      price: item?.variantId?.price - item?.variantId?.discountPrice ?? 0 ,
-      cartId:item?._id,
-      discountPrice: item?.variantId?.discountPrice ?? 0,
-      discountPercentage: item?.variantId?.discountPercentage ?? 0,
-      tax: item?.variantId?.tax ?? 0,
-      taxPrice: cartState?.taxPrice ?? 0,
-      totalPrice: item?.variantId?.totalPrice ?? 0,
-    }));
-  }, [cartState]);
+    return cartProducts.map((item) => {
+      const productId = item?.productId?._id ?? item?.productId ?? null;
+      const variant = item?.variantId ?? {};
+      const quantity = Number(item?.quantity ?? 1);
+
+      // price and discount for variant (safe)
+      const variantPrice = Number(variant?.price ?? 0);
+      const variantDiscountPrice = Number(variant?.discountPrice ?? 0);
+
+      // price after variant discount
+      const unitPrice = variantPrice - variantDiscountPrice;
+
+      return {
+        productId,
+        variantId: variant?._id ?? null,
+        vendorId: item?.productId?.userId?._id ?? null,
+        quantity,
+        // unitPrice - price per single item (after variant discount)
+        price: Number(unitPrice ?? 0),
+        cartId: item?._id ?? null,
+        discountPrice: variantDiscountPrice,
+        discountPercentage: variant?.discountPercentage ?? 0,
+        tax: variant?.tax ?? 0,
+        taxPrice: carts?.taxPrice ?? 0,
+        totalPrice: Number((unitPrice * quantity) ?? 0),
+        name_en: item?.productId?.name_en ?? item?.productId?.name ?? "Product",
+      };
+    });
+  }, [cartProducts, carts?.taxPrice]);
 
   // Validation
   const validateOrder = useCallback(() => {
-    if (!addressId) return "Please select a delivery address";
-    if (!cartState?.products?.length) return "Your cart is empty";
-    if ((cartState?.discountPrice ?? 0) <= 0) return "Invalid order amount";
+    if (!addressId) return "Please select a delivery address.";
+    if (!cartProducts.length) return "Your cart is empty.";
+    if (Number(subtotal) <= 0) return "Invalid order amount.";
     return null;
-  }, [addressId, cartState]);
+  }, [addressId, cartProducts.length, subtotal]);
 
   // Payment submit
+  console.log(couponDiscount)
+
   const handlePaymentSubmit = async (e) => {
     e.preventDefault();
     try {
       setError("");
       setIsProcessing(true);
 
+      const validationError = validateOrder();
+      if (validationError) {
+        setError(validationError);
+        setIsProcessing(false);
+        return;
+      }
+
+      // Build payment data — use grandTotal (amount payable) & include applied coupon id
+      const paymentAmount = Number(grandTotal >= 0 ? grandTotal : 0);
+
       const paymentData = {
-        amount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
-        products: getCartProducts().map((item) => ({
-          name_en: item.productId?.name_en || "Product",
-          quantity: item.quantity,
-          price: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
+        amount: paymentAmount,
+        products: getCartProducts().map((p) => ({
+          name_en: p.name_en || "Product",
+          quantity: p.quantity,
+          price: p.price, // unit price
         })),
         name: defaultAddress?.name || "Customer",
         email: defaultAddress?.email || "",
         phoneNumber: defaultAddress?.phoneNumber || "",
+        discount: couponDiscount,
         countryCode: defaultAddress?.countryCode || "",
         address: {
           name: defaultAddress?.name || "Customer",
@@ -90,9 +142,11 @@ const Payment = () => {
           phoneNumber: defaultAddress?.phoneNumber || "",
           countryCode: defaultAddress?.countryCode || "",
           address:
-            `${defaultAddress?.address}, ${defaultAddress?.city}, ${defaultAddress?.zipCode}` || "",
+            `${defaultAddress?.address ?? ""}${defaultAddress?.city ? ", " + defaultAddress.city : ""}${defaultAddress?.zipCode ? ", " + defaultAddress.zipCode : ""}`,
         },
         type: "web",
+        // include coupon id if present so backend can reconcile (optional)
+        appliedCouponId: couponApplication?._id ?? null,
       };
 
       const response = await callMiddleWare({
@@ -102,28 +156,37 @@ const Payment = () => {
       });
 
       if (!response?.error) {
-        console.log("Payment successful:", response.data);
+        // Extract payment link & invoice
         const paymentLink = response?.results?.checkout?.Data?.InvoiceURL;
+        const invoiceId = response?.results?.checkout?.Data?.InvoiceId;
 
+        // Prepare payload for local storage / order creation
         const payload = {
           products: getCartProducts(),
-          giftCardId: "",
+          giftCardId: "", // if you have gift card logic, include it
           addressId: addressId,
           address: paymentData.address,
-          amount: cartState?.price ?? 0,
-          paidAmount: cartState?.discountPrice ?? 0,
-          discount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
+          amount: subtotal,
+          paidAmount: discounts,
+          discount: discounts,
+          couponDiscount: couponDiscount,
+          finalAmount: paymentAmount,
           paymentMethod: selectedPaymentMethod,
-          invoiceId:response?.results?.checkout?.Data?.InvoiceId
+          appliedCouponId: couponApplication?._id ?? null,
+          invoiceId,
         };
-        console.log(response?.results?.checkout?.Data?.InvoiceId)
+
         localStorage.setItem("paymentData", JSON.stringify(payload));
 
         if (paymentLink) {
+          // open in same tab as your original code did
           window.open(paymentLink, "_self");
+          return;
+        } else {
+          // fallback: navigate to a success/checkout page if available
+          toast.success("Payment initiated. Redirecting...");
+          // navigate("/payment/success"); // enable if you have a route
         }
-      } else {
-        throw new Error(response?.data?.message || "Payment processing failed");
       }
     } catch (err) {
       console.error("Payment failed:", err);
@@ -133,58 +196,54 @@ const Payment = () => {
     }
   };
 
-  // Address Section
-  const renderAddressSection = () => (
-    <div className="samedesignborder mb-3 adreestselected">
-      {defaultAddress ? (
-        <div className="row align-items-center">
-          <div className="col">
-            <div className="deliverto">
-              Deliver to: <span>{defaultAddress?.name}</span>
-            </div>
-            <div className="delivertoaddress">
-              {defaultAddress?.address}, {defaultAddress?.city},{" "}
-              {defaultAddress?.zipCode}
-            </div>
-          </div>
-          <div className="col-md-auto mt-md-0 mt-3">
-            <button
-              className="authbtns2"
-              onClick={() => dispatch(setScreenState("Address"))}
-              disabled={isProcessing}
-            >
-              Change Address
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="p-3 text-center">
-          <p>No delivery address selected</p>
-          <button
-            className="authbtns2"
-            onClick={() => dispatch(setScreenState("Address"))}
-          >
-            Add Address
-          </button>
-        </div>
-      )}
-    </div>
-  );
-
-  // Error Display
+  // UI helpers
   const renderError = () =>
-    error && (
+    error ? (
       <div className="alert alert-danger" role="alert">
         {error}
       </div>
-    );
+    ) : null;
 
   return (
     <div className="cartpage py-md-5 py-4">
       <div className="cart-container">
         <div className="row">
           <div className="col-md-7">
-            {renderAddressSection()}
+            <div className="samedesignborder mb-3 adreestselected">
+              {defaultAddress ? (
+                <div className="row align-items-center">
+                  <div className="col">
+                    <div className="deliverto">
+                      Deliver to: <span>{defaultAddress?.name}</span>
+                    </div>
+                    <div className="delivertoaddress">
+                      {defaultAddress?.address}, {defaultAddress?.city}{" "}
+                      {defaultAddress?.zipCode}
+                    </div>
+                  </div>
+                  <div className="col-md-auto mt-md-0 mt-3">
+                    <button
+                      className="authbtns2"
+                      onClick={() => dispatch(setScreenState("Address"))}
+                      disabled={isProcessing}
+                    >
+                      Change Address
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-3 text-center">
+                  <p>No delivery address selected</p>
+                  <button
+                    className="authbtns2"
+                    onClick={() => dispatch(setScreenState("Address"))}
+                  >
+                    Add Address
+                  </button>
+                </div>
+              )}
+            </div>
+
             {renderError()}
 
             <div className="samedesignborder mb-3">
@@ -202,24 +261,41 @@ const Payment = () => {
                             <div className="order-summary">
                               <h6>Order Summary</h6>
                               <div className="d-flex justify-content-between">
-                                <span>Items Total:</span>
-                                <span>${cartState?.price?.toFixed(2)}</span>
+                                <span>Sub Total :</span>
+                                <span>${formatPrice(subtotal)}</span>
                               </div>
-                              <div className="d-flex justify-content-between">
-                                <span>Discount:</span>
-                                <span className="text-success">
-                                  ${(cartState?.discountPrice ?? 0).toFixed(2)}
-                                </span>
-                              </div>
+
+                              {discounts > 0 && (
+                                <div className="d-flex justify-content-between">
+                                  <span>Discount :</span>
+                                  <span className="text-success">
+                                    -${formatPrice(discounts)}
+                                  </span>
+                                </div>
+                              )}
+
+                              {
+                                couponDiscount && (
+                                  <div className="d-flex justify-content-between">
+                                    <span>Coupon Discount :</span>
+                                    <span className="text-success">
+                                      -${formatPrice(couponDiscount)}
+                                    </span>
+                                  </div>
+
+                                )
+                              }
+
+                              {/* <div className="d-flex justify-content-between">
+                                <span>Tax :</span>
+                                <span>${formatPrice(tax)}</span>
+                              </div> */}
+
                               <hr />
                               <div className="d-flex justify-content-between fw-bold">
                                 <span>Total Amount:</span>
                                 <span>
-                                  $
-                                  {(
-                                    (cartState?.price ?? 0) -
-                                    (cartState?.discountPrice ?? 0)
-                                  ).toFixed(2)}
+                                  ${formatPrice(grandTotal >= 0 ? grandTotal : 0)}
                                 </span>
                               </div>
                             </div>
@@ -232,7 +308,7 @@ const Payment = () => {
                               disabled={
                                 isProcessing ||
                                 !defaultAddress ||
-                                !cartState?.products?.length
+                                !cartProducts.length
                               }
                             >
                               {isProcessing ? (
@@ -245,21 +321,18 @@ const Payment = () => {
                                   Processing...
                                 </>
                               ) : (
-                                `Proceed To Pay ${(
-                                  (cartState?.price ?? 0) -
-                                  (cartState?.discountPrice ?? 0)
-                                ).toFixed(2)}`
+                                `Proceed To Pay $${formatPrice(
+                                  grandTotal >= 0 ? grandTotal : 0
+                                )}`
                               )}
                             </button>
                           </div>
 
-                          {(!defaultAddress || !cartState?.products?.length) && (
+                          {(!defaultAddress || !cartProducts.length) && (
                             <div className="col-12">
                               <small className="text-muted">
-                                {!defaultAddress &&
-                                  "Please select a delivery address. "}
-                                {!cartState?.products?.length &&
-                                  "Your cart is empty."}
+                                {!defaultAddress && "Please select a delivery address. "}
+                                {!cartProducts.length && "Your cart is empty."}
                               </small>
                             </div>
                           )}
@@ -273,7 +346,7 @@ const Payment = () => {
           </div>
 
           {/* Coupons */}
-          <Coupons />
+          <Coupons setCoupleApplicable={setCoupleApplicable} />
         </div>
       </div>
     </div>

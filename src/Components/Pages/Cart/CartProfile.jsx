@@ -360,7 +360,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
       </div>
 
       <div className="similarproduct py-5">
-        <div className="cart-container">
+        <div className="container">
           <div className="row">
             <div className="col-md-12 mb-4">
               <div className="similarproducthead">You may also Like</div>

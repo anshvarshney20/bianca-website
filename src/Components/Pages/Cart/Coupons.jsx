@@ -24,7 +24,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
   const subtotal = cartState?.carts?.price;
   const discounts = cartState?.carts?.discountPrice;
   const tax = cartState?.carts?.taxPrice;
-
+  console.log(cartState)
   // Helpers
   const formatPrice = (n) => (Number(n) ? Number(n).toFixed(2) : "0.00");
 
@@ -108,7 +108,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
       if (!validationResponse?.error) {
         document.getElementById('cllose').click()
         dispatch(setAppliedCoupon(coupon));
-        setCoupleApplicable(coupon._id);
+        setCoupleApplicable(validationResponse || null);
 
         toast.success("Coupon applied")
         console.log("Coupon applied:", coupon.name);
@@ -251,19 +251,24 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                             </div>
 
                             <div className="row mt-2">
-                              <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
-                                <div className="cartselect">
-                                  <div className="simpleBox" aria-label="Default select example" defaultValue={vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || ''} disabled>
-                                    Size : {vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}
-                                    {/* Keep static options as placeholder — wiring change handlers is optional */}
+                              {
+                                vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en && (
+                                  <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
+                                    <div className="cartselect">
+                                      <div className="simpleBox" aria-label="Default select example" defaultValue={vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || ''} disabled>
+                                        Size : {vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}
+                                        {/* Keep static options as placeholder — wiring change handlers is optional */}
 
+                                      </div>
+                                    </div>
                                   </div>
-                                </div>
-                              </div>
+                                )
+                              }
+
 
                               <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
                                 <div className="cartselect">
-                                  <div className="simpleBox" aria-label="Default select example"  disabled>
+                                  <div className="simpleBox" aria-label="Default select example" disabled>
                                     Quantity : {String(qty)}
                                   </div>
                                 </div>

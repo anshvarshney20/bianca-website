@@ -447,7 +447,7 @@ const ProductDetail = () => {
                                                 }
                                             }}
                                         >
-                                            <img src="/assets/img/upload.png" alt="Share" />
+                                            <img src="/assets/img/upload.png" alt="Share"  />
                                         </button>
                                     </div>
                                 </div>

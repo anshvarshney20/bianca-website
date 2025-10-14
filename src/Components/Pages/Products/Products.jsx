@@ -344,7 +344,7 @@ const Products = ({ classType, products, loading }) => {
                         <span className="fw-bold text-danger">
                           $
                           {Math.floor(
-                            variant?.discountPrice || item?.discountPrice
+                            variant?.totalPrice || item?.price
                           )}
                         </span>
                       </>

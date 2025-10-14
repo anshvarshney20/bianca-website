@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Header from "../../Common/HomeComponents/Header";
 import Footer from "../../Common/HomeComponents/Footer";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -6,13 +6,16 @@ import { callMiddleWare } from "../../httpServices/webHttpServices";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { addCart, getCart, setScreenState, wishCart, wishListCart } from "../../app/serviceSlices/commonSlice";
+import Products from "./Products";
 
 const ProductDetails = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const { id } = useParams();
 
-  const [productData, setProductData] = useState(null);
+  const [productData, setProductData] = useState([]);
+    const [products, setNewProducts] = useState([]);
+  
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedVariant, setSelectedVariant] = useState(0);
@@ -259,6 +262,29 @@ const ProductDetails = () => {
     }
   };
 
+
+   const getRecommended = useCallback(async () => {
+      const payload = { page: 1, pageSize: 5 };
+      try {
+        setLoading(true);
+        setError(null);
+        const response = await callMiddleWare({
+          method: "PATCH",
+          endpoint: "products/getRecomendedProducts",
+          data: payload,
+        });
+        setNewProducts(response?.results?.products || []);
+      } catch (error) {
+        console.error("New arrivals fetch error:", error?.message);
+        setError(error?.message);
+      } finally {
+        setLoading(false);
+      }
+    }, []);
+     useEffect(() => {
+      getRecommended();
+    }, [getRecommended]);
+  
   const addToWishlist = async (product, variant) => {
     if (!variant || !variant._id) {
       toast.error("Invalid variant");
@@ -555,7 +581,7 @@ const ProductDetails = () => {
                       />
                     </a>
 
- {productData.product.categoryId[0].name_en === 'Accessories' ? (
+ {productData?.product?.categoryId[0]?.name_en === 'Accessories' ? (
                                    null
                                         ) : (
                                                      <a
@@ -623,7 +649,7 @@ const ProductDetails = () => {
                               <span className="discounted-price">
                                 ${Math.round(
                                   productData.product.variants[selectedVariant]
-                                    .discountPrice
+                                    .totalPrice
                                 )}
                               </span>
                               <span className="discount-percentage text-success ms-2">
@@ -889,6 +915,43 @@ const ProductDetails = () => {
           </div>
         </div>
       </div>
+      <div className="similarproduct pt-5 pb-lg-4">
+        <div className="container pb-4">
+          <div className="row">
+            <div className="col-md-12 mb-4">
+              <div className="similarproducthead">Recommended Accessories</div>
+            </div>
+            <div className="col-md-12">
+              <div className="row">
+                <Products
+                  products={products}
+                  loading={loading}
+                  classType={"col-small"}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="similarproduct py-5">
+        <div className="container pb-4">
+          <div className="row">
+            <div className="col-md-12 mb-4">
+              <div className="similarproducthead">You may also Like</div>
+            </div>
+            <div className="col-md-12">
+              <div className="row">
+                <Products
+                  products={products}
+                  loading={loading}
+                  classType={"col-small"}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div
         className="modal fade sizeguidemodal addtocartmodal"
         id="sizeguide"
