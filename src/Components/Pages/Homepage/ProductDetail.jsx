@@ -559,8 +559,10 @@ const ProductDetail = () => {
                                     </div>
                                 </div>
                             </div>
+                            <hr/>
                             <div className="productdetbottom">
-                                <div className="accordion" id="accordionExample">
+                                <img src="/assets/img/Frame.png" alt="" />
+                                <div className="accordion my-3" id="accordionExample">
                                     <div className="accordion-item mb-3">
                                         <h2 className="accordion-header" id="headingOne">
                                             <button className="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
