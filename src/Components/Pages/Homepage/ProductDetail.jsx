@@ -475,8 +475,9 @@ const ProductDetail = () => {
                                                                             title={color.name}
 
                                                                             style={{
-                                                                                border: 'none', cursor: 'pointer', width: '50px',
-                                                                                height: '50px',
+                                                                                border: 'none', cursor: 'pointer', 
+                                                                                                                                width: '35px',
+                                                height: '35px',
                                                                                 borderRadius: '50%',
                                                                             }}
                                                                         />
@@ -513,7 +514,7 @@ const ProductDetail = () => {
                                                                         <button
                                                                             className={`selectsizee ${selectedSize?.id === size.id ? 'active' : ''}`}
                                                                             onClick={() => handleSizeSelect(size)}
-                                                                            style={{ background: selectedSize?.id === size.id ? '#007bff' : 'white', border: '1px solid #ddd', cursor: 'pointer' }}
+                                                                            style={{ background: selectedSize?.id === size.id ? '' : 'white', border: '1px solid #ddd', cursor: 'pointer' }}
                                                                         >
                                                                             {size.name}
                                                                         </button>

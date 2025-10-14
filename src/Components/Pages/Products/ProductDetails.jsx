@@ -685,8 +685,8 @@ const ProductDetails = () => {
                                                 backgroundColor: COLOUR_MAP[color.name_en] || '#CCCCCC', // fallback grey
                                                 border:
                                                   selectedColor === color._id ? "1px solid #000" : "1px solid #ddd",
-                                                width: '50px',
-                                                height: '50px',
+                                                width: '35px',
+                                                height: '35px',
                                                 borderRadius: '50%',
                                               }}
 
