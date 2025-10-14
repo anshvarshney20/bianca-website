@@ -13,6 +13,18 @@ const CartHeader = () => {
 
   const cartLength = cartState?.carts?.products?.length || 0
 
+  const steps = ['Cart', 'Address', 'Payment']
+  const currentIndex = steps.indexOf(screenState)
+
+  const handleStepClick = (step) => {
+    const targetIndex = steps.indexOf(step)
+
+    // ✅ Allow backward only
+    if (targetIndex < currentIndex) {
+      dispatch(setScreenState(step))
+    }
+  }
+
   return (
     <>
       <header className="headermain border-bottom">
@@ -36,8 +48,10 @@ const CartHeader = () => {
                       className={`row align-items-center justify-content-end ${
                         screenState === 'Cart' ? 'activeprogress' : ''
                       }`}
-                      onClick={() => dispatch(setScreenState('Cart'))}
-                      style={{ cursor: 'pointer' }}
+                      onClick={() => handleStepClick('Cart')}
+                      style={{
+                        cursor: steps.indexOf('Cart') < currentIndex ? 'pointer' : 'not-allowed',
+                      }}
                     >
                       <div className="col-md-6 d-md-flex align-items-center">
                         <span className="cartprocesscount">1</span>
@@ -55,12 +69,10 @@ const CartHeader = () => {
                       className={`row align-items-center ${
                         screenState === 'Address' ? 'activeprogress' : ''
                       }`}
-                      onClick={() => {
-                        if (cartLength >= 1) {
-                          dispatch(setScreenState('Address'))
-                        }
+                      onClick={() => handleStepClick('Address')}
+                      style={{
+                        cursor: steps.indexOf('Address') < currentIndex ? 'pointer' : 'not-allowed',
                       }}
-                      style={{ cursor: cartLength >= 1 ? 'pointer' : 'not-allowed' }}
                     >
                       <div className="col-md-6 d-md-flex align-items-center">
                         <span className="cartprocesscount">2</span>
@@ -78,12 +90,10 @@ const CartHeader = () => {
                       className={`row align-items-center ${
                         screenState === 'Payment' ? 'activeprogress' : ''
                       }`}
-                      onClick={() => {
-                        if (cartLength >= 1) {
-                          dispatch(setScreenState('Payment'))
-                        }
+                      onClick={() => handleStepClick('Payment')}
+                      style={{
+                        cursor: steps.indexOf('Payment') < currentIndex ? 'pointer' : 'not-allowed',
                       }}
-                      style={{ cursor: cartLength >= 1 ? 'pointer' : 'not-allowed' }}
                     >
                       <div className="col-md-auto d-md-flex align-items-center">
                         <span className="cartprocesscount">3</span>

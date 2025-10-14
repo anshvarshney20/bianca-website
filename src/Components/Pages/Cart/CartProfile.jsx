@@ -10,6 +10,15 @@ import { Link } from "react-router-dom";
 import Coupons from "./Coupons";
 import toast from "react-hot-toast";
 
+// -------------------- Debounce helper --------------------
+function debounce(func, delay) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => func(...args), delay);
+  };
+}
+
 const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
   const { cartState, data, isLoading, screenState, isUserLoggedIn } =
     useSelector((state) => ({
@@ -28,10 +37,12 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
   const [products, setNewProducts] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [updatingItems, setUpdatingItems] = useState({}); // Track which items are being updated
+  const [updatingItems, setUpdatingItems] = useState({}); // Track updating state
+  const [localQty, setLocalQty] = useState({}); // Track local quantities
 
   const formatPrice = (n) => (Number(n) ? Number(n).toFixed(2) : "0.00");
 
+  // -------------------- Recommended Products --------------------
   const getRecommended = useCallback(async () => {
     const payload = { page: 1, pageSize: 5 };
     try {
@@ -59,6 +70,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
     getRecommended();
   }, [getRecommended]);
 
+  // -------------------- Remove item from cart --------------------
   const removeCart = async (data) => {
     const payload = {
       productId: data?.productId?._id,
@@ -66,11 +78,8 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
       quantity: data?.quantity,
     };
 
-    // Mark item as updating
-    setUpdatingItems((prev) => ({
-      ...prev,
-      [`${data.productId?._id}-${data.variantId?._id}`]: true,
-    }));
+    const key = `${data.productId?._id}-${data.variantId?._id}`;
+    setUpdatingItems((prev) => ({ ...prev, [key]: true }));
 
     try {
       const response = await callMiddleWare({
@@ -89,16 +98,13 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
       console.log(error?.message);
       toast.error("Failed to remove item");
     } finally {
-      setUpdatingItems((prev) => ({
-        ...prev,
-        [`${data.productId?._id}-${data.variantId?._id}`]: false,
-      }));
+      setUpdatingItems((prev) => ({ ...prev, [key]: false }));
     }
   };
 
-  // Update cart quantity function
+  // -------------------- Update cart quantity --------------------
   const updateCartQuantity = async (item, newQuantity) => {
-    if (newQuantity < 1) return; // Prevent zero or negative quantities
+    if (newQuantity < 1) return;
 
     const payload = {
       productId: item?.productId?._id,
@@ -106,11 +112,8 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
       quantity: parseInt(newQuantity),
     };
 
-    // Track this item as being updated
-    setUpdatingItems((prev) => ({
-      ...prev,
-      [`${item.productId?._id}-${item.variantId?._id}`]: true,
-    }));
+    const key = `${item.productId?._id}-${item.variantId?._id}`;
+    setUpdatingItems((prev) => ({ ...prev, [key]: true }));
 
     try {
       const response = await callMiddleWare({
@@ -120,7 +123,6 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
       });
 
       if (!response?.error) {
-        toast.success("Quantity updated successfully");
         dispatch(getCart());
       } else {
         toast.error(response?.message || "Failed to update quantity");
@@ -129,20 +131,28 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
       console.log("Update cart quantity error:", error?.message);
       toast.error("Failed to update quantity");
     } finally {
-      // Remove from updating tracking
-      setUpdatingItems((prev) => ({
-        ...prev,
-        [`${item.productId?._id}-${item.variantId?._id}`]: false,
-      }));
+      setUpdatingItems((prev) => ({ ...prev, [key]: false }));
     }
   };
 
-  // Handle quantity change from select
-  const handleQuantityChange = (item, event) => {
-    const newQuantity = parseInt(event.target.value);
-    updateCartQuantity(item, newQuantity);
+  // -------------------- Debounced API call --------------------
+  const debouncedUpdateQuantity = useCallback(debounce(updateCartQuantity, 600), []);
+
+  // -------------------- Handle local quantity changes --------------------
+  const handleQuantityChange = (item, delta) => {
+    const key = `${item.productId?._id}-${item.variantId?._id}`;
+    const currentQty = localQty[key] ?? item?.quantity ?? 1;
+    const newQty = currentQty + delta;
+    if (newQty < 1) return;
+
+    // Update local qty immediately for responsive UI
+    setLocalQty((prev) => ({ ...prev, [key]: newQty }));
+
+    // Debounced API call
+    debouncedUpdateQuantity(item, newQty);
   };
 
+  // -------------------- Render --------------------
   return (
     <div>
       <div className="cartpage py-md-5 py-4">
@@ -185,12 +195,10 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                           const name = pid?.name_en || pid?.name_ar || "Product";
                           const sku = pid?.productId || pid?._id || "";
                           const price = Number(vid?.price ?? pid?.price ?? 0);
-                          const qty = Number(
-                            item?.quantity ?? vid?.quantity ?? 1
-                          );
                           const key = `${pid?._id ?? pid?.productId}-${vid?._id ?? Math.random()}`;
                           const isUpdating =
                             updatingItems[`${item.productId?._id}-${item.variantId?._id}`];
+                          const qty = localQty[key] ?? item?.quantity ?? 1;
 
                           return (
                             <div className="cartproductbox mt-3" key={key}>
@@ -254,35 +262,46 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
 
                                       <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
                                         <div className="cartselect">
-                                          <select
-                                            className={`form-select ${
-                                              isUpdating ? "updating" : ""
-                                            }`}
-                                            aria-label="Quantity select"
-                                            value={qty}
-                                            onChange={(e) =>
-                                              handleQuantityChange(item, e)
-                                            }
-                                            disabled={isUpdating}
-                                          >
-                                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(
-                                              (num) => (
-                                                <option key={num} value={num}>
-                                                  Qty: {num.toString().padStart(2, "0")}
-                                                </option>
-                                              )
-                                            )}
-                                          </select>
-                                          {/* {isUpdating && (
-                                            <div
-                                              className="spinner-border spinner-border-sm ms-2"
-                                              role="status"
+                                          <div className="quantitybox d-flex align-items-center">
+                                            <span
+                                              onClick={() => handleQuantityChange(item, -1)}
+                                              style={{
+                                                cursor: qty > 1 && !isUpdating ? "pointer" : "not-allowed",
+                                                opacity: qty > 1 && !isUpdating ? 1 : 0.5,
+                                                userSelect: "none",
+                                              }}
                                             >
-                                              <span className="visually-hidden">
-                                                Loading...
-                                              </span>
-                                            </div>
-                                          )} */}
+                                              -
+                                            </span>
+
+                                            <input
+                                              type="text"
+                                              className="form-control text-center mx-2"
+                                              value={qty}
+                                              readOnly
+                                              style={{ width: "60px" }}
+                                            />
+
+                                            <span
+                                              onClick={() => handleQuantityChange(item, 1)}
+                                              style={{
+                                                cursor: !isUpdating ? "pointer" : "not-allowed",
+                                                opacity: !isUpdating ? 1 : 0.5,
+                                                userSelect: "none",
+                                              }}
+                                            >
+                                              +
+                                            </span>
+
+                                            {/* {isUpdating && (
+                                              <div
+                                                className="spinner-border spinner-border-sm ms-2"
+                                                role="status"
+                                              >
+                                                <span className="visually-hidden">Loading...</span>
+                                              </div>
+                                            )} */}
+                                          </div>
                                         </div>
                                       </div>
                                     </div>

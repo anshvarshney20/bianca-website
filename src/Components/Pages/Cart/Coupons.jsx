@@ -263,12 +263,9 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
 
                               <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
                                 <div className="cartselect">
-                                  <select className="form-select" aria-label="Default select example" defaultValue={String(qty)} disabled>
-                                    <option value="1">Qty : 01</option>
-                                    <option value="2">02</option>
-                                    <option value="3">03</option>
-                                    <option value="4">04</option>
-                                  </select>
+                                  <div className="simpleBox" aria-label="Default select example"  disabled>
+                                    Quantity : {String(qty)}
+                                  </div>
                                 </div>
                               </div>
                             </div>
