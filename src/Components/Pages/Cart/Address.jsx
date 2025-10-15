@@ -104,7 +104,7 @@ const Address = ({ setCoupleApplicable }) => {
           );
         }
 
-        toast.success(response?.message || "Address saved successfully");
+        toast.success("Address saved successfully");
         reset();
         dispatch(getAddress());
         setCrud(false);
