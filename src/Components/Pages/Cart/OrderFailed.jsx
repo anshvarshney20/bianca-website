@@ -26,20 +26,20 @@ const OrderFailed = () => {
                 <div className="row mt-4 justify-content-center">
                   <div className="col-md-auto mb-md-0 mb-2">
                     <button
-                      className="authbtns1 px-5 w-auto failureButton"
+                      className="authbtns2 px-5 w-auto failureButton"
                       onClick={handleGoToCart}
                     >
                       RETRY PAYMENT
                     </button>
                   </div>
-                  <div className="col-md-auto">
+                  {/* <div className="col-md-auto">
                     <button
                       className="authbtns2 px-5 w-auto failureButton"
                       onClick={handleGoToCart}
                     >
                       BACK TO CART
                     </button>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>

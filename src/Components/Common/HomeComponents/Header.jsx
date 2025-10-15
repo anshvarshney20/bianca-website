@@ -6,6 +6,7 @@ import {
   getCart,
   getProfile,
   logoutProfile,
+  setCurrency,
   setScreenState,
 } from "../../app/serviceSlices/commonSlice";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
@@ -83,19 +84,6 @@ const Header = () => {
         'United States': 'USD - US Dollar',
         'United Arab Emirates': 'AED - UAE Dirham',
         'Qatar': 'QAR - Qatari Riyal',
-        // 'United Kingdom': 'GBP - British Pound',
-        // 'European Union': 'EUR - Euro',
-        // 'Canada': 'CAD - Canadian Dollar',
-        // 'Australia': 'AUD - Australian Dollar',
-        // 'India': 'INR - Indian Rupee',
-        // 'Japan': 'JPY - Japanese Yen',
-        // 'China': 'CNY - Chinese Yuan',
-        // 'South Korea': 'KRW - South Korean Won',
-        // 'Singapore': 'SGD - Singapore Dollar',
-        // 'Bahrain': 'BHD - Bahraini Dinar',
-
-        // 'Kuwait': 'KWD - Kuwaiti Dinar',
-        // 'Oman': 'OMR - Omani Rial',
       };
 
       const detectedCurrency = currencyMap[countryName] || 'USD - US Dollar';
@@ -110,6 +98,7 @@ const Header = () => {
 
       // ✅ Pass full name here
       if (finalTimezone && countryName) {
+        dispatch(setCurrency(countryName));
         await updateTimeZone(finalTimezone, countryName);
       }
 

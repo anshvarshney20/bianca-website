@@ -19,8 +19,9 @@ const ProductDetail = () => {
     const [wishlistStatus, setWishlistStatus] = useState({});
     const [selectedVariant, setSelectedVariant] = useState(null);
 
-    const { isUserLoggedIn } = useSelector((state) => ({
+    const { isUserLoggedIn, currency } = useSelector((state) => ({
         isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+        currency: state?.commonSlice?.currency,
     }));
 
     const getProductDetails = async () => {
@@ -428,7 +429,15 @@ const ProductDetail = () => {
                                             {product?.name_en || "Product Name"}
                                         </div>
                                         <div className="prdtpriceee">
-                                            ${selectedVariant?.price || product?.price || "0.00"}
+                                            {currency === 'Saudi Arabia'
+                                                ? 'SAR'
+                                                : currency === 'Qatar'
+                                                    ? 'QAR'
+                                                    : currency === 'United Arab Emirates'
+                                                        ? 'AED'
+                                                        : currency === 'United States'
+                                                            ? '$'
+                                                            : '$'}{selectedVariant?.price || product?.price || "0.00"}
                                         </div>
                                     </div>
                                     <div className="col-auto">
@@ -447,7 +456,7 @@ const ProductDetail = () => {
                                                 }
                                             }}
                                         >
-                                            <img src="/assets/img/upload.png" alt="Share"  />
+                                            <img src="/assets/img/upload.png" alt="Share" />
                                         </button>
                                     </div>
                                 </div>
@@ -475,9 +484,9 @@ const ProductDetail = () => {
                                                                             title={color.name}
 
                                                                             style={{
-                                                                                border: 'none', cursor: 'pointer', 
-                                                                                                                                width: '35px',
-                                                height: '35px',
+                                                                                border: 'none', cursor: 'pointer',
+                                                                                width: '35px',
+                                                                                height: '35px',
                                                                                 borderRadius: '50%',
                                                                             }}
                                                                         />
@@ -531,9 +540,9 @@ const ProductDetail = () => {
                                 <div className="row">
                                     <div className="col-md-12 mb-md-0 mb-3 py-2">
                                         {product?.categoryId?.[0]?.name_en === 'Accessories' ? (
-                                   null
+                                            null
                                         ) : (
-                                                     <button className="authbtns1" style={{ width: '100%' }} data-bs-toggle="modal"
+                                            <button className="authbtns1" style={{ width: '100%' }} data-bs-toggle="modal"
                                                 data-bs-target="#warning">
                                                 <img src="/assets/img/tryon.png" alt="Try on" /> Try On
                                             </button>
@@ -560,7 +569,7 @@ const ProductDetail = () => {
                                     </div>
                                 </div>
                             </div>
-                            <hr/>
+                            <hr />
                             <div className="productdetbottom">
                                 <img src="/assets/img/Frame.png" alt="" />
                                 <div className="accordion my-3" id="accordionExample">

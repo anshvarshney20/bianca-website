@@ -3,6 +3,7 @@ import { callMiddleWare } from "../../httpServices/webHttpServices";
 import { addAsyncThunkHandlers } from "../reduxHelpers";
 import { authAdmin } from "../../httpServices/commonEndPoints";
 import toast from "react-hot-toast";
+import { set } from "react-hook-form";
 
 // ─── THUNKS ────────────────────────────────────────────────
 export const getAddress = createAsyncThunk("common/getAddress", async (_, thunkAPI) => {
@@ -125,13 +126,13 @@ export const addCart = createAsyncThunk("common/addCart", async (data, thunkAPI)
       endpoint: "products/addToCart",
       data,
     });
-    
+
     if (response?.error) {
       const errorMsg = response?.message || "Failed to add to cart";
       toast.error(errorMsg);
       return thunkAPI.rejectWithValue(errorMsg);
     }
-    
+
     toast.success(response?.message || "Added to cart successfully");
     return response?.results || [];
   } catch (error) {
@@ -152,11 +153,12 @@ const initialState = {
   isUserLoggedIn: false,
   wishListState: 0,
   wishState: [],
-  orderDetails:[],
+  orderDetails: [],
   cartState: 0, // Fixed: removed duplicate property
   giftCards: [],
   screenState: 'Cart',
   appliedCoupon: null,
+  currency: 'USD',
 };
 
 // ─── SLICE ─────────────────────────────────────────────────
@@ -178,17 +180,21 @@ const commonSlice = createSlice({
       state.orderDetails = []
       state.screenState = 'Cart';
       state.appliedCoupon = null;
+      state.currency = 'USD';
     },
     setScreenState: (state, action) => {
       state.screenState = action.payload;
     },
     setAppliedCoupon: (state, action) => {
-   state.appliedCoupon = action.payload;  // set or clear applied coupon
-   },
-   setOrderDetails : (state,action)=>{
-    state.orderDetails = action.payload
-   },
-   setUserAuthentication: (state, action) => {
+      state.appliedCoupon = action.payload;  // set or clear applied coupon
+    },
+    setOrderDetails: (state, action) => {
+      state.orderDetails = action.payload
+    },
+    setCurrency: (state, action) => {
+      state.currency = action.payload;  // set or clear applied coupon
+    },
+    setUserAuthentication: (state, action) => {
       state.isUserLoggedIn = action.payload;
     },
   },
@@ -212,5 +218,5 @@ const commonSlice = createSlice({
 
 // ─── EXPORTS ───────────────────────────────────────────────
 
-export const { logoutProfile, setScreenState ,setAppliedCoupon,setOrderDetails,setUserAuthentication } = commonSlice.actions;
+export const { logoutProfile, setScreenState, setAppliedCoupon, setOrderDetails, setUserAuthentication,setCurrency } = commonSlice.actions;
 export default commonSlice.reducer;

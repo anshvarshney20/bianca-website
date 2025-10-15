@@ -15,10 +15,12 @@ const Products = ({ classType, products, loading }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [wishlistStatus, setWishlistStatus] = useState({});
-  const { isUserLoggedIn, isLoading } = useSelector((state) => ({
+  const { isUserLoggedIn, isLoading, currency } = useSelector((state) => ({
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
     isLoading: state?.commonSlice?.isLoading,
+    currency: state?.commonSlice?.currency,
   }));
+  console.log(currency)
   const COLOUR_MAP = {
     Red: "#FF0000",
     Green: "#008000",
@@ -339,10 +341,26 @@ const Products = ({ classType, products, loading }) => {
                     {variant?.discountPrice || item?.discountPrice ? (
                       <>
                         <span className="text-decoration-line-through me-2">
-                          ${Math.floor(variant?.price || item?.price)}
+                          {currency === 'Saudi Arabia'
+                            ? 'SAR'
+                            : currency === 'Qatar'
+                              ? 'QAR'
+                              : currency === 'United Arab Emirates'
+                                ? 'AED'
+                                : currency === 'United States'
+                                  ? '$'
+                                  : '$'}{Math.floor(variant?.price || item?.price)}
                         </span>
                         <span className="fw-bold text-danger">
-                          $
+                          {currency === 'Saudi Arabia'
+                            ? 'SAR'
+                            : currency === 'Qatar'
+                              ? 'QAR'
+                              : currency === 'United Arab Emirates'
+                                ? 'AED'
+                                : currency === 'United States'
+                                  ? '$'
+                                  : '$'}
                           {Math.floor(
                             variant?.totalPrice || item?.price
                           )}
@@ -350,7 +368,15 @@ const Products = ({ classType, products, loading }) => {
                       </>
                     ) : (
                       <span>
-                        ${Math.floor(variant?.price || item?.price)}
+                        {currency === 'Saudi Arabia'
+                          ? 'SAR'
+                          : currency === 'Qatar'
+                            ? 'QAR'
+                            : currency === 'United Arab Emirates'
+                              ? 'AED'
+                              : currency === 'United States'
+                                ? '$'
+                                : '$'}{Math.floor(variant?.price || item?.price)}
                       </span>
                     )}
                   </div>
