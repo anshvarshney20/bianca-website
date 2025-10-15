@@ -125,11 +125,11 @@ const Payment = ({ setCoupleApplicable }) => {
       const paymentAmount = Number(grandTotal >= 0 ? grandTotal : 0);
 
       const paymentData = {
-        amount: paymentAmount,
+        amount: paymentAmount.toFixed(2),
         products: getCartProducts().map((p) => ({
           name_en: p.name_en || "Product",
           quantity: p.quantity,
-          price: p.price, // unit price
+          price: (p.price).toFixed(2), // unit price
         })),
         name: defaultAddress?.name || "Customer",
         email: defaultAddress?.email || "",
@@ -171,7 +171,7 @@ const Payment = ({ setCoupleApplicable }) => {
           paidAmount: discounts,
           discount: discounts,
           couponDiscount: couponDiscount,
-          finalAmount: paymentAmount,
+          finalAmount: paymentAmount.toFixed(2),
           paymentMethod: selectedPaymentMethod,
           appliedCouponId: couponApplication?._id ?? null,
           invoiceId,

@@ -106,13 +106,15 @@ const ProfileSidebar = () => {
             </span>
             Help & Support
           </NavLink>
-
+ {
+            isUserLoggedIn && (
           <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#logout">
             <span>
               <img src="/assets/img/sidebaricon12.png" alt="logout" />
             </span>
             Logout
           </a>
+            )}
         </div>
       </div>
       <div className="modal fade commanmodal" id="logout" tabIndex={-1} aria-labelledby="exampleModalLabel" aria-hidden="true">
