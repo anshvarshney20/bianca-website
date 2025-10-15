@@ -205,7 +205,7 @@ const commonSlice = createSlice({
     });
     addAsyncThunkHandlers(builder, addCart, "cartState", (state, action) => {
       state.cartState = action.payload;
-      state.isUserLoggedIn = true;
+      // state.isUserLoggedIn = true;
     });
   },
 });
