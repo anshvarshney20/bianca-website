@@ -15,14 +15,13 @@ export default function PromotionalBanner({ bannerData, loading }) {
 
         // For simplicity, show the first promotional banner
         const banner = promotionalBanners[0];
+        const hasProductId = !!banner?.productId;
 
         Swal.fire({
             html: `
             <div style="text-align: center; padding: 0;">
               <div style="background: #000000ff; padding: 25px; margin: -20px -20px 20px -20px; border-radius: 15px 15px 0 0;">
-                <div style="display: inline-block; background: #ffd93d; color: #333; padding: 8px 20px; border-radius: 25px; font-weight: 700; font-size: 14px; margin-bottom: 15px; letter-spacing: 1px;">
-                  ⚡ LIMITED TIME OFFER
-                </div>
+              
                 <h1 style="color: white; font-size: 32px; font-weight: 800; margin: 10px 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">
                   ${banner.title_en || 'MEGA SALE EVENT'}
                 </h1>
@@ -37,11 +36,12 @@ export default function PromotionalBanner({ bannerData, loading }) {
             </div>
             `,
             width: '650px',
-            showCancelButton: true,
+            showCancelButton: hasProductId, // Only show cancel button if there's a productId
+            showConfirmButton: hasProductId, // Only show confirm button if there's a productId
             confirmButtonText: '🛍️ Shop Now',
             cancelButtonText: 'Maybe Later',
             showCloseButton: true,
-            allowOutsideClick: false,
+            allowOutsideClick: true,
             customClass: {
                 popup: 'promo-popup',
                 confirmButton: 'swal-confirm-btn',
@@ -67,7 +67,7 @@ export default function PromotionalBanner({ bannerData, loading }) {
                 document.head.appendChild(style);
             }
         }).then((result) => {
-            if (result.isConfirmed) {
+            if (result.isConfirmed && banner?.productId) {
                 Swal.fire({
                     icon: 'success',
                     title: 'Redirecting to Store...',
@@ -75,9 +75,7 @@ export default function PromotionalBanner({ bannerData, loading }) {
                     timer: 2000,
                     showConfirmButton: false
                 });
-                if (banner?.productId) {
-                    navigate(`/Product/${banner?.productId || '#'}`);
-                }
+                navigate(`/Product/${banner.productId}`);
             }
         });
     };
