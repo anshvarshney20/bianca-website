@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 
 export default function PromotionalBanner({ bannerData, loading }) {
-    // Filter promotional banners
     const navigate = useNavigate();
+
+    // Filter promotional banners
     const promotionalBanners = bannerData?.filter(
         (banner) => banner.isPromotional === true && banner.status === true && !banner.isDeleted
     );
@@ -18,7 +19,7 @@ export default function PromotionalBanner({ bannerData, loading }) {
         Swal.fire({
             html: `
             <div style="text-align: center; padding: 0;">
-              <div style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); padding: 25px; margin: -20px -20px 20px -20px; border-radius: 15px 15px 0 0;">
+              <div style="background: #000000ff; padding: 25px; margin: -20px -20px 20px -20px; border-radius: 15px 15px 0 0;">
                 <div style="display: inline-block; background: #ffd93d; color: #333; padding: 8px 20px; border-radius: 25px; font-weight: 700; font-size: 14px; margin-bottom: 15px; letter-spacing: 1px;">
                   ⚡ LIMITED TIME OFFER
                 </div>
@@ -52,7 +53,7 @@ export default function PromotionalBanner({ bannerData, loading }) {
                     .swal2-popup { border-radius: 20px !important; padding: 0 !important; }
                     .swal2-html-container { margin: 0 !important; padding: 20px !important; }
                     .swal-confirm-btn {
-                        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%) !important;
+                        background: #000000ff;
                         border-radius: 50px !important; padding: 12px 40px !important;
                         font-size: 16px !important; font-weight: 600 !important;
                         box-shadow: 0 4px 15px rgba(255,107,107,0.4) !important; border: none !important;
@@ -74,29 +75,29 @@ export default function PromotionalBanner({ bannerData, loading }) {
                     timer: 2000,
                     showConfirmButton: false
                 });
-                navigate(`/Product/${banner?.productId || '#'}`);
+                if (banner?.productId) {
+                    navigate(`/Product/${banner?.productId || '#'}`);
+                }
             }
         });
     };
 
-useEffect(() => {
-    // Get the last promo shown timestamp from localStorage
-    const lastShown = localStorage.getItem('promoShownTime');
-    const now = Date.now();
+    useEffect(() => {
+        // Check if this is a new session using sessionStorage
+        const isNewSession = !sessionStorage.getItem('sessionActive');
 
-    // Define session duration (e.g., until browser close ~ 30 mins is arbitrary here)
-    const SESSION_DURATION = 30 * 60 * 1000; // 30 minutes in ms
+        if (isNewSession && promotionalBanners && promotionalBanners.length > 0) {
+            // Mark session as active
+            sessionStorage.setItem('sessionActive', 'true');
 
-    if (!lastShown || now - parseInt(lastShown) > SESSION_DURATION) {
-        const timer = setTimeout(() => {
-            showPromoModal();
-            localStorage.setItem('promoShownTime', now.toString());
-        }, 1000);
+            // Show modal after a short delay
+            const timer = setTimeout(() => {
+                showPromoModal();
+            }, 1000);
 
-        return () => clearTimeout(timer);
-    }
-}, [bannerData]);
-
+            return () => clearTimeout(timer);
+        }
+    }, [bannerData]);
 
     return <></>;
 }
