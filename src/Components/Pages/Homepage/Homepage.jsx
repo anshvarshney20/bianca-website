@@ -12,6 +12,8 @@ import HomeService from "./HomeService";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import ChatBot from "../../Common/HomeComponents/ChatBot";
 import ProductDetail from "./ProductDetail";
+import { useSelector } from "react-redux";
+import PromotionalBanner from "./PromotionalBanner";
 
 const Homepage = () => {
   const [category, setCategory] = useState([]);
@@ -23,6 +25,7 @@ const Homepage = () => {
   const [trendingProduct, setTrendingProduct] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
 
   // Memoized API calls to prevent recreation on every render
   const getCategory = useCallback(async () => {
@@ -291,6 +294,7 @@ const Homepage = () => {
       <div>
         <Header />
         <Banners bannerData={bannerData} loading={loading} />
+        <PromotionalBanner  bannerData={bannerData} loading={loading} />
         <BannerCategory category={category} loading={loading} />
         <NewArrivals products={products} loading={loading} />
         <BestSellingProduct products={bestSellingData} loading={loading} />

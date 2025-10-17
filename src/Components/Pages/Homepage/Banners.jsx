@@ -2,12 +2,14 @@ import React from 'react';
 import Slider from 'react-slick';
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+import { Link } from 'react-router-dom';
+
 const Banners = ({ bannerData, loading }) => {
   // Slider settings
   const settings = {
-    dots: false,
+    dots: true,
     infinite: true,
-    speed: 500,
+    speed: 1000,
     slidesToShow: 1,
     slidesToScroll: 1,
     autoplay: true,
@@ -29,7 +31,6 @@ const Banners = ({ bannerData, loading }) => {
     );
   }
 
-  // Check if bannerData has the expected structure
   if (!bannerData) {
     return (
       <div className="bannersection">
@@ -48,39 +49,49 @@ const Banners = ({ bannerData, loading }) => {
     );
   }
 
+  // Filter out promotional banners
+  const nonPromotionalBanners = bannerData.filter(
+    (banner) => banner.isPromotional === false || !banner.isPromotional
+  );
+
   return (
-      <Slider {...settings}>
-        {bannerData?.map((banner) => (
-         <>
-      <div className="bannersection" style={{
-          backgroundImage: `url(${banner?.image})`,
-        }}>
-  <div className="container">
-    <div className="row justify-content-end">
-      <div className="col-md-6">
-        <div className="bannercontent text-center">
-<h1 className='text-white'>
-  {banner?.title_en?.length > 30
-    ? banner?.title_en.slice(0, 30) + "..."
-    : banner?.title_en}
-</h1>
+    <Slider {...settings}>
+      {nonPromotionalBanners.map((banner) => (
+        <Link
+          to={`/Product/${banner?.productId || '#'}`}
+          key={banner?._id || Math.random()}
+        >
+          <div
+            className="bannersection"
+            style={{
+              backgroundImage: `url(${banner?.image})`,
+            }}
+          >
+            <div className="container">
+              <div className="row justify-content-end">
+                <div className="col-md-6">
+                  <div className="bannercontent text-center">
+                    <h1 className='text-white'>
+                      {banner?.title_en?.length > 30
+                        ? banner?.title_en.slice(0, 30) + "..."
+                        : banner?.title_en}
+                    </h1>
 
-<h2  className='text-white'>
-  {banner?.description_en?.length > 60
-    ? banner?.description_en.slice(0, 60) + "..."
-    : banner?.description_en}
-</h2>
+                    <h2 className='text-white'>
+                      {banner?.description_en?.length > 60
+                        ? banner?.description_en.slice(0, 60) + "..."
+                        : banner?.description_en}
+                    </h2>
 
-          {/* <a href="javascript:;">SHOP NOW</a> */}
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-         </>
-        ))}
-      </Slider>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Link>
+      ))}
+    </Slider>
   );
 };
-export default Banners
+
+export default Banners;

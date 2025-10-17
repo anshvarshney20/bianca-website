@@ -94,7 +94,6 @@ const Header = () => {
 
       const finalTimezone = timezone || getUserTimezone();
       setUserTimezone(finalTimezone);
-      console.log(finalTimezone);
 
       // ✅ Pass full name here
       if (finalTimezone && countryName) {
