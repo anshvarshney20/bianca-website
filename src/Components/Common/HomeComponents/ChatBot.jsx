@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import socket from "../../../socket-config";
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
+import { addCart, getCart, wishCart, wishListCart } from '../../app/serviceSlices/commonSlice';
+import toast from 'react-hot-toast';
 
 const Chatbot = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -9,9 +11,13 @@ const Chatbot = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { profile } = useSelector((state) => ({
+  const [wishlistStatus, setWishlistStatus] = useState({});
+  const dispatch = useDispatch();
+  const { profile, isUserLoggedIn } = useSelector((state) => ({
     profile: state?.commonSlice?.profile?.chatId,
+    isUserLoggedIn: state?.commonSlice?.isUserLoggedIn
   }));
+  console.log(isUserLoggedIn)
   const COLOUR_MAP = {
     Red: "#FF0000",
     Green: "#008000",
@@ -94,6 +100,75 @@ const Chatbot = () => {
     }
   }, []);
 
+    const handleAddToCart = async (product, variant) => {
+    if (!variant || !variant._id) {
+      toast.error("Please select a variant");
+      return;
+    }
+
+    try {
+      const cartItem = {
+        productId: product?._id,
+        variantId: variant._id,
+        quantity: 1,
+      };
+
+      await dispatch(addCart(cartItem));
+      dispatch(getCart());
+      // toast.success("Product added to cart successfully!");
+    } catch (error) {
+      console.error("Add to cart error:", error);
+      toast.error(error?.message || "Something went wrong");
+    }
+  };
+
+  // Add to wishlist handler
+  const addToWishlist = async (product, variant) => {
+    if (!variant || !variant._id) {
+      toast.error("Invalid variant");
+      return;
+    }
+
+    try {
+      if (isUserLoggedIn) {
+        // Optimistic UI update
+          setWishlistStatus((prev) => ({
+          ...prev,
+          [variant._id]: !prev[variant._id],
+        }));
+
+        const result = await dispatch(
+          wishCart({
+            productId: product?._id,
+            variantId: variant._id,
+          })
+        );
+        dispatch(wishListCart());
+
+        if (result?.error) {
+          // Rollback if API fails
+          setWishlistStatus((prev) => ({
+            ...prev,
+            [variant._id]: !prev[variant._id],
+          }));
+          toast.error(result?.message || "Failed to update wishlist");
+        } else {
+          toast.success(
+            wishlistStatus[variant._id]
+              ? "Removed from Wishlist"
+              : "Added to Wishlist"
+          );
+        }
+      } else {
+        // Navigate to login - you might need to import useNavigate from react-router-dom
+        window.location.href = "/login";
+      }
+    } catch (error) {
+      console.error(error?.message);
+      toast.error("Failed to update wishlist");
+    }
+  };
+
   // Format price display
   const formatPrice = (price) => {
     return new Intl.NumberFormat('en-US', {
@@ -107,7 +182,7 @@ const Chatbot = () => {
     const variant = product.variant || {};
     const hasDiscount = variant.discountPrice > 0;
     const finalPrice = hasDiscount ? variant.discountPrice : variant.price;
-
+console.log(product)
     return (
       <Link to={`/Product/${product._id}`} className="text-decoration-none text-dark">
         <div className="product-card-evee">
@@ -127,7 +202,11 @@ const Chatbot = () => {
                 +{product.images.length - 1} more
               </div>
             )} */}
-            <a class="favicon" href="javascript:;"><img src="/assets/img/heart.png" alt="" /></a>
+            <a class="favicon"  onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                addToWishlist(product, variant);
+              }} ><img  src={wishlistStatus[variant._id] ? "/assets/img/liked.png" : "/assets/img/heart.png"}  alt="" /></a>
           </div>
 
           <div className="product-info">
@@ -179,7 +258,11 @@ const Chatbot = () => {
               )}
             </div>
 
-            <button className="addtocart">
+            <button className="addtocart" onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                 handleAddToCart(product, variant)
+              }}>
               <img src="/assets/img/bag.png" alt="bag" />
               ADD TO CART
             </button>

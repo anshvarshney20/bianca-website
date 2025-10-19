@@ -693,3 +693,49 @@ boostprofilebox::after {
 textarea::-webkit-scrollbar {
   display: none;
 }
+.small-loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.small-loader .spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #3498db;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
+
+/* Wishlist loader specific styles */
+.wishlist-loader .spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #000000; /* Red color for delete operations */
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Ensure the button maintains its height during loading */
+.addtocart {
+  min-height: 40px; /* Adjust based on your button height */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ensure the wishlist icon area maintains its size during loading */
+.favicon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
+}

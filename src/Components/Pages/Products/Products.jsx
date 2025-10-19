@@ -15,12 +15,15 @@ const Products = ({ classType, products, loading }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [wishlistStatus, setWishlistStatus] = useState({});
+  const [loadingCartItems, setLoadingCartItems] = useState({}); // Track loading state per product
+  const [loadingWishlistItems, setLoadingWishlistItems] = useState({}); // Track loading state for wishlist operations
+
   const { isUserLoggedIn, isLoading, currency } = useSelector((state) => ({
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
     isLoading: state?.commonSlice?.isLoading,
     currency: state?.commonSlice?.currency,
   }));
-  console.log(currency)
+
   const COLOUR_MAP = {
     Red: "#FF0000",
     Green: "#008000",
@@ -111,8 +114,13 @@ const Products = ({ classType, products, loading }) => {
       toast.error("Please select a variant");
       return;
     }
-    console.log(product);
+
+    const itemId = variant._id;
+    
     try {
+      // Set loading state for this specific item
+      setLoadingCartItems(prev => ({ ...prev, [itemId]: true }));
+
       const cartItem = location?.pathname.startsWith("/MyWishlists")
         ? { productId: product?.productId?._id, variantId: variant._id, quantity: 1 }
         : { productId: product?._id, variantId: variant._id, quantity: 1 };
@@ -124,6 +132,9 @@ const Products = ({ classType, products, loading }) => {
     } catch (error) {
       console.error("Add to cart error:", error);
       toast.error(error?.message || "Something went wrong");
+    } finally {
+      // Clear loading state regardless of success/error
+      setLoadingCartItems(prev => ({ ...prev, [itemId]: false }));
     }
   };
 
@@ -132,9 +143,14 @@ const Products = ({ classType, products, loading }) => {
       toast.error("Invalid variant");
       return;
     }
-    console.log(product, variant);
+
+    const itemId = variant._id;
+
     try {
       if (isUserLoggedIn) {
+        // Set loading state for wishlist operation
+        setLoadingWishlistItems(prev => ({ ...prev, [itemId]: true }));
+
         // 🔹 Optimistic UI update
         setWishlistStatus((prev) => ({
           ...prev,
@@ -168,6 +184,9 @@ const Products = ({ classType, products, loading }) => {
     } catch (error) {
       console.error(error?.message);
       toast.error("Failed to update wishlist");
+    } finally {
+      // Clear loading state
+      setLoadingWishlistItems(prev => ({ ...prev, [itemId]: false }));
     }
   };
 
@@ -177,7 +196,12 @@ const Products = ({ classType, products, loading }) => {
       return;
     }
 
+    const itemId = variant._id;
+
     try {
+      // Set loading state for this specific item
+      setLoadingWishlistItems(prev => ({ ...prev, [itemId]: true }));
+
       // 🔹 Instant UI update
       setWishlistStatus((prev) => ({
         ...prev,
@@ -199,8 +223,25 @@ const Products = ({ classType, products, loading }) => {
     } catch (error) {
       console.error("Remove wishlist error:", error);
       toast.error("Failed to remove from Wishlist");
+    } finally {
+      // Clear loading state regardless of success/error
+      setLoadingWishlistItems(prev => ({ ...prev, [itemId]: false }));
     }
   };
+
+  // Small loader component
+  const SmallLoader = () => (
+    <div className="small-loader">
+      <div className="spinner"></div>
+    </div>
+  );
+
+  // Small loader for wishlist (can be different style if needed)
+  const SmallWishlistLoader = () => (
+    <div className="small-loader wishlist-loader">
+      <div className="spinner"></div>
+    </div>
+  );
 
   return (
     <>
@@ -245,6 +286,9 @@ const Products = ({ classType, products, loading }) => {
               product.wishlists.length > 0) ||
             wishlistStatus[variant?._id] === true;
 
+          const isAddingToCart = loadingCartItems[variant?._id] || false;
+          const isWishlistLoading = loadingWishlistItems[variant?._id] || false;
+
           return (
             <div
               className={
@@ -266,30 +310,37 @@ const Products = ({ classType, products, loading }) => {
                   />
                   {location?.pathname.startsWith("/MyWishlists") ? (
                     <a className="favicon">
-                      <img
-                        src={"/assets/img/deletebtn.png"}
-                        alt="wishlist"
-                        onClick={() => handleRemoveWishlist(product, variant)}
-                        style={{ cursor: "pointer" }}
-                      />
+                      {isWishlistLoading ? (
+                        <SmallWishlistLoader />
+                      ) : (
+                        <img
+                          src={"/assets/img/deletebtn.png"}
+                          alt="wishlist"
+                          onClick={() => handleRemoveWishlist(product, variant)}
+                          style={{ cursor: "pointer" }}
+                        />
+                      )}
                     </a>
                   ) : (
                     <a className="favicon">
-                      <img
-                        src={
-                          isWishlisted
-                            ? "/assets/img/liked.png"
-                            : "/assets/img/heart.png"
-                        }
-                        alt="wishlist"
-                        onClick={() => addToWishlist(item?._id, variant)}
-                        style={{ cursor: "pointer" }}
-                      />
+                      {isWishlistLoading ? (
+                        <SmallWishlistLoader />
+                      ) : (
+                        <img
+                          src={
+                            isWishlisted
+                              ? "/assets/img/liked.png"
+                              : "/assets/img/heart.png"
+                          }
+                          alt="wishlist"
+                          onClick={() => addToWishlist(item?._id, variant)}
+                          style={{ cursor: "pointer" }}
+                        />
+                      )}
                     </a>
                   )}
                 </div>
                 <div className="productcommandetails">
-                  {/* 🔹 Colors */}
                   {/* 🔹 Colors */}
                   <div className="colorboxes d-flex align-items-center mb-2">
                     {(product?.allCombinations || item?.allCombinations || [])
@@ -386,11 +437,21 @@ const Products = ({ classType, products, loading }) => {
                     className="addtocart"
                     onClick={() => handleAddtoCart(item, variant)}
                     disabled={
-                      !variant || !variant._id || variant?.isAddedInCart || isLoading
+                      !variant || 
+                      !variant._id || 
+                      variant?.isAddedInCart || 
+                      isLoading || 
+                      isAddingToCart
                     }
                   >
-                    <img src="/assets/img/bag.png" alt="bag" />{" "}
-                    {variant?.isAddedInCart ? "ADDED TO CART" : "ADD TO CART"}
+                    {isAddingToCart ? (
+                      <SmallLoader />
+                    ) : (
+                      <>
+                        <img src="/assets/img/bag.png" alt="bag" />{" "}
+                        {variant?.isAddedInCart ? "ADDED TO CART" : "ADD TO CART"}
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
