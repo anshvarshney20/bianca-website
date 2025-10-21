@@ -185,6 +185,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                         </div>
                       ) : (
                         cartProducts.map((item) => {
+                          console.log(item)
                           const pid = item?.productId || {};
                           const productId = item?.productId?._id || "";
                           const vid = item?.variantId || {};
@@ -194,7 +195,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                             "assets/img/cartproduct.png";
                           const name = pid?.name_en || pid?.name_ar || "Product";
                           const sku = pid?.productId || pid?._id || "";
-                          const price = Number(vid?.price ?? pid?.price ?? 0);
+                          const totalPrice = Number(vid?.totalPrice ?? pid?.totalPrice ?? 0);
                           const key = `${pid?._id ?? pid?.productId}-${vid?._id ?? Math.random()}`;
                           const isUpdating =
                             updatingItems[`${item.productId?._id}-${item.variantId?._id}`];
@@ -219,9 +220,9 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                     </Link>
                                     <span>{sku}</span>
                                     <div className="pricecart mb-1">
-                                      $ {formatPrice(price)}{" "}
-                                      {vid?.discountPrice ? (
-                                        <del>$ {formatPrice(vid.discountPrice)}</del>
+                                      $ {formatPrice(totalPrice)}{" "}
+                                      {vid?.price ? (
+                                        <del>$ {formatPrice(vid.price)}</del>
                                       ) : null}
                                     </div>
                                     <div className="deliverytime mb-1">
