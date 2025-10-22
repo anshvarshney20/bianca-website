@@ -88,6 +88,7 @@ const ProductDetails = () => {
 
   const [productData, setProductData] = useState(null); // normalized product object
   const [products, setNewProducts] = useState([]);
+  const [similar,setSimilar] = useState([])
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -211,7 +212,7 @@ const ProductDetails = () => {
   }, [id]);
 
   const getRecommended = useCallback(async () => {
-    const payload = { page: 1, pageSize: 5 };
+    const payload = { page: 1, pageSize: 100 };
     try {
       setLoading(true);
       setError(null);
@@ -229,9 +230,29 @@ const ProductDetails = () => {
     }
   }, []);
 
+   const getSimilar = useCallback(async () => {
+    const payload = { page: 1, pageSize: 100 };
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await callMiddleWare({
+        method: "PATCH",
+        endpoint: "products/getSimilarProducts",
+        data: payload,
+      });
+      setSimilar(response?.results?.products || []);
+    } catch (error) {
+      console.error("New arrivals fetch error:", error?.message);
+      setError(error?.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     getRecommended();
-  }, [getRecommended]);
+    getSimilar()
+  }, [getRecommended,getSimilar]);
 
   // derive list of color options (either attribute or variants combinations)
   const colorOptions = useMemo(() => {
@@ -830,11 +851,11 @@ const ProductDetails = () => {
         <div className="container pb-4">
           <div className="row">
             <div className="col-md-12 mb-4">
-              <div className="similarproducthead">You may also Like</div>
+              <div className="similarproducthead">Similar Products</div>
             </div>
             <div className="col-md-12">
               <div className="row">
-                <Products products={products} loading={loading} classType={"col-small"} />
+                <Products products={similar} loading={loading} classType={"col-small"} />
               </div>
             </div>
           </div>

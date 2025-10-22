@@ -29,7 +29,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
         setSearchQuery("");
         setSearchResults([]);
         setSearchSuggestions([]);
-        setShowSuggestions('');
+        setShowSuggestions(false); // Fixed: Added this line
         setActiveSuggestionIndex(-1);
     };
 
@@ -145,7 +145,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
     const handleSuggestionClick = (suggestion) => {
         const suggestionText = typeof suggestion === 'string' ? suggestion : (suggestion.name_en || suggestion.text || suggestion);
         setSearchQuery(suggestionText);
-        setShowSuggestions(false);
+        setShowSuggestions(false); // Fixed: Ensure suggestions are closed
         setActiveSuggestionIndex(-1);
         // Trigger search immediately when suggestion is clicked
         searchProduct(suggestionText);
@@ -229,59 +229,6 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                 placeholder="Search for products, brands and more"
                                 autoComplete="off"
                             />
-
-                            {/* IntelliSense Suggestions Dropdown */}
-                            {/* {showSuggestions && searchSuggestions.length > 0 && showSearch && (
-                <div className="search-suggestions-dropdown" style={{
-                  position: 'absolute',
-                  top: '100%',
-                  left: 0,
-                  right: 0,
-                  backgroundColor: 'white',
-                  border: '1px solid #ddd',
-                  borderTop: 'none',
-                  borderRadius: '0 0 8px 8px',
-                  boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                  zIndex: 1000,
-                  maxHeight: '300px',
-                  overflowY: 'auto'
-                }}>
-                  {loadingSuggestions ? (
-                    <div style={{ padding: '12px 16px', color: '#666' }}>
-                      <i className="fas fa-spinner fa-spin"></i> Loading suggestions...
-                    </div>
-                  ) : (
-                    searchSuggestions.map((suggestion, index) => {
-                      const suggestionText = typeof suggestion === 'string' 
-                        ? suggestion 
-                        : (suggestion.name_en || suggestion.text || suggestion.title || 'Unknown');
-                      
-                      return (
-                        <div
-                          key={index}
-                          className={`search-suggestion-item ${index === activeSuggestionIndex ? 'active' : ''}`}
-                          style={{
-                            padding: '12px 16px',
-                            cursor: 'pointer',
-                            borderBottom: index < searchSuggestions.length - 1 ? '1px solid #f0f0f0' : 'none',
-                            backgroundColor: index === activeSuggestionIndex ? '#f8f9fa' : 'white',
-                            display: 'flex',
-                            alignItems: 'center',
-                            transition: 'background-color 0.2s'
-                          }}
-                          onClick={() => handleSuggestionClick(suggestion)}
-                          onMouseEnter={() => setActiveSuggestionIndex(index)}
-                        >
-                          <i className="fas fa-search" style={{ marginRight: '12px', color: '#666', fontSize: '14px' }}></i>
-                          <span style={{ fontSize: '14px', color: '#333' }}>
-                            {suggestionText}
-                          </span>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              )} */}
                         </div>
                     </form>
 
@@ -427,7 +374,10 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                                                 <Link
                                                                     className="searchproduct"
                                                                     to={`/product/${item._id}`}
-                                                                    onClick={closeSearch}
+                                                                    onClick={() => {
+                                                                        setShowSuggestions(false); // Fixed: Close suggestions when product is clicked
+                                                                        closeSearch();
+                                                                    }}
                                                                 >
                                                                     <div className="searchproductimgg">
                                                                         <img
