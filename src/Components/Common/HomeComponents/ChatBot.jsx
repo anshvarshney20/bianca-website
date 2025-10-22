@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { addCart, getCart, wishCart, wishListCart } from '../../app/serviceSlices/commonSlice';
 import toast from 'react-hot-toast';
+import { callMiddleWare } from '../../httpServices/webHttpServices';
 
 const Chatbot = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -13,6 +14,7 @@ const Chatbot = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [wishlistStatus, setWishlistStatus] = useState({});
   const dispatch = useDispatch();
+  const [isChatId,setChatId] = useState(null)
   const { profile, isUserLoggedIn } = useSelector((state) => ({
     profile: state?.commonSlice?.profile?.chatId,
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn
@@ -100,7 +102,7 @@ const Chatbot = () => {
     }
   }, []);
 
-    const handleAddToCart = async (product, variant) => {
+  const handleAddToCart = async (product, variant) => {
     if (!variant || !variant._id) {
       toast.error("Please select a variant");
       return;
@@ -122,6 +124,21 @@ const Chatbot = () => {
     }
   };
 
+  const getCounts = async () => {
+    try {
+      const response = await callMiddleWare({
+        method: 'PATCH',
+        endpoint: 'products/getCounts',
+      })
+      setChatId(response?.results?.chatId)
+    } catch (error) {
+      console.log(error?.message)
+    }
+  }
+
+  useEffect(()=>{
+    getCounts()
+  },[])
   // Add to wishlist handler
   const addToWishlist = async (product, variant) => {
     if (!variant || !variant._id) {
@@ -132,7 +149,7 @@ const Chatbot = () => {
     try {
       if (isUserLoggedIn) {
         // Optimistic UI update
-          setWishlistStatus((prev) => ({
+        setWishlistStatus((prev) => ({
           ...prev,
           [variant._id]: !prev[variant._id],
         }));
@@ -182,7 +199,7 @@ const Chatbot = () => {
     const variant = product.variant || {};
     const hasDiscount = variant.discountPrice > 0;
     const finalPrice = hasDiscount ? variant.discountPrice : variant.price;
-console.log(product)
+    console.log(product)
     return (
       <Link to={`/Product/${product._id}`} className="text-decoration-none text-dark">
         <div className="product-card-evee">
@@ -202,11 +219,11 @@ console.log(product)
                 +{product.images.length - 1} more
               </div>
             )} */}
-            <a class="favicon"  onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                addToWishlist(product, variant);
-              }} ><img  src={wishlistStatus[variant._id] ? "/assets/img/liked.png" : "/assets/img/heart.png"}  alt="" /></a>
+            <a class="favicon" onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              addToWishlist(product, variant);
+            }} ><img src={wishlistStatus[variant._id] ? "/assets/img/liked.png" : "/assets/img/heart.png"} alt="" /></a>
           </div>
 
           <div className="product-info">
@@ -259,10 +276,10 @@ console.log(product)
             </div>
 
             <button className="addtocart" onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                 handleAddToCart(product, variant)
-              }}>
+              e.preventDefault();
+              e.stopPropagation();
+              handleAddToCart(product, variant)
+            }}>
               <img src="/assets/img/bag.png" alt="bag" />
               ADD TO CART
             </button>
@@ -394,7 +411,7 @@ console.log(product)
     try {
       // Emit message via socket
       const payload = {
-        chatId: profile,
+        chatId: profile || isChatId,
         message: message,
         // sentBy: "User"
       };
