@@ -5,6 +5,7 @@ import { setScreenState } from "../../app/serviceSlices/commonSlice";
 import { useNavigate } from "react-router-dom";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import toast from "react-hot-toast";
+import { persistor } from "../../app/store";
 
 const Payment = ({ setCoupleApplicable }) => {
   const dispatch = useDispatch();
@@ -17,6 +18,9 @@ const Payment = ({ setCoupleApplicable }) => {
   const addressList = useSelector(
     (state) => state?.commonSlice?.address?.addresses ?? []
   );
+    const {isUserLoggedIn } = useSelector((state) => ({
+      isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+    }));
   const couponApplication = useSelector(
     (state) => state?.commonSlice?.appliedCoupon ?? null
   );
@@ -60,7 +64,7 @@ const Payment = ({ setCoupleApplicable }) => {
     return 0;
   }
 
-  const couponDiscount = couponApplication ? getDiscountValue(couponApplication) :""
+  const couponDiscount = couponApplication ? getDiscountValue(couponApplication) : ""
 
   // Grand total = subtotal - discounts - couponDiscount + tax
   const grandTotal = Number(subtotal - discounts - couponDiscount + tax);
@@ -134,7 +138,7 @@ const Payment = ({ setCoupleApplicable }) => {
         name: defaultAddress?.name || "Customer",
         email: defaultAddress?.email || "",
         phoneNumber: defaultAddress?.phoneNumber || "",
-        
+
         discount: couponDiscount || 0,
         countryCode: defaultAddress?.countryCode || "",
         address: {
@@ -149,44 +153,68 @@ const Payment = ({ setCoupleApplicable }) => {
         // include coupon id if present so backend can reconcile (optional)
         appliedCouponId: couponApplication?._id ?? null,
       };
-
+      const Newpayload = {
+        products: getCartProducts(),
+        giftCardId: "", // if you have gift card logic, include it
+        addressId: addressId,
+        address: paymentData.address,
+        amount: subtotal,
+        paidAmount: discounts,
+        discount: discounts,
+        couponDiscount: couponDiscount,
+        finalAmount: paymentAmount.toFixed(2),
+        paymentMethod: selectedPaymentMethod,
+        appliedCouponId: couponApplication?._id ?? null,
+      };
       const response = await callMiddleWare({
         method: "POST",
         endpoint: "payment/payment",
         data: paymentData,
       });
 
-      if (!response?.error) {
-        // Extract payment link & invoice
-        const paymentLink = response?.results?.checkout?.Data?.InvoiceURL;
-        const invoiceId = response?.results?.checkout?.Data?.InvoiceId;
+      if (paymentAmount > 0) {
+        if (!response?.error) {
+          // Extract payment link & invoice
+          const paymentLink = response?.results?.checkout?.Data?.InvoiceURL;
+          const invoiceId = response?.results?.checkout?.Data?.InvoiceId;
 
-        // Prepare payload for local storage / order creation
-        const payload = {
-          products: getCartProducts(),
-          giftCardId: "", // if you have gift card logic, include it
-          addressId: addressId,
-          address: paymentData.address,
-          amount: subtotal,
-          paidAmount: discounts,
-          discount: discounts,
-          couponDiscount: couponDiscount,
-          finalAmount: paymentAmount.toFixed(2),
-          paymentMethod: selectedPaymentMethod,
-          appliedCouponId: couponApplication?._id ?? null,
-          invoiceId,
-        };
+          // Prepare payload for local storage / order creation
+const payload = {
+        products: getCartProducts(),
+        giftCardId: "", // if you have gift card logic, include it
+        addressId: addressId,
+        address: paymentData.address,
+        amount: subtotal,
+        paidAmount: discounts,
+        discount: discounts,
+        couponDiscount: couponDiscount,
+        finalAmount: paymentAmount.toFixed(2),
+        paymentMethod: selectedPaymentMethod,
+        appliedCouponId: couponApplication?._id ?? null,
+        invoiceId,
+      };
 
-        localStorage.setItem("paymentData", JSON.stringify(payload));
+          localStorage.setItem("paymentData", JSON.stringify(payload));
 
-        if (paymentLink) {
-          // open in same tab as your original code did
-          window.open(paymentLink, "_self");
-          return;
-        } else {
-          // fallback: navigate to a success/checkout page if available
-          toast.success("Payment initiated. Redirecting...");
-          // navigate("/payment/success"); // enable if you have a route
+          if (paymentLink) {
+            // open in same tab as your original code did
+            window.open(paymentLink, "_self");
+            return;
+          } else {
+            // fallback: navigate to a success/checkout page if available
+            toast.success("Payment initiated. Redirecting...");
+            // navigate("/payment/success"); // enable if you have a route
+          }
+        }
+      } else {
+        try {
+          setIsProcessing(true);
+          localStorage.setItem("paymentData", JSON.stringify(Newpayload));
+          navigate('/Payment/Success?type=web')
+        } catch (error) {
+          console.error("Order creation failed:", error);
+        } finally {
+          setIsProcessing(false);
         }
       }
     } catch (err) {

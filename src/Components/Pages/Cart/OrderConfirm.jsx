@@ -125,27 +125,7 @@ const OrderConfirm = () => {
   }, [])
   return (
     <>
-      {/* <div className="payemntstatus padding">
-  <div className="container py-md-5">
-    <div className="row justify-content-center">
-      <div className="col-md-6">
-        <div className="payemntstatusmain">
-          <img src="/assets/img/paymentdone.png" alt />
-          <h2>Order Confirmed</h2>
-          <p>Your order has been successfully confirmed, and our team is now preparing it with utmost care to ensure timely processing and delivery right to your doorstep</p>
-          <div className="row mt-4 justify-content-center">
-            <div className="col-md-auto">
-              <Link to="/" className="authbtns1 px-5 w-auto successButton" onClick={()=>dispatch(setScreenState(''))}>CONTINUE SHOPPING</Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div> */}
-      <PaymentSuccess payment={payment}/>
-
-
+      <PaymentSuccess payment={payment} />
     </>
   )
 }
