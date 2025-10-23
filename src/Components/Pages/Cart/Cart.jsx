@@ -6,6 +6,7 @@ import CartProfile from './CartProfile';
 import Address from './Address';
 import Payment from './Payment';
 import OrderConfirm from './OrderConfirm';
+import { t } from "i18next";
 
 const Cart = () => {
   // FIX: read screenState from commonSlice (was returning the entire store)

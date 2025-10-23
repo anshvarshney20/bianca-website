@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
 import { getCart, getProfile, userLogin, wishCart, wishListCart } from '../../app/serviceSlices/commonSlice';
 import Swal from 'sweetalert2';
+import { t } from "i18next";
 
 const Login = ({ navigateTo }) => {
   const [loading, setLoading] = useState(false);

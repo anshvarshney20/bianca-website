@@ -2,6 +2,7 @@ import React from 'react'
 import Footer from '../../Common/HomeComponents/Footer'
 import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar'
 import Header from '../../Common/HomeComponents/Header'
+import { t } from "i18next";
 
 const MyLoyaltyPoints = () => {
   return (

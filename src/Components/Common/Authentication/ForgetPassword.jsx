@@ -4,6 +4,7 @@ import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import Swal from 'sweetalert2';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
+import { t } from "i18next";
 
 const ForgetPassword = ({ navigateTo, setphoneNumber, setmail, setOtpScreen }) => {
   const [loading, setLoading] = useState(false);
@@ -373,17 +374,17 @@ const ForgetPassword = ({ navigateTo, setphoneNumber, setmail, setOtpScreen }) =
                   <img src="assets/img/loginbanner.png" alt="Login Banner" />
                 </div>
                 <div className="loginform">
-                  <h2>Forgot Password</h2>
+                  <h2>{t('Forgot Password')}</h2>
                   <form className="authform row" onSubmit={handleSubmit(onSubmit)}>
                     {loginMethod === "phone" ? (
                       <div className="col-md-12 form-group mb-4">
-                        <label className="labelinput" htmlFor="phone">Mobile Number</label>
+                        <label className="labelinput" htmlFor="phone">{t('Mobile Number')}</label>
                         <div className="position-relative">
                           <Controller
                             name="phone"
                             control={control}
                             rules={{
-                              required: "Phone number is required",
+                              required: t("Phone number is required"),
                               validate: {
                                 validPhone: value => validatePhoneNumber(value) || "Please enter a valid phone number"
                               }
@@ -397,7 +398,7 @@ const ForgetPassword = ({ navigateTo, setphoneNumber, setmail, setOtpScreen }) =
                                   name: 'phone',
                                   required: true,
                                   autoFocus: false,
-                                  placeholder: 'Enter phone number'
+                                  placeholder: t('Enter phone number')
                                 }}
                                 containerStyle={{
                                   width: '100%',
@@ -434,18 +435,18 @@ const ForgetPassword = ({ navigateTo, setphoneNumber, setmail, setOtpScreen }) =
                       </div>   
                     ) : (
                       <div className="col-md-12 form-group mb-4">
-                        <label className="labelinput">Email Address</label>
+                        <label className="labelinput">{t('Email Address')}</label>
                         <div className="position-relative">
                           <input
                             type="email"
                             className={`form-control ${errors.email ? "is-invalid" : ""}`}
-                            placeholder="Enter your email"
+                            placeholder={t("Enter your email")}
                             autoComplete="off"
                             {...register("email", {
-                              required: "Email is required",
+                              required: t("Email is required"),
                               pattern: {
                                 value: /^\S+@\S+\.\S+$/,
-                                message: "Please enter a valid email address"
+                                message: t("Please enter a valid email address")
                               }
                             })}
                           />
@@ -461,7 +462,7 @@ const ForgetPassword = ({ navigateTo, setphoneNumber, setmail, setOtpScreen }) =
                     )}
                     <div className="col-md-12 form-group mb-4">
                       <a onClick={toggleLoginMethod} className="forgotpassword" style={{cursor: "pointer"}}>
-                        Continue With {loginMethod === "phone" ? "Email" : "Phone"} ?
+                        {t('Continue With')} {loginMethod === "phone" ? t("Email") : t("Phone")} ?
                       </a>
                     </div>
 
@@ -471,12 +472,12 @@ const ForgetPassword = ({ navigateTo, setphoneNumber, setmail, setOtpScreen }) =
                         className="authbtns2" 
                         disabled={loading}
                       >
-                        {loading ? "SENDING..." : "SEND CODE"}
+                        {loading ? t("SENDING...") : t("SEND CODE")}
                       </button>
                     </div>
                     <div className="col-md-12 form-group mb-3 text-center">
                       <div className="donthave">
-                        Remember Password?{" "}
+                        {t('Remember Password?')}{" "}
                         <a 
                           href="#login" 
                           onClick={(e) => {
@@ -485,7 +486,7 @@ const ForgetPassword = ({ navigateTo, setphoneNumber, setmail, setOtpScreen }) =
                           }}
                           style={{cursor: "pointer"}}
                         >
-                          Login
+                          {t('Login')}
                         </a>
                       </div>
                     </div>

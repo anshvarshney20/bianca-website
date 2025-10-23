@@ -4,6 +4,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { callAdminAPI, callMiddleWare } from "../../httpServices/webHttpServices";
 import Swal from "sweetalert2";
+import { t } from "i18next";
 
 // ✅ Yup validation schema
 const schema = yup.object().shape({

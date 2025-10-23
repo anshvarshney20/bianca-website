@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import Footer from '../../Common/HomeComponents/Footer';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import Swal from 'sweetalert2';
+import { t } from "i18next";
 
 const TryOn = () => {
   const { id } = useParams();
@@ -228,7 +229,7 @@ const handleGenerate = async () => {
     return (
       <>
         <Header />
-        <div className="container text-center py-5">Loading product details...</div>
+        <div className="container text-center py-5">{t('Loading product details...')}</div>
         <Footer />
       </>
     );
@@ -238,9 +239,9 @@ const handleGenerate = async () => {
       <>
         <Header />
         <div className="container text-center py-5 text-danger">
-          Error: {error}
+          {t('Error')}: {error}
           <Link to="/" className="authbtns2 mt-3 d-inline-block">
-            Go Back Home
+            {t('Go Back Home')}
           </Link>
         </div>
         <Footer />
@@ -259,9 +260,9 @@ const handleGenerate = async () => {
       <div className="py-3">
         <div className="container">
           <nav className="breadcrumb">
-            <Link to="/">Home</Link>
+            <Link to="/">{t('Home')}</Link>
             <span>/</span>
-            <Link to="/Product">Product</Link>
+            <Link to="/Product">{t('Product')}</Link>
             <span>/</span>
             <span className="active">{product?.categoryId?.[0]?.name_en || 'Product'}</span>
           </nav>
@@ -275,7 +276,7 @@ const handleGenerate = async () => {
             <div className="col-lg-5 tryonleftcol pt-lg-4 mb-4">
               {/* Color Selection */}
               <div className="tryonselectcolor border-bottom pb-4 mb-4">
-                <div className="tryoninnerhead mb-3">Select Color</div>
+                <div className="tryoninnerhead mb-3">{t('Select Color')}</div>
                 {colorAttribute?.values?.length > 0 ? (
                   <div className="d-flex gap-3 flex-wrap">
                     {colorAttribute.values.map((color) => (
@@ -300,14 +301,14 @@ const handleGenerate = async () => {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-muted">No colors available</p>
+                  <p className="text-muted">{t('No colors available')}</p>
                 )}
               </div>
 
               {/* Upload Section */}
               <div className="tryonselectcolor border-bottom">
-                <div className="tryoninnerhead mb-2">Upload Image</div>
-                <label>Upload your image to try on</label>
+                <div className="tryoninnerhead mb-2">{t('Upload Image')}</div>
+                <label>{t('Upload your image to try on')}</label>
                 <div className="uploadboxmain text-center">
                   <input
                     type="file"
@@ -319,7 +320,7 @@ const handleGenerate = async () => {
                   <label htmlFor="uploadfile">
                     <div className="text-center">
                       <img src="/assets/img/upload1.png" alt="Upload" />
-                      <span>Upload Your Image</span>
+                      <span>{t('Upload Your Image')}</span>
                     </div>
                   </label>
                 </div>
@@ -327,7 +328,7 @@ const handleGenerate = async () => {
                 {/* Preview Image Below Upload */}
                 {previewUrl && (
                   <div className="mt-3 text-center">
-                    <div>Preview:</div>
+                    <div>{t('Preview')}:</div>
                     <img
                       src={previewUrl}
                       alt="Preview"
@@ -357,12 +358,12 @@ const handleGenerate = async () => {
                 <p className="text-muted">{product.description_en}</p>
                 {product.brandId && (
                   <p className="brand-info">
-                    <strong>Brand:</strong> {product.brandId.name_en}
+                    <strong>{t('Brand')}:</strong> {product.brandId.name_en}
                   </p>
                 )}
                 {product.variants?.length > 0 && (
                   <div className="price-info">
-                    <strong>Price: </strong>${product.variants[0].price?.toFixed(2) || 'N/A'}
+                    <strong>{t('Price')}: </strong>${product.variants[0].price?.toFixed(2) || 'N/A'}
                   </div>
                 )}
               </div>
@@ -376,9 +377,9 @@ const handleGenerate = async () => {
       {isGenerating ? (
         <div className="text-center py-5">
           <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Generating...</span>
+            <span className="visually-hidden">{t('Generating...')}</span>
           </div>
-          <p className="mt-2">Generating your try-on image...</p>
+          <p className="mt-2">{t('Generating your try-on image...')}</p>
         </div>
       ) : selectedImage ? (
         <img
@@ -409,7 +410,7 @@ const handleGenerate = async () => {
               opacity: 0.5
             }}
           />
-          <p className="mt-2 text-muted">Upload an image and generate to see try-on result</p>
+          <p className="mt-2 text-muted">{t('Upload an image and generate to see try-on result')}</p>
         </div>
       )}
     </div>

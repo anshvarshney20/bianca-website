@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import { t } from "i18next";
 
 export default function PromotionalBanner({ bannerData, loading }) {
     const navigate = useNavigate();

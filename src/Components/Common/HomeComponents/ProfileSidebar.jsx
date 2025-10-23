@@ -4,6 +4,7 @@ import { logoutProfile } from "../../app/serviceSlices/commonSlice";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { persistor } from "../../app/store";
+import { t } from "i18next";
 
 const ProfileSidebar = () => {
   const navigate = useNavigate()

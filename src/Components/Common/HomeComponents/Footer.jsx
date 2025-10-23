@@ -1,3 +1,4 @@
+import { t } from 'i18next'
 import React from 'react'
 import { Link } from 'react-router-dom'
 
@@ -9,8 +10,8 @@ const Footer = () => {
       <div className="row">
         <div className="col-lg-3 col-md-12">
           <div className="footerabout">
-            <h2>Subscribe Our News letter</h2>
-            <p>Stay up to date with Bianca Nera’s latest collection.</p>
+            <h2>{t('Subscribe Our News letter')}</h2>
+            <p>{t('Stay up to date with Bianca Nera’s latest collection.')}</p>
             <div className="emailbox position-relative mb-3">
               <input type="text" placeholder="Enter Email" className="form-control" />
               <button className="btnsubmit"><img src="/assets/img/footerarrow.png" alt /></button>
@@ -30,42 +31,42 @@ const Footer = () => {
         </div>
         <div className="col-lg-3 col-md-4 mb-lg-0 mt-md-4 mt-4 d-lg-flex justify-content-center">
           <div className="footerbox">
-            <h2>Information</h2>
+            <h2>{t('Information')}</h2>
             <ul>
               <li>
-                <Link to={`/Content/${"AboutUs"}`}>About Us</Link>
+                <Link to={`/Content/${"AboutUs"}`}>{t('About Us')}</Link>
               </li>
               <li>
-                <Link to={`/Content/${"TermsAndConditions"}`}>Terms &amp; Conditions</Link>
+                <Link to={`/Content/${"TermsAndConditions"}`}>{t('Terms & Conditions')}</Link>
               </li>
               <li>
-                <Link  to={`/Content/${"PrivacyPolicy"}`}>Privacy Policy</Link>
+                <Link  to={`/Content/${"PrivacyPolicy"}`}>{t('Privacy Policy')}</Link>
               </li>
               <li>
-                <a href="#">Career</a>
+                <a href="#">{t('Career')}</a>
               </li>
             </ul>
           </div>
         </div>
         <div className="col-lg-3 col-md-4 mb-lg-0 mt-md-4 mt-4 d-lg-flex justify-content-center">
           <div className="footerbox">
-            <h2>Customer Service</h2>
+            <h2>{t('Customer Service')}</h2>
             <ul>
               <li>
-                <a href="#">Shipping &amp; Delivery</a>
+                <a href="#">{t('Shipping & Delivery')}</a>
               </li>
               <li>
-                <a href="#">Exchange &amp; Returns</a>
+                <a href="#">{t('Exchange & Returns')}</a>
               </li>
               <li>
-                <a href="#">Payment Methods</a>
+                <a href="#">{t('Payment Methods')}</a>
               </li> 
             </ul>
           </div>
         </div>
         <div className="col-lg-3 col-md-4 mb-lg-0 mt-md-4 mt-4 d-lg-flex justify-content-center">
           <div className="footerbox">
-            <h2>Contact information</h2>
+            <h2>{t('Contact information')}</h2>
             <div className="row align-items-center mb-3">
               <div className="col-md-auto mb-md-0 mb-2">
                 <a className="footericons" href="javascript:;">
@@ -73,7 +74,7 @@ const Footer = () => {
                 </a>
               </div>
               <div className="col ps-md-0">
-                <a className="infofooter" href>Call : +965 9800 6633</a>
+                <a className="infofooter" href>{t('Call')} : +965 9800 6633</a>
               </div>
             </div>
             <div className="row align-items-center mb-md-3">
@@ -93,7 +94,7 @@ const Footer = () => {
   </div>
   <div className="copyright">
     <div className="container">
-      <p>All Rights Reserved - Copyright 2024 TM Fashion Group Company for General Trading</p>
+      <p>{t('All Rights Reserved - Copyright 2024 TM Fashion Group Company for General Trading')}</p>
     </div>
   </div>
 </>

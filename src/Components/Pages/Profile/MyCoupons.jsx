@@ -3,6 +3,7 @@ import Header from '../../Common/HomeComponents/Header'
 import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar'
 import Footer from '../../Common/HomeComponents/Footer'
 import { callMiddleWare } from '../../httpServices/webHttpServices'
+import { t } from "i18next";
 
 const MyCoupons = () => {
   const [coupons, setCoupons] = useState([])
@@ -81,7 +82,7 @@ const MyCoupons = () => {
                 <div className="row mb-md-4 mb-2 align-items-center">
                   <div className="col">
                     <div className="profileheadings">
-                      <h2>My Coupons</h2>
+                      <h2>{t('My Coupons')}</h2>
                     </div>
                   </div>
                   <div className="col-md-auto mt-md-0 mt-2 proflebtns">
@@ -91,7 +92,7 @@ const MyCoupons = () => {
                           <input 
                             type="search" 
                             className="form-control" 
-                            placeholder="Search coupons..." 
+                            placeholder={t("Search coupons...")} 
                             value={searchTerm}
                             onChange={handleSearch}
                           />
@@ -142,11 +143,11 @@ const MyCoupons = () => {
                 
                 {filteredCoupons.length === 0 ? (
                   <div className="text-center py-5">
-                    <h4>No coupons found</h4>
+                    <h4>{t('No coupons found')}</h4>
                     <p className="text-muted">
                       {coupons.length === 0 
-                        ? "You don't have any coupons yet." 
-                        : "Try adjusting your search or filter criteria."}
+                        ? t("You don't have any coupons yet.") 
+                        : t("Try adjusting your search or filter criteria.")}
                     </p>
                   </div>
                 ) : (
@@ -172,7 +173,7 @@ const MyCoupons = () => {
                                 onClick={() => copyCouponCode(coupon.name)}
                                 disabled={!coupon.isValid}
                               >
-                                {coupon.isValid ? 'Copy' : 'Expired'}
+                                {coupon.isValid ? t('Copy') : t('Expired')}
                               </button>
                             </div>
                           </div>
@@ -180,13 +181,13 @@ const MyCoupons = () => {
                             <p>{coupon.description_en}</p>
                             <div className="coupon-validity">
                               <small>
-                                Valid: {formatDate(coupon.valid_from)} - {formatDate(coupon.valid_till)}
+                                {t('Valid')}: {formatDate(coupon.valid_from)} - {formatDate(coupon.valid_till)}
                               </small>
                             </div>
                             {coupon.limit && (
                               <div className="coupon-usage">
                                 <small>
-                                  {coupon.used} of {coupon.limit} used
+                                  {coupon.used} {t('of')} {coupon.limit} {t('used')}
                                 </small>
                               </div>
                             )}

@@ -7,6 +7,7 @@ import 'react-phone-input-2/lib/style.css';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import Swal from 'sweetalert2';
 import { Link, useLocation } from 'react-router-dom';
+import { t } from "i18next";
 
 const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
   const [showPassword, setShowPassword] = useState(false);

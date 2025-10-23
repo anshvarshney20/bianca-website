@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Products from "../Products/Products";
+import { t } from "i18next";
 
 const TrendingProduct = ({ products, loading }) => {
   // Handle the nested API response structure
@@ -36,11 +37,11 @@ const TrendingProduct = ({ products, loading }) => {
           <div className="col-md-12 mb-4">
             <div className="row align-items-center">
               <div className="col">
-                <div className="commanhead">Trending Products</div>
+                <div className="commanhead">{t('Trending Products')}</div>
               </div>
               <div className="col-auto">
                 <Link to="/Product/All/Trending-Products" className="seeallbtn">
-                  See all <img src="assets/img/seeall.png" alt="See all products" />
+                  {t('See all')} <img src="assets/img/seeall.png" alt="See all products" />
                 </Link>
               </div>
             </div>

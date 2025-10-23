@@ -4,6 +4,7 @@ import Footer from "./HomeComponents/Footer";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { callMiddleWare } from "../httpServices/webHttpServices";
 import Products from "../Pages/Products/Products";
+import { t } from "i18next";
 
 const BASE_URL = process.env.REACT_APP_BASE_URL || ""; // update your base URL if needed
 

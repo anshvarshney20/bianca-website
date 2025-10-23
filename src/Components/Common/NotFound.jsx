@@ -2,6 +2,7 @@ import React from 'react'
 import Header from './HomeComponents/Header'
 import Footer from './HomeComponents/Footer'
 import { Link } from 'react-router-dom'
+import { t } from "i18next";
 
 const NotFound = () => {
   return (

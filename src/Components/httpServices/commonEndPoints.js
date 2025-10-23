@@ -1,6 +1,7 @@
 // api/web.js
 
 import {callMiddleWare } from "./webHttpServices";
+import { t } from "i18next";
 
 // export const authAdmin = ({
 //   method,

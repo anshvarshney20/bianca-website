@@ -7,6 +7,7 @@ import { callMiddleWare } from '../../httpServices/webHttpServices'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import toast from 'react-hot-toast'
+import { t } from "i18next";
 
 const CarreerDetails = () => {
     const { id } = useParams()

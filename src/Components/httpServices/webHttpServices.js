@@ -4,6 +4,7 @@ import { getDeviceId } from "./deviceId";
 
 import { setUserAuthentication } from "../app/serviceSlices/commonSlice";
 import { store } from "../app/store";
+import { t } from "i18next";
 
 const BASE_URL = process.env.REACT_APP_API_URL;
 

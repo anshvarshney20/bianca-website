@@ -1,3 +1,4 @@
+import { t } from "i18next";
 // utils/reduxHelpers.js
 export const addAsyncThunkHandlers = (builder, thunk, stateKey, onFulfilled) => {
   builder

@@ -5,6 +5,7 @@ import ProfileSidebar from './HomeComponents/ProfileSidebar'
 import { useSelector } from 'react-redux'
 import { useParams } from 'react-router-dom'
 import { callMiddleWare } from '../httpServices/webHttpServices'
+import { t } from "i18next";
 
 const ContentManagement = () => {
   const { isUserLoggedIn } = useSelector((state) => ({

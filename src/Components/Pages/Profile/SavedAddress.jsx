@@ -9,6 +9,7 @@ import { useForm, Controller } from "react-hook-form";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import { t } from "i18next";
 
 const SavedAddress = () => {
   const dispatch = useDispatch();
@@ -58,11 +59,11 @@ const SavedAddress = () => {
         const parsedNumber = parsePhoneNumberFromString(`+${data.phone}`);
 
         if (!parsedNumber || !parsedNumber.isValid()) {
-          throw new Error("Invalid phone number format.");
+          throw new Error(t("Invalid phone number format."));
         }
 
         if (!allowedCountries.includes(parsedNumber.country.toLowerCase())) {
-          throw new Error("Phone number from this country is not allowed.");
+          throw new Error(t("Phone number from this country is not allowed."));
         }
 
         const addressData = {
@@ -88,11 +89,11 @@ const SavedAddress = () => {
           throw new Error(
             response.error.message ||
               response.error ||
-              "Failed to save address"
+              t("Failed to save address")
           );
         }
 
-        toast.success(response?.message || "Address saved successfully");
+        toast.success(response?.message || t("Address saved successfully"));
         reset();
         dispatch(getAddress());
         setCrud(false);
@@ -105,14 +106,14 @@ const SavedAddress = () => {
         bootstrapModal?.hide();
       } catch (error) {
         console.error("Save address error:", error);
-        toast.error(error?.message || "Failed to save address");
+        toast.error(error?.message || t("Failed to save address"));
       }
     },
     [crud, reset, dispatch, allowedCountries]
   );
 
   const removeAddress = async (id) => {
-    if (window.confirm("Are you sure you want to delete this address?")) {
+    if (window.confirm(t("Are you sure you want to delete this address?"))) {
       try {
         const response = await callMiddleWare({
           method: "delete",
@@ -121,10 +122,10 @@ const SavedAddress = () => {
         });
         if (!response?.error) {
           dispatch(getAddress());
-          toast.success(response?.message || "Address deleted successfully");
+          toast.success(response?.message || t("Address deleted successfully"));
         }
       } catch (error) {
-        toast.error("Failed to delete address");
+        toast.error(t("Failed to delete address"));
       }
     }
   };
@@ -138,11 +139,11 @@ const SavedAddress = () => {
       });
 
       if (!response?.error) {
-        toast.success("Default address set successfully!");
+        toast.success(t("Default address set successfully!"));
         dispatch(getAddress());
       }
     } catch (error) {
-      toast.error("Failed to set default address");
+      toast.error(t("Failed to set default address"));
     }
   };
 
@@ -186,8 +187,8 @@ const SavedAddress = () => {
                 <div className="row mb-4 align-items-center">
                   <div className="col">
                     <div className="profileheadings">
-                      <h2>My Saved Address</h2>
-                      <p>Access and manage all your saved addresses easily in one place for quick and hassle-free use.</p>
+                      <h2>{t("My Saved Address")}</h2>
+                      <p>{t("Access and manage all your saved addresses easily in one place for quick and hassle-free use.")}</p>
                     </div>
                   </div>
                   <div className="col-md-auto mt-md-0 mt-2 proflebtns">
@@ -198,7 +199,7 @@ const SavedAddress = () => {
                       href="javascript:void(0)"
                       onClick={handleAddNewAddress}
                     >
-                      ADD NEW
+                      {t("ADD NEW")}
                     </a>
                   </div>
                 </div>
@@ -224,7 +225,7 @@ const SavedAddress = () => {
                               onChange={() => makeDefaultAddress(item._id)}
                             />
                             <label htmlFor={item._id}>
-                              {item.type} {item.isDefault && <span className="badge bg-success ms-2">Default</span>}
+                              {item.type} {item.isDefault && <span className="badge bg-success ms-2">{t("Default")}</span>}
                             </label>
                           </div>
                           <div className="deliveryaddressinner mb-3">
@@ -233,7 +234,7 @@ const SavedAddress = () => {
                               {item.address}, {item.city} - {item.zipCode}
                             </div>
                             <div className="addressphone">
-                              Phone: <a href={`tel:${item.countryCode}${item.phoneNumber}`}>
+                              {t("Phone")}: <a href={`tel:${item.countryCode}${item.phoneNumber}`}>
                                 {item.countryCode} {item.phoneNumber}
                               </a>
                             </div>
@@ -248,7 +249,7 @@ const SavedAddress = () => {
                                   data-bs-target="#editaddress"
                                   onClick={() => handleEditAddress(item)}
                                 >
-                                  Edit
+                                  {t("Edit")}
                                 </a>
                               </div>
                               <div className="col-6">
@@ -257,7 +258,7 @@ const SavedAddress = () => {
                                   href="javascript:;"
                                   onClick={() => removeAddress(item._id)}
                                 >
-                                  Delete
+                                  {t("Delete")}
                                 </a>
                               </div>
                             </div>
@@ -269,8 +270,8 @@ const SavedAddress = () => {
                     <div className="col-md-12">
                       <div className="text-center py-5">
                         {/* <img src="/assets/img/no-address.png" alt="No addresses" className="mb-3" style={{opacity: 0.5, width: '80px'}} /> */}
-                        <h5>No Saved Addresses</h5>
-                        <p className="text-muted">You haven't saved any addresses yet. Add your first address to get started.</p>
+                        <h5>{t("No Saved Addresses")}</h5>
+                        <p className="text-muted">{t("You haven't saved any addresses yet. Add your first address to get started.")}</p>
                         {/* <a 
                           className="authbtns2" 
                           data-bs-toggle="modal" 
@@ -278,7 +279,7 @@ const SavedAddress = () => {
                           href="javascript:void(0)"
                           onClick={handleAddNewAddress}
                         >
-                          Add Your First Address
+                          {t("Add Your First Address")}
                         </a> */}
                       </div>
                     </div>
@@ -295,33 +296,33 @@ const SavedAddress = () => {
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
             <div className="modal-body position-relative">
-              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label={t("Close")} />
               <div className="row">
                 <div className="col-md-12 mb-4">
                   <div className="modalhead text-center">
-                    <h2>Add New Address</h2>
-                    <p>Submit your address details to save for future use.</p>
+                    <h2>{t("Add New Address")}</h2>
+                    <p>{t("Submit your address details to save for future use.")}</p>
                   </div>
                 </div>
                 <div className="col-md-12 mb-3">
                   <form className="authform row mx-0" onSubmit={handleSubmit(onSubmit)}>
                     {/* Full Name */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Full Name*</label>
+                      <label className="labelinput">{t("Full Name*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="fullName"
                           control={control}
                           rules={{ 
-                            required: "Full name is required",
-                            minLength: { value: 2, message: "Name must be at least 2 characters" }
+                            required: t("Full name is required"),
+                            minLength: { value: 2, message: t("Name must be at least 2 characters") }
                           }}
                           render={({ field }) => (
                             <input
                               {...field}
                               type="text"
                               className={`form-control px-3 ${errors.fullName ? 'is-invalid' : ''}`}
-                              placeholder="Enter your full name"
+                              placeholder={t("Enter your full name")}
                             />
                           )}
                         />
@@ -333,23 +334,23 @@ const SavedAddress = () => {
 
                     {/* Phone Number */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Phone Number*</label>
+                      <label className="labelinput">{t("Phone Number*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="phone"
                           control={control}
                           rules={{ 
-                            required: "Phone number is required",
+                            required: t("Phone number is required"),
                             validate: (value) => {
                               if (!value || value.length < 10) {
-                                return "Please enter a valid phone number";
+                                return t("Please enter a valid phone number");
                               }
                               const parsed = parsePhoneNumberFromString(`+${value}`);
                               if (!parsed || !parsed.isValid()) {
-                                return "Please enter a valid phone number";
+                                return t("Please enter a valid phone number");
                               }
                               if (!allowedCountries.includes(parsed.country.toLowerCase())) {
-                                return "Phone number from this country is not allowed";
+                                return t("Phone number from this country is not allowed");
                               }
                               return true;
                             }
@@ -373,7 +374,7 @@ const SavedAddress = () => {
                                 borderRadius: '0.375rem 0 0 0.375rem'
                               }}
                               dropdownStyle={{ maxHeight: '150px' }}
-                              placeholder="Enter phone number"
+                              placeholder={t("Enter phone number")}
                             />
                           )}
                         />
@@ -385,20 +386,20 @@ const SavedAddress = () => {
 
                     {/* Address */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Address*</label>
+                      <label className="labelinput">{t("Address*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="address"
                           control={control}
                           rules={{ 
-                            required: "Address is required",
-                            minLength: { value: 10, message: "Address must be at least 10 characters" }
+                            required: t("Address is required"),
+                            minLength: { value: 10, message: t("Address must be at least 10 characters") }
                           }}
                           render={({ field }) => (
                             <textarea
                               {...field}
                               className={`form-control px-3 ${errors.address ? 'is-invalid' : ''}`}
-                              placeholder="House no. Building, Street, Area"
+                              placeholder={t("House no. Building, Street, Area")}
                               rows="3"
                             />
                           )}
@@ -411,21 +412,21 @@ const SavedAddress = () => {
 
                     {/* City and Zip */}
                     <div className="col-md-6 form-group mb-3">
-                      <label className="labelinput">City*</label>
+                      <label className="labelinput">{t("City*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="city"
                           control={control}
                           rules={{ 
-                            required: "City is required",
-                            minLength: { value: 2, message: "City must be at least 2 characters" }
+                            required: t("City is required"),
+                            minLength: { value: 2, message: t("City must be at least 2 characters") }
                           }}
                           render={({ field }) => (
                             <input
                               {...field}
                               type="text"
                               className={`form-control px-3 ${errors.city ? 'is-invalid' : ''}`}
-                              placeholder="Enter city"
+                              placeholder={t("Enter city")}
                             />
                           )}
                         />
@@ -436,16 +437,16 @@ const SavedAddress = () => {
                     </div>
 
                     <div className="col-md-6 form-group mb-3">
-                      <label className="labelinput">Zip Code*</label>
+                      <label className="labelinput">{t("Zip Code*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="zipCode"
                           control={control}
                           rules={{ 
-                            required: "Zip code is required",
+                            required: t("Zip code is required"),
                             pattern: {
                               value: /^[0-9]{4,10}$/,
-                              message: "Please enter a valid zip code (4-10 digits)"
+                              message: t("Please enter a valid zip code (4-10 digits)")
                             }
                           }}
                           render={({ field }) => (
@@ -453,7 +454,7 @@ const SavedAddress = () => {
                               {...field}
                               type="text"
                               className={`form-control px-3 ${errors.zipCode ? 'is-invalid' : ''}`}
-                              placeholder="Enter zip code"
+                              placeholder={t("Enter zip code")}
                             />
                           )}
                         />
@@ -465,11 +466,11 @@ const SavedAddress = () => {
 
                     {/* Address Type */}
                     <div className="col-md-12 form-group mb-4">
-                      <label className="labelinput">Address Type*</label>
+                      <label className="labelinput">{t("Address Type*")}</label>
                       <Controller
                         name="addressType"
                         control={control}
-                        rules={{ required: "Please select address type" }}
+                        rules={{ required: t("Please select address type") }}
                         render={({ field }) => (
                           <div className="row">
                             <div className="col-md-4 position-relative mb-2">
@@ -482,7 +483,7 @@ const SavedAddress = () => {
                                   checked={field.value === "Home"}
                                   className="d-none"
                                 />
-                                <label htmlFor="home_add">Home</label>
+                                <label htmlFor="home_add">{t("Home")}</label>
                               </div>
                             </div>
                             <div className="col-md-4 position-relative mb-2">
@@ -495,7 +496,7 @@ const SavedAddress = () => {
                                   checked={field.value === "Office"}
                                   className="d-none"
                                 />
-                                <label htmlFor="office_add">Office</label>
+                                <label htmlFor="office_add">{t("Office")}</label>
                               </div>
                             </div>
                             <div className="col-md-4 position-relative">
@@ -508,7 +509,7 @@ const SavedAddress = () => {
                                   checked={field.value === "Other"}
                                   className="d-none"
                                 />
-                                <label htmlFor="other_add">Other</label>
+                                <label htmlFor="other_add">{t("Other")}</label>
                               </div>
                             </div>
                           </div>
@@ -529,12 +530,12 @@ const SavedAddress = () => {
                             data-bs-dismiss="modal"
                             onClick={() => reset()}
                           >
-                            CANCEL
+                            {t("CANCEL")}
                           </button>
                         </div>
                         <div className="col-md-3">
                           <button type="submit" className="authbtns2">
-                            SAVE
+                            {t("SAVE")}
                           </button>
                         </div>
                       </div>
@@ -552,12 +553,12 @@ const SavedAddress = () => {
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
             <div className="modal-body position-relative">
-              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label={t("Close")} />
               <div className="row">
                 <div className="col-md-12 mb-4">
                   <div className="modalhead text-center">
-                    <h2>Edit Address</h2>
-                    <p>Update your address details to keep them current.</p>
+                    <h2>{t("Edit Address")}</h2>
+                    <p>{t("Update your address details to keep them current.")}</p>
                   </div>
                 </div>
                 <div className="col-md-12 mb-3">
@@ -565,21 +566,21 @@ const SavedAddress = () => {
                     {/* Same form fields as Add Address Modal */}
                     {/* Full Name */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Full Name*</label>
+                      <label className="labelinput">{t("Full Name*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="fullName"
                           control={control}
                           rules={{ 
-                            required: "Full name is required",
-                            minLength: { value: 2, message: "Name must be at least 2 characters" }
+                            required: t("Full name is required"),
+                            minLength: { value: 2, message: t("Name must be at least 2 characters") }
                           }}
                           render={({ field }) => (
                             <input
                               {...field}
                               type="text"
                               className={`form-control px-3 ${errors.fullName ? 'is-invalid' : ''}`}
-                              placeholder="Enter your full name"
+                              placeholder={t("Enter your full name")}
                             />
                           )}
                         />
@@ -591,23 +592,23 @@ const SavedAddress = () => {
 
                     {/* Phone Number */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Phone Number*</label>
+                      <label className="labelinput">{t("Phone Number*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="phone"
                           control={control}
                           rules={{ 
-                            required: "Phone number is required",
+                            required: t("Phone number is required"),
                             validate: (value) => {
                               if (!value || value.length < 10) {
-                                return "Please enter a valid phone number";
+                                return t("Please enter a valid phone number");
                               }
                               const parsed = parsePhoneNumberFromString(`+${value}`);
                               if (!parsed || !parsed.isValid()) {
-                                return "Please enter a valid phone number";
+                                return t("Please enter a valid phone number");
                               }
                               if (!allowedCountries.includes(parsed.country.toLowerCase())) {
-                                return "Phone number from this country is not allowed";
+                                return t("Phone number from this country is not allowed");
                               }
                               return true;
                             }
@@ -631,7 +632,7 @@ const SavedAddress = () => {
                                 borderRadius: '0.375rem 0 0 0.375rem'
                               }}
                               dropdownStyle={{ maxHeight: '150px' }}
-                              placeholder="Enter phone number"
+                              placeholder={t("Enter phone number")}
                             />
                           )}
                         />
@@ -643,20 +644,20 @@ const SavedAddress = () => {
 
                     {/* Address */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Address*</label>
+                      <label className="labelinput">{t("Address*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="address"
                           control={control}
                           rules={{ 
-                            required: "Address is required",
-                            minLength: { value: 10, message: "Address must be at least 10 characters" }
+                            required: t("Address is required"),
+                            minLength: { value: 10, message: t("Address must be at least 10 characters") }
                           }}
                           render={({ field }) => (
                             <textarea
                               {...field}
                               className={`form-control px-3 ${errors.address ? 'is-invalid' : ''}`}
-                              placeholder="House no. Building, Street, Area"
+                              placeholder={t("House no. Building, Street, Area")}
                               rows="3"
                             />
                           )}
@@ -669,21 +670,21 @@ const SavedAddress = () => {
 
                     {/* City and Zip */}
                     <div className="col-md-6 form-group mb-3">
-                      <label className="labelinput">City*</label>
+                      <label className="labelinput">{t("City*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="city"
                           control={control}
                           rules={{ 
-                            required: "City is required",
-                            minLength: { value: 2, message: "City must be at least 2 characters" }
+                            required: t("City is required"),
+                            minLength: { value: 2, message: t("City must be at least 2 characters") }
                           }}
                           render={({ field }) => (
                             <input
                               {...field}
                               type="text"
                               className={`form-control px-3 ${errors.city ? 'is-invalid' : ''}`}
-                              placeholder="Enter city"
+                              placeholder={t("Enter city")}
                             />
                           )}
                         />
@@ -694,16 +695,16 @@ const SavedAddress = () => {
                     </div>
 
                     <div className="col-md-6 form-group mb-3">
-                      <label className="labelinput">Zip Code*</label>
+                      <label className="labelinput">{t("Zip Code*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="zipCode"
                           control={control}
                           rules={{ 
-                            required: "Zip code is required",
+                            required: t("Zip code is required"),
                             pattern: {
                               value: /^[0-9]{4,10}$/,
-                              message: "Please enter a valid zip code (4-10 digits)"
+                              message: t("Please enter a valid zip code (4-10 digits)")
                             }
                           }}
                           render={({ field }) => (
@@ -711,7 +712,7 @@ const SavedAddress = () => {
                               {...field}
                               type="text"
                               className={`form-control px-3 ${errors.zipCode ? 'is-invalid' : ''}`}
-                              placeholder="Enter zip code"
+                              placeholder={t("Enter zip code")}
                             />
                           )}
                         />
@@ -723,11 +724,11 @@ const SavedAddress = () => {
 
                     {/* Address Type */}
                     <div className="col-md-12 form-group mb-4">
-                      <label className="labelinput">Address Type*</label>
+                      <label className="labelinput">{t("Address Type*")}</label>
                       <Controller
                         name="addressType"
                         control={control}
-                        rules={{ required: "Please select address type" }}
+                        rules={{ required: t("Please select address type") }}
                         render={({ field }) => (
                           <div className="row">
                             <div className="col-md-4 position-relative mb-2">
@@ -740,7 +741,7 @@ const SavedAddress = () => {
                                   checked={field.value === "Home"}
                                   className="d-none"
                                 />
-                                <label htmlFor="home_edit">Home</label>
+                                <label htmlFor="home_edit">{t("Home")}</label>
                               </div>
                             </div>
                             <div className="col-md-4 position-relative mb-2">
@@ -753,7 +754,7 @@ const SavedAddress = () => {
                                   checked={field.value === "Office"}
                                   className="d-none"
                                 />
-                                <label htmlFor="office_edit">Office</label>
+                                <label htmlFor="office_edit">{t("Office")}</label>
                               </div>
                             </div>
                             <div className="col-md-4 position-relative">
@@ -766,7 +767,7 @@ const SavedAddress = () => {
                                   checked={field.value === "Other"}
                                   className="d-none"
                                 />
-                                <label htmlFor="other_edit">Other</label>
+                                <label htmlFor="other_edit">{t("Other")}</label>
                               </div>
                             </div>
                           </div>
@@ -787,12 +788,12 @@ const SavedAddress = () => {
                             data-bs-dismiss="modal"
                             onClick={() => reset()}
                           >
-                            CANCEL
+                            {t("CANCEL")}
                           </button>
                         </div>
                         <div className="col-md-3">
                           <button type="submit" className="authbtns2">
-                            UPDATE
+                            {t("UPDATE")}
                           </button>
                         </div>
                       </div>

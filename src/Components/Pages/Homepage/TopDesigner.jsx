@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { t } from "i18next";
 
 const TopDesigner = ({ fashionData, loading }) => {
   return (
@@ -8,7 +9,7 @@ const TopDesigner = ({ fashionData, loading }) => {
         <div className="container">
           <div className="row">
             <div className="col-md-12 mb-4 text-center">
-              <div className="commanhead">Top Designer</div>
+              <div className="commanhead">{t('Top Designer')}</div>
             </div>
             <div className="col-md-12">
               <div className="row justify-content-center">

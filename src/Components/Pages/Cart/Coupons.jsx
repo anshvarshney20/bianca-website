@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { t } from "i18next";
 import {
   setAppliedCoupon,
   setScreenState,
@@ -154,14 +155,14 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
         <div className="samedesignborder mb-3">
           <div className="row">
             <div className="col-md-12 mb-3 d-flex align-items-center justify-content-between">
-              <div className="couponhead">Select Coupons</div>
+              <div className="couponhead">{t('Select Coupons')}</div>
               <a
                 className="allcoupon"
                 data-bs-toggle="modal"
                 data-bs-target="#coupon"
                 href="#"
               >
-                All Coupons <img src="assets/img/couponarrow.png" alt="" />
+                {t('All Coupons')} <img src="assets/img/couponarrow.png" alt="" />
               </a>
             </div>
             <div className="col-md-12">
@@ -169,7 +170,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                 <div className="applied-coupon-info mb-3 p-3 bg-light rounded">
                   <div className="d-flex justify-content-between align-items-center">
                     <div>
-                      <strong>Applied Coupon: </strong>
+                      <strong>{t('Applied Coupon')}: </strong>
                       {couponApplication?.name}
                       <br />
                       <small className="text-success">
@@ -180,7 +181,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                       className="btn btn-sm btn-outline-danger"
                       onClick={handleRemoveCoupon}
                     >
-                      Remove
+                      {t('Remove')}
                     </button>
                   </div>
                 </div>
@@ -189,7 +190,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                 data-bs-target="#coupon">
                 <div className="col d-flex align-items-center">
                   <img src="assets/img/coupon.png" alt="" />
-                  <span>Apply Coupons</span>
+                  <span>{t('Apply Coupons')}</span>
                 </div>
                 <div className="col-auto">
                   <img src="assets/img/arroww.png" alt="" />
@@ -210,7 +211,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                 <div className="cartproductbox">
                   <div className="row">
                     <div className="col-12">
-                      <div className="text-center py-4">Your cart is empty.</div>
+                      <div className="text-center py-4">{t('Your cart is empty.')}</div>
                     </div>
                   </div>
                 </div>
@@ -247,7 +248,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                               $ {formatPrice(price)} {vid?.discountPrice ? <del>$ {formatPrice(vid.discountPrice)}</del> : null}
                             </div>
                             <div className="deliverytime mb-1">
-                              <img src="assets/img/cartvan.png" alt="delivery" /> 18-25 days delivery
+                              <img src="assets/img/cartvan.png" alt="delivery" /> 18-25 {t('days delivery')}
                             </div>
 
                             <div className="row mt-2">
@@ -256,7 +257,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                                   <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
                                     <div className="cartselect">
                                       <div className="simpleBox" aria-label="Default select example" defaultValue={vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || ''} disabled>
-                                        Size : {vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}
+                                        {t('Size')} : {vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}
                                         {/* Keep static options as placeholder — wiring change handlers is optional */}
 
                                       </div>
@@ -269,7 +270,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                               <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
                                 <div className="cartselect">
                                   <div className="simpleBox" aria-label="Default select example" disabled>
-                                    Quantity : {String(qty)}
+                                    {t('Quantity')} : {String(qty)}
                                   </div>
                                 </div>
                               </div>

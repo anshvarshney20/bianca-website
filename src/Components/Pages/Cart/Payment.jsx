@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import toast from "react-hot-toast";
 import { persistor } from "../../app/store";
+import { t } from "i18next";
 
 const Payment = ({ setCoupleApplicable }) => {
   const dispatch = useDispatch();
@@ -243,7 +244,7 @@ const payload = {
                 <div className="row align-items-center">
                   <div className="col">
                     <div className="deliverto">
-                      Deliver to: <span>{defaultAddress?.name}</span>
+                      {t('Deliver to')}: <span>{defaultAddress?.name}</span>
                     </div>
                     <div className="delivertoaddress">
                       {defaultAddress?.address}, {defaultAddress?.city}{" "}
@@ -256,18 +257,18 @@ const payload = {
                       onClick={() => dispatch(setScreenState("Address"))}
                       disabled={isProcessing}
                     >
-                      Change Address
+                      {t('Change Address')}
                     </button>
                   </div>
                 </div>
               ) : (
                 <div className="p-3 text-center">
-                  <p>No delivery address selected</p>
+                  <p>{t('No delivery address selected')}</p>
                   <button
                     className="authbtns2"
                     onClick={() => dispatch(setScreenState("Address"))}
                   >
-                    Add Address
+                    {t('Add Address')}
                   </button>
                 </div>
               )}
@@ -277,7 +278,7 @@ const payload = {
 
             <div className="samedesignborder mb-3">
               <div className="loginform p-0">
-                <h2>Make Payment</h2>
+                <h2>{t('Make Payment')}</h2>
                 <div className="payemntstabs">
                   <div className="tab-content mt-3" id="nav-tabContent">
                     <div>
@@ -288,15 +289,15 @@ const payload = {
                         >
                           <div className="col-12 mb-3">
                             <div className="order-summary">
-                              <h6>Order Summary</h6>
+                              <h6>{t('Order Summary')}</h6>
                               <div className="d-flex justify-content-between">
-                                <span>Sub Total :</span>
+                                <span>{t('Sub Total')} :</span>
                                 <span>${formatPrice(subtotal)}</span>
                               </div>
 
                               {discounts > 0 && (
                                 <div className="d-flex justify-content-between">
-                                  <span>Discount :</span>
+                                  <span>{t('Discount')} :</span>
                                   <span className="text-success">
                                     -${formatPrice(discounts)}
                                   </span>
@@ -306,7 +307,7 @@ const payload = {
                               {
                                 couponDiscount && (
                                   <div className="d-flex justify-content-between">
-                                    <span>Coupon Discount :</span>
+                                    <span>{t('Coupon Discount')} :</span>
                                     <span className="text-success">
                                       -${formatPrice(couponDiscount)}
                                     </span>
@@ -322,7 +323,7 @@ const payload = {
 
                               <hr />
                               <div className="d-flex justify-content-between fw-bold">
-                                <span>Total Amount:</span>
+                                <span>{t('Total Amount')}:</span>
                                 <span>
                                   ${formatPrice(grandTotal >= 0 ? grandTotal : 0)}
                                 </span>
@@ -347,7 +348,7 @@ const payload = {
                                     role="status"
                                     aria-hidden="true"
                                   ></span>
-                                  Processing...
+                                  {t('Processing...')}
                                 </>
                               ) : (
                                 `Proceed To Pay $${formatPrice(

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Products from "../Products/Products";
+import { t } from "i18next";
 
 const BestSellingProduct = ({ products, loading }) => {
   // Get first 3 products or empty array if none
@@ -13,11 +14,11 @@ const BestSellingProduct = ({ products, loading }) => {
           <div className="col-md-12 mb-4">
             <div className="row align-items-center">
               <div className="col">
-                <div className="commanhead">Best Selling Products</div>
+                <div className="commanhead">{t('Best Selling Products')}</div>
               </div>
               <div className="col-auto">
                 <Link to="/Product/All/Best-Selling-Products" className="seeallbtn">
-                  See all <img src="assets/img/seeall.png" alt="See all" />
+                  {t('See all')} <img src="assets/img/seeall.png" alt="See all" />
                 </Link>
               </div>
             </div>

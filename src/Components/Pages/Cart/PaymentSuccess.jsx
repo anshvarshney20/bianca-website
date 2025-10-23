@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { t } from "i18next";
 
 const PaymentSuccess = ({ payment }) => {
   const location = useLocation();
@@ -37,16 +38,14 @@ const PaymentSuccess = ({ payment }) => {
             <div className="col-md-6">
               <div className="paymentstatusmain text-center">
                 <img src="/assets/img/paymentdone.png" alt="Order Confirmed" />
-                <h2>Order Confirmed</h2>
+                <h2>{t('Order Confirme')}d</h2>
                 <p>
-                  Your order has been successfully confirmed! Our team is
-                  preparing it for dispatch. You can track your order anytime
-                  from your dashboard.
+                  {t('Your order has been successfully confirmed! Our team is preparing it for dispatch. You can track your order anytime from your dashboard.')}
                 </p>
 
                 {payment?.token && (
                   <div className="text-muted small mt-2">
-                    <strong>Order ID:</strong> {payment?.order?.orderId}
+                    <strong>{t('Order ID')}:</strong> {payment?.order?.orderId}
                   </div>
                 )}
 
@@ -57,7 +56,7 @@ const PaymentSuccess = ({ payment }) => {
                         to="/MyOrders"
                         className="authbtns1 px-5 w-auto successButton"
                       >
-                        View Orders
+                        {t('View Orders')}
                       </Link>
                     </div>
                   </div>
@@ -78,22 +77,21 @@ const PaymentSuccess = ({ payment }) => {
           <div className="col-md-6">
             <div className="paymentstatusmain text-center">
               <img src="/assets/img/paymentdone.png" alt="Payment Success" />
-              <h2>Payment Success</h2>
+              <h2>{t('Payment Success')}</h2>
               <p>
-                Your payment has been successfully confirmed, and our team is
-                now preparing it for timely processing and delivery.
+                {t('Your payment has been successfully confirmed, and our team is now preparing it for timely processing and delivery.')}
               </p>
 
               {paymentId && (
                 <div className="text-muted small mt-2">
-                  <strong>Payment ID:</strong> {paymentId}
+                  <strong>{t('Payment ID')}:</strong> {paymentId}
                 </div>
               )}
 
               <div className="row mt-4 justify-content-center">
                 <div className="col-md-auto">
                   <button className="authbtns1 px-5 w-auto successButton">
-                    Proceed Now
+                    {t('Proceed Now')}
                   </button>
                 </div>
               </div>

@@ -14,6 +14,7 @@ import HomeService from "./HomeService";
 import ChatBot from "../../Common/HomeComponents/ChatBot";
 import Loader from "../../Common/Loader";
 import useHomeStore from "../../app/homeStore";
+import { t } from "i18next";
 const Homepage = () => {
   const {
     category,
@@ -45,7 +46,7 @@ const Homepage = () => {
   if (error) {
     return (
       <div style={{ textAlign: "center", padding: "50px" }}>
-        <h2>Something went wrong 😢</h2>
+        <h2>{t('Something went wrong')} 😢</h2>
         <p>{error}</p>
       </div>
     );

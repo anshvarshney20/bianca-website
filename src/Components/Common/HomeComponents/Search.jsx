@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
+import { t } from "i18next";
 
 const Search = ({ setShowMenu, setShowProfile }) => {
     const [showSearch, setShowSearch] = useState(false);

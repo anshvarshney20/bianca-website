@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import { Link } from 'react-router-dom';
 import OrderCancel from './OrderCancel';
+import { t } from "i18next";
 
 const MyOrders = () => {
     const dispatch = useDispatch();
@@ -35,7 +36,7 @@ const MyOrders = () => {
             }
         } catch (error) {
             console.error("Error fetching orders:", error);
-            setError("Failed to load orders. Please try again later.");
+            setError(t("Failed to load orders. Please try again later."));
         } finally {
             setLoading(false);
         }
@@ -43,7 +44,7 @@ const MyOrders = () => {
 
     const searchOrders = async () => {
         if (!searchEmail && !searchOrderId) {
-            setError("Please enter either email or order ID to search.");
+            setError(t("Please enter either email or order ID to search."));
             return;
         }
 
@@ -167,7 +168,7 @@ const MyOrders = () => {
                 status: "Cancellation Pending",
                 class: "order_3",
                 icon: "pending.png",
-                text: "Waiting for approval",
+                text: ("Waiting for approval"),
             };
         } else if (hasRejectedCancellation) {
             return {
@@ -181,7 +182,7 @@ const MyOrders = () => {
                 status: "Return Pending",
                 class: "order_3",
                 icon: "pending.png",
-                text: "Waiting for approval",
+                text: t("Waiting for approval"),
             };
         } else if (isDelivered) {
             return {
@@ -282,10 +283,10 @@ const MyOrders = () => {
     // Render search section for logged-in users
     const renderSearchSection = () => (
         <div className="search-section mb-4 p-4 bg-light rounded">
-            <h4 className="mb-3">Search Orders</h4>
+            <h4 className="mb-3">{t('Search Orders')}</h4>
             <div className="row g-3 align-items-end">
                 <div className="col-md-4">
-                    <label htmlFor="searchEmail" className="form-label">Email Address</label>
+                    <label htmlFor="searchEmail" className="form-label">{t('Email Address')}</label>
                     <input
                         type="email"
                         className="form-control"
@@ -296,7 +297,7 @@ const MyOrders = () => {
                     />
                 </div>
                 <div className="col-md-4">
-                    <label htmlFor="searchOrderId" className="form-label">Order ID</label>
+                    <label htmlFor="searchOrderId" className="form-label">{t('Order ID')}</label>
                     <input
                         type="text"
                         className="form-control"
@@ -313,21 +314,21 @@ const MyOrders = () => {
                             onClick={searchOrders}
                             disabled={isSearching || (!searchEmail && !searchOrderId)}
                         >
-                            {isSearching ? 'Searching...' : 'Search Orders'}
+                            {isSearching ? t('Searching...') : t('Search Orders')}
                         </button>
                         <button
                             className="btn btn-outline-secondary"
                             onClick={resetSearch}
                             disabled={isSearching}
                         >
-                            Reset
+                            {t('Reset')}
                         </button>
                     </div>
                 </div>
             </div>
             <div className="mt-2">
                 <small className="text-muted">
-                    Enter either email address or order ID to search for specific orders.
+                    {t('Enter either email address or order ID to search for specific orders.')}
                 </small>
             </div>
         </div>
@@ -340,7 +341,7 @@ const MyOrders = () => {
                 <div className="col">
                     <div className="profileheadings">
                         <h2>{isUserLoggedIn ? 'All Orders' : 'My Orders'}</h2>
-                        <p className="text-muted">Total: {orders.length} orders</p>
+                        <p className="text-muted">{t('Total')}: {orders.length} {t('orders')}</p>
                     </div>
                 </div>
                 <div className="col-md-auto mt-md-0 mt-2 proflebtns">
@@ -350,7 +351,7 @@ const MyOrders = () => {
                                 <input
                                     type="search"
                                     className="form-control"
-                                    placeholder="Search for products, brands and more"
+                                    placeholder={t("Search for products, brands and more")}
                                 />
                             </form>
                         </div>
@@ -362,14 +363,14 @@ const MyOrders = () => {
                                     data-bs-toggle="dropdown"
                                     aria-expanded="false"
                                 >
-                                    <img src="/assets/img/filtyer.png" alt="Filter" /> Filter
+                                    <img src="/assets/img/filtyer.png" alt="Filter" /> {t('Filter')}
                                 </button>
                                 <ul className="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                                    <li><a className="dropdown-item" href="#">All Orders</a></li>
-                                    <li><a className="dropdown-item" href="#">Active</a></li>
-                                    <li><a className="dropdown-item" href="#">Delivered</a></li>
-                                    <li><a className="dropdown-item" href="#">Cancelled</a></li>
-                                    <li><a className="dropdown-item" href="#">Returned</a></li>
+                                    <li><a className="dropdown-item" href="#">{t('All Orders')}</a></li>
+                                    <li><a className="dropdown-item" href="#">{t('Active')}</a></li>
+                                    <li><a className="dropdown-item" href="#">{t('Delivered')}</a></li>
+                                    <li><a className="dropdown-item" href="#">{t('Cancelled')}</a></li>
+                                    <li><a className="dropdown-item" href="#">{t('Returned')}</a></li>
                                 </ul>
                             </div>
                         </div>
@@ -442,11 +443,11 @@ const MyOrders = () => {
                                             <h2>{statusInfo.status}</h2>
                                             <span>{statusInfo.text}</span>
                                             <div className="order-id mt-1">
-                                                <small className="text-muted">Order ID: {order.orderId}</small>
+                                                <small className="text-muted">{t('Order ID')}: {order.orderId}</small>
                                             </div>
                                             {!isUserLoggedIn && order.email && (
                                                 <div className="customer-email mt-1">
-                                                    <small className="text-muted">Customer: {order.email}</small>
+                                                    <small className="text-muted">{t('Customer')}: {order.email}</small>
                                                 </div>
                                             )}
                                         </div>
@@ -482,7 +483,7 @@ const MyOrders = () => {
                                                         {productAttributes.size && (
                                                             <>
                                                                 <div className="btmdetails">
-                                                                    Size: {productAttributes.size}
+                                                                    {t('Size')}: {productAttributes.size}
                                                                 </div>
                                                                 <div className="btmdetails mx-2">|</div>
                                                             </>
@@ -490,7 +491,7 @@ const MyOrders = () => {
                                                         {productAttributes.colour && (
                                                             <>
                                                                 <div className="btmdetails">
-                                                                    Color: {productAttributes.colour}
+                                                                    {t('Color')}: {productAttributes.colour}
                                                                 </div>
                                                                 <div className="btmdetails mx-2">|</div>
                                                             </>
@@ -506,12 +507,12 @@ const MyOrders = () => {
                                         {/* Status Messages */}
                                         {statusInfo.status === "Delivered" && (
                                             <div className="bottomnote mt-2 text-muted">
-                                                Return window closes on {getReturnWindowEnd(order.updatedAt)}
+                                                {t('Return window closes on')} {getReturnWindowEnd(order.updatedAt)}
                                             </div>
                                         )}
                                         {(statusInfo.status === "Returned" || statusInfo.status === "Cancelled") && (
                                             <div className=" mt-2 text-success">
-                                                Refund of ${getDisplayPrice(order.paidAmount || order.amount)} processed on {formatDate(order.updatedAt)}
+                                                {t('Refund of')} ${getDisplayPrice(order.paidAmount || order.amount)} {t('processed')} {t('on')} {formatDate(order.updatedAt)}
                                             </div>
                                         )}
                                     </div>
@@ -520,7 +521,7 @@ const MyOrders = () => {
                                     {products.length > 1 && (
                                         <div className="additional-products mt-3 p-3 bg-light rounded">
                                             <p className="mb-2 fw-bold">
-                                                + {products.length - 1} more item(s) in this order
+                                                + {products.length - 1} {t('more item(s) in this order')}
                                             </p>
                                             <div className="row">
                                                 {products.slice(1).map((product, index) => {
@@ -546,16 +547,16 @@ const MyOrders = () => {
                                                                     <div className="d-flex align-items-center text-muted small">
                                                                         {productAttrs.size && (
                                                                             <div className="me-2">
-                                                                                Size: {productAttrs.size}
+                                                                                {t('Size')}: {productAttrs.size}
                                                                             </div>
                                                                         )}
                                                                         {productAttrs.colour && (
                                                                             <div className="me-2">
-                                                                                Color: {productAttrs.colour}
+                                                                                {t('Color')}: {productAttrs.colour}
                                                                             </div>
                                                                         )}
                                                                         <div>
-                                                                            Qty: {product?.quantity || 1}
+                                                                            {t('Qty')}: {product?.quantity || 1}
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -575,13 +576,13 @@ const MyOrders = () => {
                 // No orders message
                 <div className="text-center py-5">
                     <div className="empty-state">
-                        <h4 className="text-muted">No orders found</h4>
+                        <h4 className="text-muted">{t('No orders found')}</h4>
                         <p className="text-muted">
-                            {isUserLoggedIn ? 'No orders found with the given search criteria.' : "You haven't placed any orders yet."}
+                            {isUserLoggedIn ? t('No orders found with the given search criteria.') : t("You haven't placed any orders yet.")}
                         </p>
                         {!isUserLoggedIn && (
                             <Link to="/" className="btn btn-primary mt-3">
-                                Start Shopping
+                                {t('Start Shopping')}
                             </Link>
                         )}
                     </div>

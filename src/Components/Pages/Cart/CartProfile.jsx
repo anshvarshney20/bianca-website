@@ -9,6 +9,7 @@ import { getCart, setScreenState } from "../../app/serviceSlices/commonSlice";
 import { Link } from "react-router-dom";
 import Coupons from "./Coupons";
 import toast from "react-hot-toast";
+import { t } from "i18next";
 
 // -------------------- Debounce helper --------------------
 function debounce(func, delay) {
@@ -168,7 +169,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
               <div className="samedesignborder mb-3">
                 <div className="row">
                   <div className="col-md-12 mb-3">
-                    <div className="cartpagehead">Products</div>
+                    <div className="cartpagehead">{t('Products')}</div>
                   </div>
 
                   <div className="col-md-12 mb-3">
@@ -178,7 +179,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                           <div className="row">
                             <div className="col-12">
                               <div className="text-center py-4">
-                                Your cart is empty.
+                                {t('Your cart is empty.')}
                               </div>
                             </div>
                           </div>
@@ -227,7 +228,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                     </div>
                                     <div className="deliverytime mb-1">
                                       <img src="assets/img/cartvan.png" alt="delivery" />{" "}
-                                      18-25 days delivery
+                                      18-25 {t('days delivery')}
                                     </div>
 
                                     <div className="row mt-2">
@@ -248,7 +249,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                               }
                                               disabled
                                             >
-                                              Size:{" "}
+                                              {t('Size')}:{" "}
                                               {
                                                 vid?.combination?.find(
                                                   (c) =>
@@ -327,7 +328,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                         className="spinner-border spinner-border-sm"
                                         role="status"
                                       >
-                                        <span className="visually-hidden">Loading...</span>
+                                        <span className="visually-hidden">{t('Loading...')}</span>
                                       </div>
                                     ) : (
                                       <img src="assets/img/carttrash.png" alt="remove" />
@@ -347,9 +348,9 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                 <div className="samedesignborder mb-3">
                   <div className="loginbottom d-md-flex justify-content-between align-items-center">
                     <p>
-                      Login to see items from your existing bag and wishlist
+                      {t('Login to see items from your existing bag and wishlist')}
                     </p>
-                    <Link to="/Authentication">LOGIN NOW</Link>
+                    <Link to="/Authentication">{t('LOGIN NOW')}</Link>
                   </div>
                 </div>
               )}
@@ -364,7 +365,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
         <div className="container">
           <div className="row">
             <div className="col-md-12 mb-4">
-              <div className="similarproducthead">You may also Like</div>
+              <div className="similarproducthead">{t('You may also Like')}</div>
             </div>
             <div className="col-md-12">
               <div className="row">

@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
+import { t } from "i18next";
 import {
   addCart,
   getCart,
@@ -131,12 +132,12 @@ const ProductDetails = () => {
       });
 
       if (response?.error) {
-        throw new Error(response?.message || "Failed to fetch product details");
+        throw new Error(response?.message || t("Failed to fetch product details"));
       }
 
       const normalized = normalizeResponse(response?.results);
       if (!normalized) {
-        throw new Error("Invalid product response");
+        throw new Error(t("Invalid product response"));
       }
 
       // ensure arrays exist
@@ -200,7 +201,7 @@ const ProductDetails = () => {
       setMainImage(initialMainImage);
     } catch (err) {
       console.error(err);
-      setError(err?.message || "Something went wrong");
+      setError(err?.message || t("Something went wrong"));
     } finally {
       setLoading(false);
     }
@@ -231,7 +232,7 @@ const ProductDetails = () => {
   }, []);
 
    const getSimilar = useCallback(async () => {
-    const payload = { page: 1, pageSize: 100 };
+    const payload = { page: 1, pageSize: 100,productId:id };
     try {
       setLoading(true);
       setError(null);
@@ -383,8 +384,8 @@ const ProductDetails = () => {
   // share handler (keeps as you wrote)
   const handleShare = async () => {
     const shareData = {
-      title: productData?.name_en || "Product",
-      text: "Check out this product",
+      title: productData?.name_en || t("Product"),
+      text: t("Check out this product"),
       url: window.location.href,
     };
 
@@ -396,13 +397,13 @@ const ProductDetails = () => {
       }
     } else {
       navigator.clipboard?.writeText(shareData.url);
-      toast.success("Link copied to clipboard");
+      toast.success(t("Link copied to clipboard"));
     }
   };
 
   const addToWishlist = async (productId, variant) => {
     if (!variant || !variant._id) {
-      toast.error("Invalid variant");
+      toast.error(t("Invalid variant"));
       return;
     }
     if (!isUserLoggedIn) {
@@ -426,22 +427,22 @@ const ProductDetails = () => {
       if (result?.error) {
         // rollback
         setWishlistStatus((prev) => ({ ...prev, [vid]: !prev[vid] }));
-        toast.error(result?.message || "Failed to update wishlist");
+        toast.error(result?.message || t("Failed to update wishlist"));
       } else {
         // refresh wishlist count/list if needed
         dispatch(wishListCart());
-        toast.success(wishlistStatus[vid] ? "Removed from Wishlist" : "Added to Wishlist");
+        toast.success(wishlistStatus[vid] ? t("Removed from Wishlist") : t("Added to Wishlist"));
       }
     } catch (err) {
       console.error(err);
       setWishlistStatus((prev) => ({ ...prev, [vid]: !prev[vid] }));
-      toast.error("Failed to update wishlist");
+      toast.error(t("Failed to update wishlist"));
     }
   };
 
   const handleRemoveWishlist = async (product, variant) => {
     if (!product?._id || !variant?._id) {
-      toast.error("Invalid product or variant");
+      toast.error(t("Invalid product or variant"));
       return;
     }
     try {
@@ -453,10 +454,10 @@ const ProductDetails = () => {
         })
       );
       await dispatch(wishListCart({ page: 1, pageSize: 50 }));
-      toast.success("Removed from Wishlist");
+      toast.success(t("Removed from Wishlist"));
     } catch (err) {
       console.error("Remove wishlist error:", err);
-      toast.error("Failed to remove from wishlist");
+      toast.error(t("Failed to remove from wishlist"));
     }
   };
 
@@ -470,7 +471,7 @@ const ProductDetails = () => {
 
   const handleAddtoCart = async (product, variant) => {
     if (!variant || !variant._id) {
-      toast.error("Please select a variant");
+      toast.error(t("Please select a variant"));
       return;
     }
     try {
@@ -484,13 +485,13 @@ const ProductDetails = () => {
       // toast.success("Added to cart");
     } catch (err) {
       console.error("Add to cart error:", err);
-      toast.error(err?.message || "Something went wrong");
+      toast.error(err?.message || t("Something went wrong"));
     }
   };
 
   const handleBuyNow = async (product, variant) => {
     if (!variant || !variant._id) {
-      toast.error("Please select a variant");
+      toast.error(t("Please select a variant"));
       return;
     }
     try {
@@ -505,7 +506,7 @@ const ProductDetails = () => {
       navigate("/cart");
     } catch (err) {
       console.error("Buy now error:", err);
-      toast.error(err?.message || "Something went wrong");
+      toast.error(err?.message || t("Something went wrong"));
     }
   };
 
@@ -515,10 +516,10 @@ const ProductDetails = () => {
       <>
         <Header />
         <div className="container py-5 text-center">
-          <h3>Error Loading Product</h3>
+          <h3>{t("Error Loading Product")}</h3>
           <p>{error}</p>
           <button className="btn btn-primary" onClick={getProductDetails}>
-            Try Again
+            {t("Try Again")}
           </button>
         </div>
         <Footer />
@@ -535,14 +536,14 @@ const ProductDetails = () => {
       <div className="py-3">
         <div className="container">
           <nav className="breadcrumb">
-            <Link to="/">Home</Link>
+            <Link to="/">{t("Home")}</Link>
             <span>/</span>
-            <Link to="/Product">Product</Link>
+            <Link to="/Product">{t("Product")}</Link>
             <span>/</span>
             <span className="active">
               {loading
-                ? "Loading..."
-                : productData?.categoryId?.[0]?.name_en || productData?.name_en || "Product"}
+                ? t("Loading...")
+                : productData?.categoryId?.[0]?.name_en || productData?.name_en || t("Product")}
             </span>
           </nav>
         </div>
@@ -563,7 +564,7 @@ const ProductDetails = () => {
                     <img
                       id="mainProductImage"
                       src={mainImage || "/assets/img/placeholder-product.jpg"}
-                      alt={productData?.name_en || "Product"}
+                      alt={productData?.name_en || t("Product")}
                     />
                     <a
                       className="favicon"
@@ -588,7 +589,7 @@ const ProductDetails = () => {
                         data-bs-target="#warning"
                         href="#!"
                       >
-                        <img src="/assets/img/tryon.png" alt="Try on" /> Try on
+                        <img src="/assets/img/tryon.png" alt="Try on" /> {t("Try on")}
                       </a>
                     )}
                   </div>
@@ -599,7 +600,7 @@ const ProductDetails = () => {
                         <div key={index} className="thumbnailbox">
                           <img
                             src={image.url}
-                            alt={`Thumbnail ${index + 1}`}
+                            alt={t("Thumbnail") + ` ${index + 1}`}
                             onClick={() => setMainImage(image.url)}
                             style={{ cursor: "pointer" }}
                           />
@@ -622,8 +623,8 @@ const ProductDetails = () => {
                   <div className="productdetilstop">
                     <div className="row align-items-center">
                       <div className="col">
-                        <div className="sku mb-1">SKU#: {productData?.productId || "N/A"}</div>
-                        <div className="prdtnamee mb-1">{productData?.name_en || "Product Name"}</div>
+                        <div className="sku mb-1">{t("SKU#")}: {productData?.productId || t("N/A")}</div>
+                        <div className="prdtnamee mb-1">{productData?.name_en || t("Product Name")}</div>
                         <div className="prdtpriceee">
                           {currentVariant?.discountPrice ? (
                             <>
@@ -634,7 +635,7 @@ const ProductDetails = () => {
                                 {formatPrice(currentVariant.totalPrice || currentVariant.price || 0)}
                               </span>
                               <span className="discount-percentage text-success ms-2">
-                                ({Math.round(currentVariant.discountPercentage || 0)}% OFF)
+                                ({Math.round(currentVariant.discountPercentage || 0)}% {t("OFF")})
                               </span>
                             </>
                           ) : (
@@ -644,7 +645,7 @@ const ProductDetails = () => {
                       </div>
                       <div className="col-auto">
                         <a onClick={handleShare} style={{ cursor: "pointer" }}>
-                          <img src="/assets/img/upload.png" alt="Share" />
+                          <img src="/assets/img/upload.png" alt={t("Share")} />
                         </a>
                       </div>
                     </div>
@@ -659,7 +660,7 @@ const ProductDetails = () => {
                             <div className="col-md-12 mb-3 border-bottom pb-3">
                               <div className="row">
                                 <div className="col-md-12 mb-2">
-                                  <div className="cartoptionhead">Select Color</div>
+                                  <div className="cartoptionhead">{t("Select Color")}</div>
                                 </div>
                                 <div className="col-md-12">
                                   <div className="row flex-nowrap px-2" style={{ overflowX: "inherit" }}>
@@ -706,14 +707,14 @@ const ProductDetails = () => {
                           <div className="col-md-12 mb-3">
                             <div className="row">
                               <div className="col-md-12 mb-2 d-flex align-items-center justify-content-between">
-                                <div className="cartoptionhead">Select Size</div>
+                                <div className="cartoptionhead">{t("Select Size")}</div>
                                 <a
                                   className="sizeguide"
                                   href="#!"
                                   data-bs-toggle="modal"
                                   data-bs-target="#sizeguide"
                                 >
-                                  Size Guide
+                                  {t("Size Guide")}
                                 </a>
                               </div>
                               <div className="col-md-12">
@@ -742,7 +743,7 @@ const ProductDetails = () => {
                           className="authbtns1 w-100"
                           onClick={() => handleBuyNow(productData, currentVariant)}
                         >
-                          BUY NOW
+                          {t("BUY NOW")}
                         </button>
                       </div>
                       <div className="col-md-6">
@@ -750,7 +751,7 @@ const ProductDetails = () => {
                           className="authbtns2 w-100"
                           onClick={() => handleAddtoCart(productData, currentVariant)}
                         >
-                          ADD TO CART
+                          {t("ADD TO CART")}
                         </button>
                       </div>
                     </div>
@@ -768,26 +769,26 @@ const ProductDetails = () => {
                             aria-expanded="true"
                             aria-controls="collapseOne"
                           >
-                            Product Details
+                            {t("Product Details")}
                           </button>
                         </h2>
                         <div id="collapseOne" className="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
                           <div className="accordion-body">
                             {productData?.categoryId && productData.categoryId.length > 0 && (
                               <div className="d-flex justify-content-between pb-2">
-                                <span>Category</span>
+                                <span>{t("Category")}</span>
                                 <span>{productData.categoryId[0].name_en}</span>
                               </div>
                             )}
                             {productData?.brandId && (
                               <div className="d-flex justify-content-between pb-2">
-                                <span>Brand</span>
-                                <span>{productData.brandId?.name_en || "General"}</span>
+                                <span>{t("Brand")}</span>
+                                <span>{productData.brandId?.name_en || t("General")}</span>
                               </div>
                             )}
                             {productData?.origin && (
                               <div className="d-flex justify-content-between pb-0">
-                                <span>Origin</span>
+                                <span>{t("Origin")}</span>
                                 <span>{productData.origin}</span>
                               </div>
                             )}
@@ -798,12 +799,12 @@ const ProductDetails = () => {
                       <div className="accordion-item mb-3">
                         <h2 className="accordion-header" id="headingTwo">
                           <button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                            Description
+                            {t("Description")}
                           </button>
                         </h2>
                         <div id="collapseTwo" className="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
                           <div className="accordion-body">
-                            <p>{productData?.description_en || "No description available."}</p>
+                            <p>{productData?.description_en || t("No description available.")}</p>
                           </div>
                         </div>
                       </div>
@@ -812,7 +813,7 @@ const ProductDetails = () => {
                         <div className="accordion-item mb-3">
                           <h2 className="accordion-header" id="headingThree">
                             <button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-                              Specifications
+                              {t("Specifications")}
                             </button>
                           </h2>
                           <div id="collapseThree" className="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
@@ -836,7 +837,7 @@ const ProductDetails = () => {
         <div className="container pb-4">
           <div className="row">
             <div className="col-md-12 mb-4">
-              <div className="similarproducthead">Recommended Accessories</div>
+              <div className="similarproducthead">{t('Recommended Products')}</div>
             </div>
             <div className="col-md-12">
               <div className="row">
@@ -851,7 +852,7 @@ const ProductDetails = () => {
         <div className="container pb-4">
           <div className="row">
             <div className="col-md-12 mb-4">
-              <div className="similarproducthead">Similar Products</div>
+              <div className="similarproducthead">{t('Similar Products')}</div>
             </div>
             <div className="col-md-12">
               <div className="row">
@@ -867,7 +868,7 @@ const ProductDetails = () => {
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
             <div className="modal-body position-relative">
-              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close" />
+              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label={t("Close")} />
               <div className="row pt-3">
                 <div className="col-md-6">
                   <div className="tryontable">
@@ -875,9 +876,9 @@ const ProductDetails = () => {
                       <table className="table">
                         <thead>
                           <tr>
-                            <th>STANDARD</th>
-                            <th>US SIZE</th>
-                            <th>EU SIZE</th>
+                            <th>{t("STANDARD")}</th>
+                            <th>{t("US SIZE")}</th>
+                            <th>{t("EU SIZE")}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -899,7 +900,7 @@ const ProductDetails = () => {
                   <div className="tryonimg"><img src="/assets/img/tryonimg.png" alt="" /></div>
                 </div>
                 <div className="col-md-12 mb-2 text-center">
-                  <div className="noteee">*Please note the measurements may vary according to different brands and style.</div>
+                  <div className="noteee">*{t("Please note the measurements may vary according to different brands and style.")}</div>
                 </div>
               </div>
             </div>
@@ -916,8 +917,8 @@ const ProductDetails = () => {
                 <div className="col-md-12">
                   <div className="commanmodaltop">
                     <img src="/assets/img/warnning.png" alt="" />
-                    <h2>Warning</h2>
-                    <p>This feature lets you preview clothes on a virtual model for a better shopping experience.</p>
+                    <h2>{t("Warning")}</h2>
+                    <p>{t("This feature lets you preview clothes on a virtual model for a better shopping experience.")}</p>
                   </div>
                 </div>
                 <div className="col-md-12 mt-4 text-center">
@@ -934,7 +935,7 @@ const ProductDetails = () => {
                     navigate(`/Product/TryOn/${id}`);
                     // let bootstrap close the modal automatically when navigating away, or you can remove backdrop manually if necessary
                   }} style={{ cursor: "pointer" }}>
-                    OKAY
+                    {t("OKAY")}
                   </a>
                 </div>
               </div>

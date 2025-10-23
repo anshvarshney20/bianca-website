@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { addCart, getCart, wishCart, wishListCart } from '../../app/serviceSlices/commonSlice';
 import toast from 'react-hot-toast';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
+import { t } from "i18next";
 
 const Chatbot = () => {
   const [isOpen, setIsOpen] = useState(false);

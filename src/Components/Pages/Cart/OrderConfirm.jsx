@@ -6,6 +6,7 @@ import { callMiddleWare } from '../../httpServices/webHttpServices'
 import PaymentSuccess from './PaymentSuccess'
 import toast from 'react-hot-toast'
 import { persistor } from '../../app/store'
+import { t } from "i18next";
 
 const OrderConfirm = () => {
   const dispatch = useDispatch();

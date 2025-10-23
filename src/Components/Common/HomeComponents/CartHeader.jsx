@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { setScreenState } from '../../app/serviceSlices/commonSlice'
 import { Toaster } from 'react-hot-toast'
+import { t } from "i18next";
 
 const CartHeader = () => {
   const dispatch = useDispatch()

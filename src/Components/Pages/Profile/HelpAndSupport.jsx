@@ -6,6 +6,7 @@ import { callMiddleWare } from "../../httpServices/webHttpServices";
 import toast from "react-hot-toast";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
+import { t } from "i18next";
 
 const HelpAndSupport = () => {
   const [tickets, setTickets] = useState([]);
@@ -222,7 +223,7 @@ const HelpAndSupport = () => {
                     </div>
 
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Phone Number*</label>
+                      <label className="labelinput">{t('Phone Number')}*</label>
                       <PhoneInput
                         country={"in"}
                         value={formData.phoneNumber}
@@ -237,7 +238,7 @@ const HelpAndSupport = () => {
                     </div>
 
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Subject</label>
+                      <label className="labelinput">{t('Subject')}</label>
                       <input
                         type="text"
                         className="form-control px-3"
@@ -250,7 +251,7 @@ const HelpAndSupport = () => {
                     </div>
 
                     <div className="col-md-12 form-group mb-4">
-                      <label className="labelinput">Message</label>
+                      <label className="labelinput">{t('Message')}</label>
                       <textarea
                         className="form-control px-3 py-2"
                         placeholder="Type here..."
@@ -271,7 +272,7 @@ const HelpAndSupport = () => {
                             className="authbtns1 w-100"
                             data-bs-dismiss="modal"
                           >
-                            CANCEL
+                            {t('CANCEL')}
                           </button>
                         </div>
                         <div className="col-md-3">

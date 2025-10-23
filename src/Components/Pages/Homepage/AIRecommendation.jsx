@@ -4,6 +4,7 @@ import Products from '../Products/Products';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import { Link } from 'react-router-dom';
+import { t } from "i18next";
 
 const AIRecommendation = ({ products, loading }) => {
   // Slider configuration
@@ -51,10 +52,10 @@ const AIRecommendation = ({ products, loading }) => {
             <div className="col-md-12 mb-4">
               <div className="row">
                 <div className="col">
-                  <div className="commanhead">AI Recommendation</div>
+                  <div className="commanhead">{t('AI Recommendation')}</div>
                 </div>
                 <div className="col-auto">
-                  <Link to="/Product/All/New-Arrival" className="seeallbtn">See all <img src="assets/img/seeall.png" alt /></Link>
+                  <Link to="/Product/All/New-Arrival" className="seeallbtn">{t('See all')} <img src="assets/img/seeall.png" alt /></Link>
                 </div>
               </div>
             </div>

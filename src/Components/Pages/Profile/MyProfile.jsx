@@ -5,6 +5,7 @@ import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar'
 import { useSelector, useDispatch } from 'react-redux'
 import { callMiddleWare } from '../../httpServices/webHttpServices'
 import { getProfile } from '../../app/serviceSlices/commonSlice'
+import { t } from "i18next";
 
 const MyProfile = () => {
   const dispatch = useDispatch();

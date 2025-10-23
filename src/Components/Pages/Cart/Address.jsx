@@ -10,6 +10,7 @@ import { useForm, Controller } from "react-hook-form";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import { t } from "i18next";
 
 const Address = ({ setCoupleApplicable }) => {
   const dispatch = useDispatch();

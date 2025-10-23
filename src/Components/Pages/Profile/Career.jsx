@@ -4,6 +4,7 @@ import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar'
 import Footer from '../../Common/HomeComponents/Footer'
 import { callMiddleWare } from '../../httpServices/webHttpServices'
 import { Link } from 'react-router-dom'
+import { t } from "i18next";
 
 const Career = () => {
   const [jobs, setJobs] = useState([])
@@ -21,9 +22,9 @@ const Career = () => {
   // Fetch available jobs
   const getCareerJobs = async () => {
     try {
-      setLoading(prev => ({...prev, jobs: true}))
-      setError(prev => ({...prev, jobs: null}))
-      
+      setLoading(prev => ({ ...prev, jobs: true }))
+      setError(prev => ({ ...prev, jobs: null }))
+
       const response = await callMiddleWare({
         method: 'PATCH',
         endpoint: '/analytics/getJobs',
@@ -33,43 +34,43 @@ const Career = () => {
           "pageSize": 10
         }
       })
-      
+
       if (response && response.results.jobs) {
         setJobs(response.results.jobs)
       }
     } catch (error) {
       console.error('Jobs error:', error)
-      setError(prev => ({...prev, jobs: error?.message || "Failed to fetch jobs"}))
+      setError(prev => ({ ...prev, jobs: error?.message || t("Failed to fetch jobs") }))
     } finally {
-      setLoading(prev => ({...prev, jobs: false}))
+      setLoading(prev => ({ ...prev, jobs: false }))
     }
   }
 
   // Fetch job requests
   const getJobRequests = async () => {
     try {
-      setLoading(prev => ({...prev, requests: true}))
-      setError(prev => ({...prev, requests: null}))
-      
+      setLoading(prev => ({ ...prev, requests: true }))
+      setError(prev => ({ ...prev, requests: null }))
+
       const response = await callMiddleWare({
         method: 'PATCH',
         endpoint: '/analytics/getJobRequests'
       })
-      
+
       if (response.results && response.results.jobs) {
         setJobRequests(response.results.jobs)
       }
     } catch (error) {
       console.error('Job requests error:', error)
-      setError(prev => ({...prev, requests: error?.message || "Failed to fetch job requests"}))
+      setError(prev => ({ ...prev, requests: error?.message || t("Failed to fetch job requests") }))
     } finally {
-      setLoading(prev => ({...prev, requests: false}))
+      setLoading(prev => ({ ...prev, requests: false }))
     }
   }
 
   useEffect(() => {
     getCareerJobs()
-    
+
     // Only fetch job requests when the tab is active
     if (activeTab === 'my-job-requests') {
       getJobRequests()
@@ -83,10 +84,10 @@ const Career = () => {
   // Function to get job type class based on mode
   const getJobTypeClass = (mode) => {
     switch (mode) {
-      case 'remote': return 'Remote'
-      case 'hybrid': return 'Hybrid'
-      case 'onsite': return 'On-site'
-      default: return 'Full time'
+      case 'remote': return t('Remote')
+      case 'hybrid': return t('Hybrid')
+      case 'onsite': return t('On-site')
+      default: return t('Full time')
     }
   }
 
@@ -110,11 +111,11 @@ const Career = () => {
   const JobSkeleton = () => (
     <div className="col-md-6 mb-3">
       <div className="careersbox position-relative d-block skeleton-container">
-        <div className="skeleton-text" style={{width: '70%', height: '24px'}}></div>
-        <div className="skeleton-text mt-2" style={{width: '50%', height: '18px'}}></div>
+        <div className="skeleton-text" style={{ width: '70%', height: '24px' }}></div>
+        <div className="skeleton-text mt-2" style={{ width: '50%', height: '18px' }}></div>
         <div className="d-flex mt-3">
-          <div className="skeleton-pill me-2" style={{width: '80px', height: '28px'}}></div>
-          <div className="skeleton-pill" style={{width: '80px', height: '28px'}}></div>
+          <div className="skeleton-pill me-2" style={{ width: '80px', height: '28px' }}></div>
+          <div className="skeleton-pill" style={{ width: '80px', height: '28px' }}></div>
         </div>
       </div>
     </div>
@@ -124,9 +125,9 @@ const Career = () => {
   const JobRequestSkeleton = () => (
     <div className="col-md-6 mb-3">
       <div className="careersbox position-relative d-block skeleton-container">
-        <div className="skeleton-pill mb-2" style={{width: '100px', height: '24px'}}></div>
-        <div className="skeleton-text" style={{width: '80%', height: '24px'}}></div>
-        <div className="skeleton-text mt-2" style={{width: '60%', height: '18px'}}></div>
+        <div className="skeleton-pill mb-2" style={{ width: '100px', height: '24px' }}></div>
+        <div className="skeleton-text" style={{ width: '80%', height: '24px' }}></div>
+        <div className="skeleton-text mt-2" style={{ width: '60%', height: '18px' }}></div>
       </div>
     </div>
   )
@@ -135,13 +136,12 @@ const Career = () => {
   const JobItem = ({ job }) => (
     <div className="col-md-6 mb-3">
       <Link to={`/Career/${job._id}`} className="careersbox position-relative d-block">
-        <div className="carreerpost">{job.profile_en || "Position"}</div>
-        <div className="location">Location: <span>{job.location || "Not specified"}</span></div>
+        <div className="carreerpost">{job.profile_en || t("Position")}</div>
+        <div className="location">{t("Location")}: <span>{job.location || t("Not specified")}</span></div>
         <div className="d-flex mt-3">
-          <div className="jobtype">Full time</div>
+          <div className="jobtype">{t("Full time")}</div>
           <div className="jobtype">{getJobTypeClass(job.mode)}</div>
         </div>
-        {/* Expiration badge logic can be added here based on job data */}
       </Link>
     </div>
   )
@@ -150,11 +150,11 @@ const Career = () => {
   const JobRequestItem = ({ request }) => (
     <div className="col-md-6 mb-3">
       <div className="careersbox position-relative d-block">
-        <div className={getStatusBadgeClass(request.status)}>{request.status}</div>
-        <div className="carreerpost">{request.jobId?.profile_en || "Position not specified"}</div>
-        <div className="location">Applied: <span>{formatDate(request.appliedDate || new Date())}</span></div>
+        <div className={getStatusBadgeClass(request.status)}>{t(request.status)}</div>
+        <div className="carreerpost">{request.jobId?.profile_en || t("Position not specified")}</div>
+        <div className="location">{t("Applied")}: <span>{formatDate(request.appliedDate || new Date())}</span></div>
         <div className="mt-2">
-          <small className="text-muted">Request ID: {request._id}</small>
+          <small className="text-muted">{t("Request ID")}: {request._id}</small>
         </div>
       </div>
     </div>
@@ -172,8 +172,8 @@ const Career = () => {
                 <div className="row mb-md-4 mb-2 align-items-center">
                   <div className="col">
                     <div className="profileheadings">
-                      <h2>Careers</h2>
-                      <p>Unlock endless opportunities to learn, grow, and build a successful career.</p>
+                      <h2>{t("Careers")}</h2>
+                      <p>{t("Unlock endless opportunities to learn, grow, and build a successful career.")}</p>
                     </div>
                   </div>
                 </div>
@@ -181,37 +181,37 @@ const Career = () => {
                   <div className="careerstabs">
                     <nav>
                       <div className="nav nav-tabs" id="nav-tab" role="tablist">
-                        <button 
+                        <button
                           className={`nav-link ${activeTab === 'available-jobs' ? 'active' : ''}`}
                           onClick={() => handleTabChange('available-jobs')}
                           type="button"
                         >
-                          Available Jobs
+                          {t("Available Jobs")}
                         </button>
-                        <button 
+                        <button
                           className={`nav-link ${activeTab === 'my-job-requests' ? 'active' : ''}`}
                           onClick={() => handleTabChange('my-job-requests')}
                           type="button"
                         >
-                          My Job Requests
+                          {t("My Job Requests")}
                         </button>
                       </div>
                     </nav>
-                    
+
                     <div className="tab-content mt-4" id="nav-tabContent">
                       {/* Available Jobs Tab */}
-                      <div 
-                        className={`tab-pane fade ${activeTab === 'available-jobs' ? 'show active' : ''}`} 
+                      <div
+                        className={`tab-pane fade ${activeTab === 'available-jobs' ? 'show active' : ''}`}
                         role="tabpanel"
                       >
                         {error.jobs ? (
                           <div className="alert alert-danger" role="alert">
                             {error.jobs}
-                            <button 
+                            <button
                               className="btn btn-sm btn-outline-danger ms-3"
                               onClick={getCareerJobs}
                             >
-                              Try Again
+                              {t("Try Again")}
                             </button>
                           </div>
                         ) : loading.jobs ? (
@@ -228,25 +228,25 @@ const Career = () => {
                           </div>
                         ) : (
                           <div className="text-center py-5">
-                            <h4>No jobs available at the moment</h4>
-                            <p>Please check back later for new opportunities.</p>
+                            <h4>{t("No jobs available at the moment")}</h4>
+                            <p>{t("Please check back later for new opportunities.")}</p>
                           </div>
                         )}
                       </div>
-                      
+
                       {/* My Job Requests Tab */}
-                      <div 
-                        className={`tab-pane fade ${activeTab === 'my-job-requests' ? 'show active' : ''}`} 
+                      <div
+                        className={`tab-pane fade ${activeTab === 'my-job-requests' ? 'show active' : ''}`}
                         role="tabpanel"
                       >
                         {error.requests ? (
                           <div className="alert alert-danger" role="alert">
                             {error.requests}
-                            <button 
+                            <button
                               className="btn btn-sm btn-outline-danger ms-3"
                               onClick={getJobRequests}
                             >
-                              Try Again
+                              {t("Try Again")}
                             </button>
                           </div>
                         ) : loading.requests ? (
@@ -263,8 +263,8 @@ const Career = () => {
                           </div>
                         ) : (
                           <div className="text-center py-5">
-                            <h4>No job applications yet</h4>
-                            <p>Apply to jobs to see your applications here.</p>
+                            <h4>{t("No job applications yet")}</h4>
+                            <p>{t("Apply to jobs to see your applications here.")}</p>
                           </div>
                         )}
                       </div>
@@ -277,28 +277,26 @@ const Career = () => {
         </div>
       </div>
       <Footer />
-      
+
+      {/* Styles remain unchanged */}
       <style jsx>{`
         .skeleton-container {
           padding: 20px;
           border-radius: 8px;
           background-color: #fff;
         }
-        
         .skeleton-text {
           background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
           background-size: 200% 100%;
           animation: loading 1.5s infinite;
           border-radius: 4px;
         }
-        
         .skeleton-pill {
           background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
           background-size: 200% 100%;
           animation: loading 1.5s infinite;
           border-radius: 20px;
         }
-        
         .requestacceptet {
           display: inline-block;
           padding: 4px 12px;
@@ -308,17 +306,14 @@ const Career = () => {
           font-size: 12px;
           margin-bottom: 10px;
         }
-        
         .requestacceptet.interviewing {
           background-color: #fff3cd;
           color: #856404;
         }
-        
         .requestacceptet.rejected {
           background-color: #f8d7da;
           color: #721c24;
         }
-        
         @keyframes loading {
           0% {
             background-position: 200% 0;
@@ -327,7 +322,6 @@ const Career = () => {
             background-position: -200% 0;
           }
         }
-        
         .careersbox {
           padding: 20px;
           border: 1px solid #e0e0e0;
@@ -339,25 +333,21 @@ const Career = () => {
           background-color: #fff;
           height: 100%;
         }
-        
         .careersbox:hover {
           box-shadow: 0 5px 15px rgba(0,0,0,0.1);
           transform: translateY(-2px);
           color: #333;
           text-decoration: none;
         }
-        
         .carreerpost {
           font-size: 18px;
           font-weight: 600;
           margin-bottom: 8px;
         }
-        
         .location {
           color: #666;
           font-size: 14px;
         }
-        
         .jobtype {
           padding: 4px 12px;
           background-color: #f0f0f0;
@@ -365,24 +355,20 @@ const Career = () => {
           font-size: 12px;
           margin-right: 8px;
         }
-        
         .nav-tabs {
           border-bottom: 1px solid #dee2e6;
         }
-        
         .nav-tabs .nav-link {
           color: #666;
           font-weight: 500;
           border: none;
           padding: 10px 20px;
         }
-        
         .nav-tabs .nav-link.active {
           color: #0d6efd;
           border-bottom: 3px solid #0d6efd;
           background: transparent;
         }
-        
         .nav-tabs .nav-link:not(.active):hover {
           border-bottom: 3px solid #dee2e6;
         }

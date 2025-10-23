@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import Products from '../Products/Products'
 import { callMiddleWare } from '../../httpServices/webHttpServices'
 import { Link } from 'react-router-dom'
+import { t } from "i18next";
 
 const NewArrivals = ({products,loading}) => {
 
@@ -13,10 +14,10 @@ const NewArrivals = ({products,loading}) => {
             <div className="col-md-12 mb-4">
               <div className="row">
                 <div className="col">
-                  <div className="commanhead">New Arrivals</div>
+                  <div className="commanhead">{t('New Arrivals')}</div>
                 </div>
                <div className="col-auto">
-            <Link to="/Product/All/New-Arrival" className="seeallbtn">See all <img src="assets/img/seeall.png" alt /></Link>
+            <Link to="/Product/All/New-Arrival" className="seeallbtn">{t('See all')} <img src="assets/img/seeall.png" alt /></Link>
           </div>
               </div>
             </div>

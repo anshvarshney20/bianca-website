@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Swal from 'sweetalert2';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
+import { t } from "i18next";
 
 const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) => {
   const [verification, setVerification] = useState(false);

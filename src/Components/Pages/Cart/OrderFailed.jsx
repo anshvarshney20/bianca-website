@@ -1,5 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { t } from "i18next";
 
 const OrderFailed = () => {
   const navigate = useNavigate();
@@ -16,7 +17,7 @@ const OrderFailed = () => {
             <div className="col-md-6">
               <div className="payemntstatusmain text-center">
                 <img src="/assets/img/paymentfailed.png" alt="Payment Failed" />
-                <h2 className="mt-3">Payment Failed</h2>
+                <h2 className="mt-3">{t('Payment Failed')}</h2>
                 <p className="mt-2">
                   Payment failed! Unfortunately, we were unable to process your
                   transaction. Please check your payment details or try another
@@ -29,7 +30,7 @@ const OrderFailed = () => {
                       className="authbtns2 px-5 w-auto failureButton"
                       onClick={handleGoToCart}
                     >
-                      RETRY PAYMENT
+                      {t('RETRY PAYMENT')}
                     </button>
                   </div>
                   {/* <div className="col-md-auto">

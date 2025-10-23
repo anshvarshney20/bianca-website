@@ -9,6 +9,7 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { useDispatch } from "react-redux";
 import { setOrderDetails } from "../../app/serviceSlices/commonSlice";
+import { t } from "i18next";
 
 const OrderDetails = () => {
   const { productId, orderId } = useParams();

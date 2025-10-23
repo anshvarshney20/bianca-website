@@ -13,6 +13,7 @@ import { callMiddleWare } from "../../httpServices/webHttpServices";
 import Search from "./Search";
 import { getDeviceId } from "../../httpServices/deviceId";
 import { persistor } from "../../app/store";
+import { t } from "i18next";
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -202,7 +203,7 @@ const Header = () => {
         <div className="container">
           <div className="row align-items-center">
             <div className="col-md-6">
-              <div className="infobox">Timeless Elegance for Every Occasion</div>
+              <div className="infobox">{t('Timeless Elegance for Every Occasion')}</div>
             </div>
             <div className="col-md-6 text-end d-md-block d-none">
               <div className="topbarselect">
@@ -306,41 +307,41 @@ const Header = () => {
                             <>
                               <Link to="/MyProfile" className="profilemenubox" onClick={() => setShowProfile(false)}>
                                 <span><img src="/assets/img/profileicon1.png" alt="Profile" /></span>
-                                My Profile
+                                {t('My Profile')}
                               </Link>
                               <Link className="profilemenubox" to="/MyCoupons" onClick={() => setShowProfile(false)}>
                                 <span><img src="/assets/img/profileicon3.png" alt="Coupons" /></span>
-                                My Coupons
+                                {t('My Coupons')}
                               </Link>
                               <Link className="profilemenubox" to="/MyLoyaltyPoints" onClick={() => setShowProfile(false)}>
                                 <span><img src="/assets/img/profileicon4.png" alt="Loyalty Points" /></span>
-                                My Loyalty Points
+                                {t('My Loyalty Points')}
                               </Link>
                               <Link className="profilemenubox" to="/SavedAddress" onClick={() => setShowProfile(false)}>
                                 <span><img src="/assets/img/profileicon5.png" alt="Address" /></span>
-                                Saved Address
+                                {t('Saved Address')}
                               </Link>
                             </>
                           )
                         }
                         <Link className="profilemenubox" to="/MyOrders" onClick={() => setShowProfile(false)}>
                           <span><img src="/assets/img/profileicon2.png" alt="Orders" /></span>
-                          My Orders
+                          {t('My Orders')}
                         </Link>
 
                         <Link className="profilemenubox" to="/Career" onClick={() => setShowProfile(false)}>
                           <span><img src="/assets/img/profileicon6.png" alt="Career" /></span>
-                          Career
+                          {t('Career')}
                         </Link>
                         <Link className="profilemenubox" to="/HelpSupport" onClick={() => setShowProfile(false)}>
                           <span><img src="/assets/img/profileicon7.png" alt="Support" /></span>
-                          Help & Support
+                          {t('Help & Support')}
                         </Link>
                         {
                           !profile && (
                             <Link className="profilemenubox" to="/Authentication" onClick={() => setShowProfile(false)}>
                               <span><img src="/assets/img/profile.png" alt="Login" style={{ width: '23px', height: '23px' }} /></span>
-                              Login / Signup
+                              {t('Login / Signup')}
                             </Link>
                           )
                         }
@@ -348,7 +349,7 @@ const Header = () => {
                           profile && (
                             <a className="profilemenubox" data-bs-toggle="modal" data-bs-target="#logout">
                               <span><img src="/assets/img/profileicon8.png" alt="Logout" /></span>
-                              Logout
+                              {t('Logout')}
                             </a>
                           )
                         }
@@ -385,28 +386,28 @@ const Header = () => {
                         <div className="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
                           <div className="row pt-5 pb-4 px-2 justify-content-center">
                             <div className="col-md-12 text-center">
-                              <p>Best Sellers content would appear here</p>
+                              <p>{t('Best Sellers content would appear here')}</p>
                             </div>
                           </div>
                         </div>
                         <div className="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
                           <div className="row pt-5 pb-4 px-2 justify-content-center">
                             <div className="col-md-12 text-center">
-                              <p>All Products content would appear here</p>
+                              <p>{t('All Products content would appear here')}</p>
                             </div>
                           </div>
                         </div>
                         <div className="tab-pane fade" id="nav-contact" role="tabpanel" aria-labelledby="nav-contact-tab">
                           <div className="row pt-5 pb-4 px-2 justify-content-center">
                             <div className="col-md-12 text-center">
-                              <p>All Categories content would appear here</p>
+                              <p>{t('All Categories content would appear here')}</p>
                             </div>
                           </div>
                         </div>
                         <div className="tab-pane fade" id="nav-Instagram" role="tabpanel" aria-labelledby="nav-Instagram-tab">
                           <div className="row pt-5 pb-4 px-2 justify-content-center">
                             <div className="col-md-12 text-center">
-                              <p>Instagram Collection content would appear here</p>
+                              <p>{t('Instagram Collection content would appear here')}</p>
                             </div>
                           </div>
                         </div>
@@ -418,7 +419,7 @@ const Header = () => {
                       <div className="profilemenuinner">
                         <Link to="/MyProfile" className="profilemenubox" onClick={() => setShowMenu(false)}>
                           <span><img src="/assets/img/profileicon1.png" alt="Profile" /></span>
-                          My Profile
+                          {t('My Profile')}
                         </Link>
                         <Link to="/MyOrders" className="profilemenubox" onClick={() => setShowMenu(false)}>
                           <span><img src="/assets/img/profileicon2.png" alt="Orders" /></span>
@@ -472,8 +473,8 @@ const Header = () => {
                 <div className="col-md-12">
                   <div className="commanmodaltop">
                     <img src="/assets/img/logout.png" alt="Logout" />
-                    <h2>Logout Confirmation</h2>
-                    <p>Are you sure you want to log out? Logging out will end your current session.</p>
+                    <h2>{t('Logout Confirmation')}</h2>
+                    <p>{t('Are you sure you want to log out? Logging out will end your current session.')}</p>
                   </div>
                 </div>
                 <div className="col-md-12 mt-4">

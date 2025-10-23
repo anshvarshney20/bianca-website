@@ -3,6 +3,7 @@ import Slider from 'react-slick';
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { Link } from 'react-router-dom';
+import { t } from "i18next";
 
 const Banners = ({ bannerData, loading }) => {
   // Slider settings

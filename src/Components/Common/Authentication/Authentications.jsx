@@ -8,6 +8,7 @@ import Login from "./Login";
 import Signup from "./Signup";
 import OTPVerify from "./OTPVerify";
 import ResetPassword from "./ResetPassword";
+import { t } from "i18next";
 
 
 const Authentications = () => {

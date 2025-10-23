@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { t } from "i18next";
 
 const OfflinePage = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);

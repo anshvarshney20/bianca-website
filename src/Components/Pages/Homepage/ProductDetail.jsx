@@ -4,6 +4,7 @@ import { addCart, getCart, wishCart, wishListCart } from '../../app/serviceSlice
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { t } from "i18next";
 
 const ProductDetail = () => {
     const dispatch = useDispatch();
@@ -336,7 +337,7 @@ const ProductDetail = () => {
                             className="btn btn-primary ms-3"
                             onClick={getProductDetails}
                         >
-                            Try Again
+                            {t('Try Again')}
                         </button>
                     </div>
                 </div>
@@ -349,7 +350,7 @@ const ProductDetail = () => {
             <div className="productdetailspage pt-lg-4 pb-lg-5">
                 <div className="container">
                     <div className="alert alert-warning text-center">
-                        No product details available
+                        {t('No product details available')}
                     </div>
                 </div>
             </div>
