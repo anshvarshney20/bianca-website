@@ -38,7 +38,7 @@ const OrderDetails = () => {
 
   useEffect(() => {
     getOrderDetails();
-  }, [orderId, productId]);
+  }, []);
 
   if (loading || !order) {
     return (
@@ -145,22 +145,22 @@ const OrderDetails = () => {
                         <div className="ordersummryinner">
                           <div className="ordersummrytxt">
                             <strong>Subtotal</strong>
-                            <span>${amount}</span>
+                            <span>${amount.toFixed(2)}</span>
                           </div>
                           <div className="ordersummrytxt">
                             <strong>Discount</strong>
-                            <span>- ${discount}</span>
+                            <span>- ${discount.toFixed(2)}</span>
                           </div>
                           {couponDiscount > 0 && (
                             <div className="ordersummrytxt">
                               <strong>Coupon Discount</strong>
-                              <span>- ${couponDiscount}</span>
+                              <span>- ${couponDiscount.toFixed(2)}</span>
                             </div>
                           )}
                         </div>
                         <div className="ordersummrytotal">
                           <strong>Grand Total</strong>
-                          <strong>${paidAmount}</strong>
+                          <strong>${paidAmount.toFixed(2)}</strong>
                         </div>
                       </div>
                     </div>

@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import toast from "react-hot-toast";
 import { t } from "i18next";
 
 const OrderCancel = () => {
   const { pathname } = useLocation();
+  const navigate = useNavigate()
   const { orderDetails } = useSelector((state) => ({
     orderDetails: state?.commonSlice?.orderDetails,
   }));
@@ -58,14 +59,16 @@ const OrderCancel = () => {
           comment: comment,
         },
       });
-
+console.log(response)
       if (!response?.error) {
-        document.getElementById("cnlOrder").click();
+        document
+          .querySelector(".modal")
+          .classList.remove("show");
         toast.success(t("Order cancelled successfully!"));
+        navigate(-1)
       }
     } catch (error) {
       console.error("Cancel order error:", error);
-      toast.error(t("Failed to cancel order. Please try again."));
     } finally {
       setLoading(false);
     }
