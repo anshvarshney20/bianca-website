@@ -27,8 +27,9 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
       data: state?.getProfileCalling?.data,
       isLoading: state?.commonSlice?.isLoading,
       screenState: state?.commonSlice?.screenState,
-      isUserLoggedIn: state?.authSlice?.isUserLoggedIn,
+      isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
     }));
+    console.log(isUserLoggedIn)
   const dispatch = useDispatch();
 
   const cartProducts = Array.isArray(cartState?.carts?.products)

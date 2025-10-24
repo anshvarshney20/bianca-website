@@ -444,18 +444,33 @@ const ProductDetail = () => {
                                     <div className="col-auto">
                                         <button
                                             style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-                                            onClick={() => {
-                                                if (navigator.share) {
-                                                    navigator.share({
-                                                        title: product?.name_en,
-                                                        text: product?.description_en,
-                                                        url: window.location.href,
-                                                    });
-                                                } else {
-                                                    navigator.clipboard.writeText(window.location.href);
-                                                    toast.success('Link copied to clipboard!');
+                                            onClick={async () => {
+                                                try {
+                                                    if (navigator.share) {
+                                                        await navigator.share({
+                                                            title: product?.name_en || "Product",
+                                                            text: product?.description_en || "",
+                                                            url: window.location.href,
+                                                        });
+                                                    } else if (navigator.clipboard) {
+                                                        await navigator.clipboard.writeText(window.location.href);
+                                                        toast.success('Link copied to clipboard!');
+                                                    } else {
+                                                        // Fallback
+                                                        const textArea = document.createElement("textarea");
+                                                        textArea.value = window.location.href;
+                                                        document.body.appendChild(textArea);
+                                                        textArea.select();
+                                                        document.execCommand("copy");
+                                                        document.body.removeChild(textArea);
+                                                        toast.success('Link copied to clipboard!');
+                                                    }
+                                                } catch (err) {
+                                                    console.error("Share error:", err);
+                                                    toast.error('Unable to share link. Please copy manually.');
                                                 }
                                             }}
+
                                         >
                                             <img src="/assets/img/upload.png" alt="Share" />
                                         </button>

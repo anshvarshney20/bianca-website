@@ -126,7 +126,7 @@ const Products = ({ classType, products, loading }) => {
       await dispatch(addCart(cartItem));
       dispatch(setScreenState("Cart"));
       dispatch(getCart());
-      toast.success(t("Added to cart successfully"));
+      // toast.success(t("Added to cart successfully"));
     } catch (error) {
       console.error("Add to cart error:", error);
       toast.error(error?.message || t("Something went wrong"));
