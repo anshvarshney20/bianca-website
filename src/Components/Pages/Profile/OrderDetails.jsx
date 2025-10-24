@@ -36,6 +36,7 @@ const OrderDetails = () => {
     }
   };
 
+  console.log(order)
   useEffect(() => {
     getOrderDetails();
   }, []);
@@ -169,7 +170,7 @@ const OrderDetails = () => {
                     <div className="samedesignborder mb-3">
                       <div className="ordersummary">
                         <div className="couponhead mb-2">Payment</div>
-                        <div className="paymenthod">Transaction ID: {transaction?.transactionId}</div>
+                        <div className="paymenthod">Transaction ID: {order?.transactionId}</div>
                         <div className="paymenthod">Paid Amount: ${transaction?.amount}</div>
                         <div className="paymenthod">Date: {new Date(transaction?.createdAt).toLocaleString()}</div>
                       </div>

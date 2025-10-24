@@ -114,6 +114,9 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
         toast.success("Coupon applied")
         console.log("Coupon applied:", coupon.name);
       }
+      else{
+        toast.error("Invalid Coupon")
+      }
     } catch (error) {
       console.error("Error applying coupon:", error);
 

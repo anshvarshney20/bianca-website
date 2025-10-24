@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import Products from "../Products/Products";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import CartHeader from "../../Common/HomeComponents/CartHeader";
-import { getCart, setScreenState } from "../../app/serviceSlices/commonSlice";
+import { getCart, setAppliedCoupon, setScreenState } from "../../app/serviceSlices/commonSlice";
 import { Link } from "react-router-dom";
 import Coupons from "./Coupons";
 import toast from "react-hot-toast";
@@ -29,7 +29,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
       screenState: state?.commonSlice?.screenState,
       isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
     }));
-    console.log(isUserLoggedIn)
+  console.log(isUserLoggedIn)
   const dispatch = useDispatch();
 
   const cartProducts = Array.isArray(cartState?.carts?.products)
@@ -92,6 +92,8 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
       if (!response?.error) {
         toast.success(response?.message);
         dispatch(getCart());
+        dispatch(setAppliedCoupon(null));
+
         setScreenState("Cart");
       } else {
         toast.error(response?.message || "Failed to remove item");
@@ -236,32 +238,32 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                       {vid?.combination?.some(
                                         (c) => c.attributeId?.name_en === "Size"
                                       ) && (
-                                        <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
-                                          <div className="cartselect">
-                                            <div
-                                              className="simpleBox"
-                                              aria-label="Default select example"
-                                              defaultValue={
-                                                vid?.combination?.find(
-                                                  (c) =>
-                                                    c.attributeId?.name_en ===
-                                                    "Size"
-                                                )?.valueId?.name_en || ""
-                                              }
-                                              disabled
-                                            >
-                                              {t('Size')}:{" "}
-                                              {
-                                                vid?.combination?.find(
-                                                  (c) =>
-                                                    c.attributeId?.name_en ===
-                                                    "Size"
-                                                )?.valueId?.name_en
-                                              }
+                                          <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
+                                            <div className="cartselect">
+                                              <div
+                                                className="simpleBox"
+                                                aria-label="Default select example"
+                                                defaultValue={
+                                                  vid?.combination?.find(
+                                                    (c) =>
+                                                      c.attributeId?.name_en ===
+                                                      "Size"
+                                                  )?.valueId?.name_en || ""
+                                                }
+                                                disabled
+                                              >
+                                                {t('Size')}:{" "}
+                                                {
+                                                  vid?.combination?.find(
+                                                    (c) =>
+                                                      c.attributeId?.name_en ===
+                                                      "Size"
+                                                  )?.valueId?.name_en
+                                                }
+                                              </div>
                                             </div>
                                           </div>
-                                        </div>
-                                      )}
+                                        )}
 
                                       <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
                                         <div className="cartselect">

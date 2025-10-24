@@ -1,10 +1,22 @@
 import React, { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { t } from "i18next";
+import { persistor } from "../../app/store";
+import { useDispatch, useSelector } from "react-redux";
+import { setAppliedCoupon } from "../../app/serviceSlices/commonSlice";
 
 const PaymentSuccess = ({ payment }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const dispatch = useDispatch()
+  const { isUserLoggedIn } = useSelector((state) => ({
+    // cart: state?.commonSlice?.cartState,
+    // profile: state?.commonSlice?.profile,
+    // isLoading: state?.getCartSlices?.isLoading,
+    isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+    // wishList: state?.commonSlice?.wishState?.wishList?.length || 0,
+  }));
+
 
   // Disable back/forward navigation
   useEffect(() => {
@@ -38,22 +50,34 @@ const PaymentSuccess = ({ payment }) => {
             <div className="col-md-6">
               <div className="paymentstatusmain text-center">
                 <img src="/assets/img/paymentdone.png" alt="Order Confirmed" />
-                <h2>{t('Order Confirme')}d</h2>
+                <h2>{t('Order Confirm')}d</h2>
                 <p>
                   {t('Your order has been successfully confirmed! Our team is preparing it for dispatch. You can track your order anytime from your dashboard.')}
                 </p>
 
-                {payment?.token && (
+                {payment?.order?.orderId && (
                   <div className="text-muted small mt-2">
                     <strong>{t('Order ID')}:</strong> {payment?.order?.orderId}
                   </div>
                 )}
 
-                {payment?.token && (
+                {payment?.order?.orderId && (
                   <div className="row mt-4 justify-content-center">
                     <div className="col-md-auto">
                       <Link
-                        to="/MyOrders"
+                        onClick={() => {
+                          if (!isUserLoggedIn) {
+                            persistor.purge();
+                            localStorage.clear();
+                            sessionStorage.clear();
+                            dispatch(setAppliedCoupon(null));
+                            navigate('/MyOrders')
+                          } else {
+                            dispatch(setAppliedCoupon(null));
+                            navigate('/MyOrders')
+                          }
+                        }
+                        }
                         className="authbtns1 px-5 w-auto successButton"
                       >
                         {t('View Orders')}
@@ -90,7 +114,9 @@ const PaymentSuccess = ({ payment }) => {
 
               <div className="row mt-4 justify-content-center">
                 <div className="col-md-auto">
-                  <button className="authbtns1 px-5 w-auto successButton">
+                  <button className="authbtns1 px-5 w-auto successButton" onClick={()=>{
+                    navigate('/MyOrders')
+                  }}>
                     {t('Proceed Now')}
                   </button>
                 </div>

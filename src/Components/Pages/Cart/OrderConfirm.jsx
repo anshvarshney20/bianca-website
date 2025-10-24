@@ -103,10 +103,8 @@ const OrderConfirm = () => {
       if (!response?.error) {
         toast.success('Order placed successfully')
         setPayment(response?.results)
-        console.log(response)
-        persistor.purge();
-        localStorage.clear();
-        sessionStorage.clear();
+        // console.log(response)
+     
         // Optional: Navigate to success page
         // navigate('/order-success', {
         //   state: { order: response?.results?.order }

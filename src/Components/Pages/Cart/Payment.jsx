@@ -19,9 +19,9 @@ const Payment = ({ setCoupleApplicable }) => {
   const addressList = useSelector(
     (state) => state?.commonSlice?.address?.addresses ?? []
   );
-    const {isUserLoggedIn } = useSelector((state) => ({
-      isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
-    }));
+  const { isUserLoggedIn } = useSelector((state) => ({
+    isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+  }));
   const couponApplication = useSelector(
     (state) => state?.commonSlice?.appliedCoupon ?? null
   );
@@ -159,10 +159,10 @@ const Payment = ({ setCoupleApplicable }) => {
         giftCardId: "", // if you have gift card logic, include it
         addressId: addressId,
         address: paymentData.address,
-        amount: subtotal,
-        paidAmount: discounts,
-        discount: discounts,
-        couponDiscount: couponDiscount,
+        amount: subtotal.toFixed(2),
+        paidAmount: discounts.toFixed(2),
+        discount: discounts.toFixed(2),
+        couponDiscount: couponDiscount.toFixed(2),
         finalAmount: paymentAmount.toFixed(2),
         paymentMethod: selectedPaymentMethod,
         appliedCouponId: couponApplication?._id ?? null,
@@ -180,20 +180,20 @@ const Payment = ({ setCoupleApplicable }) => {
           const invoiceId = response?.results?.checkout?.Data?.InvoiceId;
 
           // Prepare payload for local storage / order creation
-const payload = {
-        products: getCartProducts(),
-        giftCardId: "", // if you have gift card logic, include it
-        addressId: addressId,
-        address: paymentData.address,
-        amount: subtotal,
-        paidAmount: discounts,
-        discount: discounts,
-        couponDiscount: couponDiscount,
-        finalAmount: paymentAmount.toFixed(2),
-        paymentMethod: selectedPaymentMethod,
-        appliedCouponId: couponApplication?._id ?? null,
-        invoiceId,
-      };
+          const payload = {
+            products: getCartProducts(),
+            giftCardId: "", // if you have gift card logic, include it
+            addressId: addressId,
+            address: paymentData.address,
+            amount: subtotal.toFixed(2),
+            paidAmount: discounts.toFixed(2),
+            discount: discounts.toFixed(2),
+            couponDiscount: couponDiscount.toFixed(2),
+            finalAmount: paymentAmount.toFixed(2),
+            paymentMethod: selectedPaymentMethod,
+            appliedCouponId: couponApplication?._id ?? null,
+            invoiceId,
+          };
 
           localStorage.setItem("paymentData", JSON.stringify(payload));
 
