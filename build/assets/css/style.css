@@ -1436,6 +1436,7 @@ border: 1px solid #EEEEEE
 }
 .cartproductimg {
     height: 112px;
+    width: 112px;
     display: flex;
     align-items: center;
     justify-content: center;
