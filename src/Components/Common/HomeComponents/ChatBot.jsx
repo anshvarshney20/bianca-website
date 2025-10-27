@@ -206,7 +206,7 @@ const Chatbot = () => {
         <div className="product-card-evee">
           <div className="product-image-container">
             <img
-              src={product.images[0]?.url || '/assets/img/placeholder-product.jpg'}
+              src={product.variant?.images?.[0]?.url || '/assets/img/placeholder-product.jpg'}
               alt={product.name_en}
               className="product-image"
               onError={(e) => {
