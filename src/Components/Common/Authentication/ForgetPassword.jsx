@@ -29,12 +29,12 @@ const ForgetPassword = ({ navigateTo, setphoneNumber, setmail, setOtpScreen }) =
     });
   };
 
-  const toggleLoginMethod = () => {
-    setLoginMethod((prev) => (prev === "phone" ? "email" : "phone"));
-    if (loginMethod === "phone") {
-      resetField("phone");
-    } else {
+  const toggleLoginMethod = (method) => {
+    setLoginMethod(method);
+    if (method === "phone") {
       resetField("email");
+    } else {
+      resetField("phone");
     }
   };
 
@@ -375,6 +375,31 @@ const ForgetPassword = ({ navigateTo, setphoneNumber, setmail, setOtpScreen }) =
                 </div>
                 <div className="loginform">
                   <h2>{t('Forgot Password')}</h2>
+                  
+                  {/* Login Method Tabs */}
+                  <div className="login-tabs mb-4">
+                    <div className="nav nav-tabs" role="tablist">
+                      <button
+                        className={`nav-link ${loginMethod === 'phone' ? 'active' : ''}`}
+                        onClick={() => toggleLoginMethod('phone')}
+                        type="button"
+                        role="tab"
+                      >
+                        <img src="/assets/img/phone.png" alt="Phone" className="tab-icon" />
+                        {t('Phone')}
+                      </button>
+                      <button
+                        className={`nav-link ${loginMethod === 'email' ? 'active' : ''}`}
+                        onClick={() => toggleLoginMethod('email')}
+                        type="button"
+                        role="tab"
+                      >
+                        <img src="/assets/img/email.png" alt="Email" className="tab-icon" />
+                        {t('Email')}
+                      </button>
+                    </div>
+                  </div>
+
                   <form className="authform row" onSubmit={handleSubmit(onSubmit)}>
                     {loginMethod === "phone" ? (
                       <div className="col-md-12 form-group mb-4">
@@ -460,16 +485,11 @@ const ForgetPassword = ({ navigateTo, setphoneNumber, setmail, setOtpScreen }) =
                         </div>
                       </div>
                     )}
-                    <div className="col-md-12 form-group mb-4">
-                      <a onClick={toggleLoginMethod} className="forgotpassword" style={{cursor: "pointer"}}>
-                        {t('Continue With')} {loginMethod === "phone" ? t("Email") : t("Phone")} ?
-                      </a>
-                    </div>
 
                     <div className="col-md-12 form-group mb-3">
                       <button 
                         type="submit" 
-                        className="authbtns2" 
+                        className="authbtns2 w-100" 
                         disabled={loading}
                       >
                         {loading ? t("SENDING...") : t("SEND CODE")}
@@ -497,6 +517,45 @@ const ForgetPassword = ({ navigateTo, setphoneNumber, setmail, setOtpScreen }) =
           </div>
         </div>
       </div>
+
+      <style jsx>{`
+        
+        .login-tabs .nav-tabs {
+          display: flex;
+          border: none;
+          background: #f8f9fa;
+          border-radius: 50px;
+          padding: 4px;
+        }
+        .login-tabs .nav-link {
+          flex: 1;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          padding: 12px 16px;
+          border: none;
+          background: transparent;
+          color: #6c757d;
+          font-weight: 500;
+          border-radius: 50px;
+          transition: all 0.3s ease;
+        }
+        .login-tabs .nav-link:hover {
+          color: #495057;
+          background: rgba(255, 255, 255, 0.7);
+        }
+        .login-tabs .nav-link.active {
+          background: #fff;
+          color: #000000ff;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .tab-icon {
+          width: 18px;
+          height: 18px;
+          object-fit: contain;
+        }
+      `}</style>
     </>
   )
 }

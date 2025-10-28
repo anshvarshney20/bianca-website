@@ -524,8 +524,8 @@ const Chatbot = () => {
     'What are your best sellers?',
     'Show me accessories',
     'New arrivals',
-    'Evening wear',
-    'Casual collection'
+    // 'Evening wear',
+    // 'Casual collection'
   ];
 
   return (

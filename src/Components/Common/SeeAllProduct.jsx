@@ -6,20 +6,22 @@ import { callMiddleWare } from "../httpServices/webHttpServices";
 import Products from "../Pages/Products/Products";
 import { t } from "i18next";
 
-const BASE_URL = process.env.REACT_APP_BASE_URL || ""; // update your base URL if needed
+const BASE_URL = process.env.REACT_APP_BASE_URL || "";
 
 const SeeAllProduct = () => {
   const { name } = useParams();
   const location = useLocation();
   const [designerData, setDesignerData] = useState(location?.state?.desginerData || null);
-const [selectedSort, setSelectedSort] = useState("");
-
+  const [selectedSort, setSelectedSort] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setNewProducts] = useState([]);
   const [attributesData, setAttributesData] = useState([]);
   const [attributeValues, setAttributeValues] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  
+  // NEW: State to track which filter boxes are expanded
+  const [expandedFilters, setExpandedFilters] = useState({});
 
   const SORT_BY_OPTIONS = [
     { id: 1, name: "New Arrivals" },
@@ -29,7 +31,7 @@ const [selectedSort, setSelectedSort] = useState("");
     { id: 5, name: "Price: High to Low" },
   ];
 
-  // ─── Filters from URL ────────────────────────────
+  // Filters from URL
   const [selectedFilters, setSelectedFilters] = useState(() => {
     const params = [];
     searchParams.forEach((value, key) => {
@@ -42,6 +44,25 @@ const [selectedSort, setSelectedSort] = useState("");
     });
     return params;
   });
+
+  // NEW: Toggle filter expansion
+  const toggleFilter = (attributeId) => {
+    setExpandedFilters(prev => ({
+      ...prev,
+      [attributeId]: !prev[attributeId]
+    }));
+  };
+
+  // NEW: Initialize all filters as expanded by default
+  useEffect(() => {
+    if (attributesData.length > 0) {
+      const initialExpandedState = {};
+      attributesData.forEach(attr => {
+        initialExpandedState[attr._id] = true; // Start expanded, or false if you want collapsed
+      });
+      setExpandedFilters(initialExpandedState);
+    }
+  }, [attributesData]);
 
   useEffect(() => {
     const newParams = new URLSearchParams();
@@ -66,8 +87,8 @@ const [selectedSort, setSelectedSort] = useState("");
       isChecked
         ? [...prev, { attributeId, valueId }]
         : prev.filter(
-            (f) => !(f.attributeId === attributeId && f.valueId === valueId)
-          )
+          (f) => !(f.attributeId === attributeId && f.valueId === valueId)
+        )
     );
   };
 
@@ -76,7 +97,7 @@ const [selectedSort, setSelectedSort] = useState("");
       (f) => f.attributeId === attributeId && f.valueId === valueId
     );
 
-  // ─── Get Products ────────────────────────────
+  // Get Products
   const getSeeAllProducts = useCallback(async () => {
     try {
       setLoading(true);
@@ -99,9 +120,9 @@ const [selectedSort, setSelectedSort] = useState("");
     } finally {
       setLoading(false);
     }
-  }, [selectedSort,selectedFilters]);
+  }, [selectedSort, selectedFilters]);
 
-  // ─── Get Attributes ────────────────────────────
+  // Get Attributes
   const getAttributes = async () => {
     try {
       const response = await callMiddleWare({
@@ -132,23 +153,6 @@ const [selectedSort, setSelectedSort] = useState("");
       console.error(err?.message);
     }
   };
-
-  // ─── Fetch Designer Fallback ────────────────────────────
-  // useEffect(() => {
-  //   if (!designerData && name) {
-  //     (async () => {
-  //       try {
-  //         const response = await callMiddleWare({
-  //           method: "GET",
-  //           endpoint: `designer/${name}`,
-  //         });
-  //         setDesignerData(response?.results || null);
-  //       } catch (err) {
-  //         console.error("Designer fetch error:", err.message);
-  //       }
-  //     })();
-  //   }
-  // }, [designerData, name]);
 
   useEffect(() => {
     getAttributes();
@@ -196,7 +200,7 @@ const [selectedSort, setSelectedSort] = useState("");
               <div className="row align-items-center productpagetop">
                 <div className="col-md-12 mb-4">
                   <div className="productpagehead d-flex align-items-center">
-                    <h2>{name}</h2>
+                    <h2>{name || "All Products"}</h2>
                     <span>{products?.length || 0} Items</span>
                   </div>
                 </div>
@@ -204,23 +208,22 @@ const [selectedSort, setSelectedSort] = useState("");
                   <div className="filtermainhead">Filter</div>
                 </div>
                 <div className="col-md-6 col-9 text-end">
-                 <div className="sortby">
-  <span>Sort By:</span>
-  <select
-    id="sort"
-    className="sort-select form-select"
-    value={selectedSort}
-    onChange={(e) => setSelectedSort(e.target.value)}
-  >
-    <option value="">Recommended</option>
-    {SORT_BY_OPTIONS.map((option) => (
-      <option key={option.id} value={option.name}>
-        {option.name}
-      </option>
-    ))}
-  </select>
-</div>
-
+                  <div className="sortby">
+                    <span>Sort By:</span>
+                    <select
+                      id="sort"
+                      className="sort-select form-select"
+                      value={selectedSort}
+                      onChange={(e) => setSelectedSort(e.target.value)}
+                    >
+                      <option value="">Recommended</option>
+                      {SORT_BY_OPTIONS.map((option) => (
+                        <option key={option.id} value={option.name}>
+                          {option.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>
@@ -232,8 +235,21 @@ const [selectedSort, setSelectedSort] = useState("");
                 <div className="col-md-3 filtercol">
                   <div className="filterpart">
                     {attributesData?.map((attr) => (
-                      <div className="filterbox" key={attr._id}>
-                        <div className="fiterboxhead">{attr?.name_en}</div>
+                      <div 
+                        className={`filterbox ${expandedFilters[attr._id] ? 'active' : ''}`} 
+                        key={attr._id}
+                      >
+                        {/* UPDATED: Use React onClick instead of DOM event listener */}
+                        <div 
+                          className="fiterboxhead" 
+                          onClick={() => toggleFilter(attr._id)}
+                          style={{ cursor: 'pointer', userSelect: 'none' }}
+                        >
+                          {attr?.name_en}
+                          <span className="filter-toggle-icon">
+                            {expandedFilters[attr._id] ? '−' : '+'}
+                          </span>
+                        </div>
                         <div className="filterboxinner">
                           <div className="row">
                             {attributeValues[attr._id]?.map((val) => (

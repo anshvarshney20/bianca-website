@@ -43,7 +43,7 @@ const Footer = () => {
                 <Link  to={`/Content/${"PrivacyPolicy"}`}>{t('Privacy Policy')}</Link>
               </li>
               <li>
-                <a href="#">{t('Career')}</a>
+                <Link to="/Career">{t('Career')}</Link>
               </li>
             </ul>
           </div>

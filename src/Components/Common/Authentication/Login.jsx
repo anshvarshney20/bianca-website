@@ -409,15 +409,14 @@ const Login = ({ navigateTo }) => {
     }
   };
 
-  const toggleLoginMethod = () => {
-    const newMethod = loginMethod === "phone" ? "email" : "phone";
-    setLoginMethod(newMethod);
+  const toggleLoginMethod = (method) => {
+    setLoginMethod(method);
     
     // Clear validation errors
     clearErrors();
     
     // Reset the other field when switching methods
-    if (newMethod === "phone") {
+    if (method === "phone") {
       resetField("email");
     } else {
       resetField("phone");
@@ -436,10 +435,35 @@ const Login = ({ navigateTo }) => {
                 </div>
                 <div className="loginform">
                   <h2>Login</h2>
+                  
+                  {/* Login Method Tabs */}
+                  <div className="login-tabs mb-4">
+                    <div className="nav nav-tabs" role="tablist">
+                      <button
+                        className={`nav-link ${loginMethod === 'email' ? 'active' : ''}`}
+                        onClick={() => toggleLoginMethod('email')}
+                        type="button"
+                        role="tab"
+                      >
+                        <img src="/assets/img/email.png" alt="Email" className="tab-icon" />
+                        Email
+                      </button>
+                      <button
+                        className={`nav-link ${loginMethod === 'phone' ? 'active' : ''}`}
+                        onClick={() => toggleLoginMethod('phone')}
+                        type="button"
+                        role="tab"
+                      >
+                        <img src="/assets/img/phone.png" alt="Phone" className="tab-icon" />
+                        Phone
+                      </button>
+                    </div>
+                  </div>
+
                   <form className="authform row" onSubmit={handleSubmit(onSubmit)}>
                     {/* Conditional rendering based on login method */}
                     {loginMethod === "phone" ? (
-                      <div className="col-md-12 form-group mb-3">
+                      <div className="col-md-12 form-group mb-4">
                         <label className="labelinput">Mobile Number*</label>
                         <div className="position-relative">
                           <Controller
@@ -559,19 +583,6 @@ const Login = ({ navigateTo }) => {
                       </div>
                     </div>
 
-                    <div className="col-md-12 form-group mb-4 d-flex align-items-center justify-content-between">
-                      <div className="customcheckbox">
-                        <button
-                          type="button"
-                          onClick={toggleLoginMethod}
-                          className="forgotpassword btn-link p-0 border-0 bg-transparent"
-                          style={{textDecoration: 'underline'}}
-                        >
-                          Continue With {loginMethod === "phone" ? "Email" : "Phone"} ?
-                        </button>
-                      </div>
-                    </div>
-
                     {/* Remember Me & Forgot Password */}
                     <div className="col-md-12 form-group mb-3">
                       <div className="row">
@@ -657,6 +668,45 @@ const Login = ({ navigateTo }) => {
           </div>
         </div>
       </div>
+
+      <style jsx>{`
+        
+        .login-tabs .nav-tabs {
+          display: flex;
+          border: none;
+          background: #f8f9fa;
+          border-radius: 50px;
+          padding: 4px;
+        }
+        .login-tabs .nav-link {
+          flex: 1;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          padding: 12px 16px;
+          border: none;
+          background: transparent;
+          color: #6c757d;
+          font-weight: 500;
+          border-radius: 50px;
+          transition: all 0.3s ease;
+        }
+        .login-tabs .nav-link:hover {
+          color: #495057;
+          background: rgba(255, 255, 255, 0.7);
+        }
+        .login-tabs .nav-link.active {
+          background: #fff;
+          color: #000000ff;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .tab-icon {
+          width: 18px;
+          height: 18px;
+          object-fit: contain;
+        }
+      `}</style>
     </>
   );
 };

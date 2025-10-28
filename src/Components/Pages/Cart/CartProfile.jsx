@@ -208,7 +208,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                           return (
                             <div className="cartproductbox mt-3" key={key}>
                               <div className="row">
-                                <div className="col-md-auto mb-md-0 mb-3">
+                                <div className="col-auto mb-md-0 mb-3">
                                   <div className="cartproductimg">
                                     <img src={img} alt={name} />
                                   </div>

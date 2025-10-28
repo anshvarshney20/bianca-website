@@ -162,7 +162,7 @@ const Payment = ({ setCoupleApplicable }) => {
         amount: subtotal.toFixed(2),
         paidAmount: discounts.toFixed(2),
         discount: discounts.toFixed(2),
-        couponDiscount: couponDiscount.toFixed(2),
+        couponDiscount: couponDiscount,
         finalAmount: paymentAmount.toFixed(2),
         paymentMethod: selectedPaymentMethod,
         appliedCouponId: couponApplication?._id ?? null,
@@ -188,7 +188,7 @@ const Payment = ({ setCoupleApplicable }) => {
             amount: subtotal.toFixed(2),
             paidAmount: discounts.toFixed(2),
             discount: discounts.toFixed(2),
-            couponDiscount: couponDiscount.toFixed(2),
+            couponDiscount: couponDiscount,
             finalAmount: paymentAmount.toFixed(2),
             paymentMethod: selectedPaymentMethod,
             appliedCouponId: couponApplication?._id ?? null,
@@ -196,7 +196,7 @@ const Payment = ({ setCoupleApplicable }) => {
           };
 
           localStorage.setItem("paymentData", JSON.stringify(payload));
-
+console.log(payload)
           if (paymentLink) {
             // open in same tab as your original code did
             window.open(paymentLink, "_self");
@@ -282,7 +282,7 @@ const Payment = ({ setCoupleApplicable }) => {
                 <div className="payemntstabs">
                   <div className="tab-content mt-3" id="nav-tabContent">
                     <div>
-                      <div className="samedesignborder">
+                      <>
                         <form
                           className="authform row w-100"
                           onSubmit={handlePaymentSubmit}
@@ -367,7 +367,7 @@ const Payment = ({ setCoupleApplicable }) => {
                             </div>
                           )}
                         </form>
-                      </div>
+                      </>
                     </div>
                   </div>
                 </div>

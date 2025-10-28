@@ -28,7 +28,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
       .min(2, 'Full name must be at least 2 characters')
       .max(50, 'Full name must be less than 50 characters')
       .matches(/^[a-zA-Z\s]+$/, 'Full name can only contain letters and spaces'),
-    gender: yup.string().required('Gender is required'),
+    // gender: yup.string().required('Gender is required'),
     phone: yup.string().required('Phone number is required'),
     countryCode: yup.string().required('Country code is required'),
     email: yup
@@ -49,7 +49,6 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
       .oneOf([yup.ref('password'), null], 'Passwords must match'),
     dob: yup
       .date()
-      .required('Date of birth is required')
       .max(new Date(Date.now() - 568025136000), 'You must be at least 18 years old'),
     terms: yup
       .boolean()
@@ -68,7 +67,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
     resolver: yupResolver(schema),
     defaultValues: JSON.parse(localStorage.getItem('signupFormData')) || {
       fullName: '',
-      gender: '',
+      // gender: '',
       phone: '',
       countryCode: '',
       email: '',
@@ -202,7 +201,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                     </div>
 
                     {/* Gender */}
-                    <div className="col-md-12 form-group mb-3">
+                    {/* <div className="col-md-12 form-group mb-3">
                       <label className="labelinput">Gender*</label>
                       <Controller
                         name="gender"
@@ -226,7 +225,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                           {errors.gender.message}
                         </div>
                       )}
-                    </div>
+                    </div> */}
 
                     {/* Phone */}
                     <div className="col-md-12 form-group mb-3">
@@ -387,7 +386,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
 
                     {/* DOB */}
                     <div className="col-md-6 form-group mb-3">
-                      <label className="labelinput">Date of Birth*</label>
+                      <label className="labelinput">Date of Birth (Optional)</label>
                       <Controller
                         name="dob"
                         control={control}

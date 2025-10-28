@@ -352,7 +352,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                             <div className="searchhead">
                                                 {searchQuery ? "Search Results" : "Popular Products"}
                                             </div>
-                                            <a className="viewall" href="#">View All</a>
+                                            <Link to="/Product" className="viewall" href="#">View All</Link>
                                         </div>
 
                                         <div className="col-md-12">
@@ -382,7 +382,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                                                 >
                                                                     <div className="searchproductimgg">
                                                                         <img
-                                                                            src={item?.images?.[0]?.url || "/assets/img/noimage.png"}
+                                                                            src={item?.variant?.images?.[0]?.url || "/assets/img/noimage.png"}
                                                                             alt={item.name_en}
                                                                             onError={(e) => {
                                                                                 e.target.src = "/assets/img/noimage.png";

@@ -114,7 +114,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
         toast.success("Coupon applied")
         console.log("Coupon applied:", coupon.name);
       }
-      else{
+      else {
         toast.error("Invalid Coupon")
       }
     } catch (error) {
@@ -237,7 +237,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                   return (
                     <div className="cartproductbox mt-3" key={key}>
                       <div className="row">
-                        <div className="col-md-auto mb-md-0 mb-3">
+                        <div className="col-auto mb-md-0 mb-3">
                           <div className="cartproductimg">
                             <img src={img} alt={name} />
                           </div>
@@ -293,40 +293,46 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
           )
         }
 
-        <div className="samedesignborder mb-3">
-          <div className="ordersummary">
-            <div className="couponhead mb-3">Price Details</div>
-            <div className="ordersummryinner">
-              <div className="ordersummrytxt">
-                <strong>Subtotal</strong>
-                <span>{formatPrice(subtotal)} $</span>
-              </div>
-              {
-                discounts > 0 && (
+        {
+          screenState == "Payment" ? (
+            null
+          ) : (
+            <div className="samedesignborder mb-3">
+              <div className="ordersummary">
+                <div className="couponhead mb-3">Price Details</div>
+                <div className="ordersummryinner">
                   <div className="ordersummrytxt">
-                    <strong>Discounts</strong>
-                    <span>-{formatPrice(discounts)} $</span>
+                    <strong>Subtotal</strong>
+                    <span>{formatPrice(subtotal)} $</span>
                   </div>
-                )
-              }
-              {couponDiscount > 0 && (
-                <div className="ordersummrytxt">
-                  <strong>Coupon Discount</strong>
-                  <span>-{formatPrice(couponDiscount)} $</span>
-                </div>
-              )}
+                  {
+                    discounts > 0 && (
+                      <div className="ordersummrytxt">
+                        <strong>Discounts</strong>
+                        <span>-{formatPrice(discounts)} $</span>
+                      </div>
+                    )
+                  }
+                  {couponDiscount > 0 && (
+                    <div className="ordersummrytxt">
+                      <strong>Coupon Discount</strong>
+                      <span>-{formatPrice(couponDiscount)} $</span>
+                    </div>
+                  )}
 
-              {/* <div className="ordersummrytxt">
+                  {/* <div className="ordersummrytxt">
                 <strong>Tax</strong>
                 <span>{formatPrice(tax)} $</span>
               </div> */}
+                </div>
+                <div className="ordersummrytotal">
+                  <strong>Grand Total</strong>
+                  <strong>${formatPrice(grandTotal)}</strong>
+                </div>
+              </div>
             </div>
-            <div className="ordersummrytotal">
-              <strong>Grand Total</strong>
-              <strong>${formatPrice(grandTotal)}</strong>
-            </div>
-          </div>
-        </div>
+          )
+        }
         {/* Checkout CTA */}
         {screenState === "Cart" && (
           <div className="mt-4">
@@ -482,12 +488,12 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                                       )}
                                     </small>
                                   </div>
-                                  <div className="detail-item">
+                                  {/* <div className="detail-item">
                                     <small>
                                       <strong>Usage:</strong> {coupon.used}/
                                       {coupon.limit} used
                                     </small>
-                                  </div>
+                                  </div> */}
                                   {canApply && (
                                     <div className="detail-item">
                                       <small className="text-success">
