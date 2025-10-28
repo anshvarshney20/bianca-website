@@ -13,6 +13,9 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [userCountry, setUserCountry] = useState('sa');
+  const [detectingCountry, setDetectingCountry] = useState(true);
+  const [defaultCountryCode, setDefaultCountryCode] = useState('+966');
 
   const { pathname } = useLocation();
 
@@ -28,9 +31,8 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
       .min(2, 'Full name must be at least 2 characters')
       .max(50, 'Full name must be less than 50 characters')
       .matches(/^[a-zA-Z\s]+$/, 'Full name can only contain letters and spaces'),
-    // gender: yup.string().required('Gender is required'),
-    phone: yup.string().required('Phone number is required'),
-    countryCode: yup.string().required('Country code is required'),
+    phone: yup.string().optional(),
+    countryCode: yup.string().optional(),
     email: yup
       .string()
       .required('Email is required')
@@ -49,6 +51,8 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
       .oneOf([yup.ref('password'), null], 'Passwords must match'),
     dob: yup
       .date()
+      .nullable()
+      .transform((value, originalValue) => originalValue === '' ? null : value)
       .max(new Date(Date.now() - 568025136000), 'You must be at least 18 years old'),
     terms: yup
       .boolean()
@@ -67,7 +71,6 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
     resolver: yupResolver(schema),
     defaultValues: JSON.parse(localStorage.getItem('signupFormData')) || {
       fullName: '',
-      // gender: '',
       phone: '',
       countryCode: '',
       email: '',
@@ -77,6 +80,47 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
       terms: false,
     },
   });
+
+  // Detect user's country - moved after setValue is initialized
+  useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        setDetectingCountry(true);
+        const response = await fetch('https://ipapi.co/json/');
+        const data = await response.json();
+        
+        if (data && data.country_code) {
+          const countryCode = data.country_code.toLowerCase();
+          setUserCountry(countryCode);
+          
+          // Set default country code
+          const callingCode = data.country_calling_code || '966';
+          const newCountryCode = `+${callingCode}`;
+          setDefaultCountryCode(newCountryCode);
+          
+          // Update form value only if no existing value
+          const savedData = JSON.parse(localStorage.getItem('signupFormData'));
+          if (!savedData?.countryCode) {
+            setValue('countryCode', newCountryCode);
+          }
+        }
+      } catch (error) {
+        console.error('Error detecting country:', error);
+        // Fallback to Saudi Arabia
+        setUserCountry('sa');
+        setDefaultCountryCode('+966');
+        
+        const savedData = JSON.parse(localStorage.getItem('signupFormData'));
+        if (!savedData?.countryCode) {
+          setValue('countryCode', '+966');
+        }
+      } finally {
+        setDetectingCountry(false);
+      }
+    };
+
+    detectUserCountry();
+  }, [setValue]); // Add setValue as dependency
 
   const showToast = (type, message) => {
     Swal.fire({
@@ -116,17 +160,23 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
         country_ar: '',
       };
 
-      // Remove dial code from full phone
-      const phoneNumber = data.phone.replace(data.countryCode.replace('+', ''), '').trim();
+      // Handle phone number - only include if provided
+      let phonePayload = {};
+      if (data.phone && data.countryCode) {
+        // Remove dial code from full phone if phone is provided
+        const phoneNumber = data.phone.replace(data.countryCode.replace('+', ''), '').trim();
+        phonePayload = {
+          phoneNumber: phoneNumber,
+          countryCode: data.countryCode,
+        };
+      }
 
       const payload = {
         fullName: data.fullName,
         email: data.email,
-        dob: data.dob,
+        dob: data.dob || null,
         fcmToken: '',
         password: data.password,
-        phoneNumber: phoneNumber,
-        countryCode: data.countryCode,
         deviceId: '',
         language: 'English',
         appleId: '',
@@ -134,6 +184,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
         appleSignup: false,
         deviceOS: 'web',
         location: JSON.stringify(location),
+        ...phonePayload, // Spread phone data only if provided
       };
 
       const response = await callMiddleWare({
@@ -143,7 +194,11 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
       });
 
       setmail(payload.email);
-      setphoneNumber([payload.countryCode, payload.phoneNumber]);
+      
+      // Only set phone number if provided
+      if (payload.phoneNumber && payload.countryCode) {
+        setphoneNumber([payload.countryCode, payload.phoneNumber]);
+      }
 
       if (response && !response.error) {
         setOtpScreen('Signup');
@@ -200,42 +255,15 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                       )}
                     </div>
 
-                    {/* Gender */}
-                    {/* <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Gender*</label>
-                      <Controller
-                        name="gender"
-                        control={control}
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            className={`form-select ${
-                              errors.gender ? 'is-invalid' : ''
-                            }`}
-                          >
-                            <option value="">Select Gender</option>
-                            <option value="male">Male</option>
-                            <option value="female">Female</option>
-                            <option value="other">Other</option>
-                          </select>
-                        )}
-                      />
-                      {errors.gender && (
-                        <div className="invalid-feedback d-block">
-                          {errors.gender.message}
-                        </div>
-                      )}
-                    </div> */}
-
-                    {/* Phone */}
+                    {/* Phone - Optional */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Mobile Number*</label>
+                      <label className="labelinput">Mobile Number (Optional)</label>
                       <Controller
                         name="phone"
                         control={control}
                         render={({ field: { onChange, value } }) => (
                           <PhoneInput
-                            country={'sa'}
+                            country={userCountry}
                             value={value}
                             onChange={(val, country) => {
                               onChange(val);
@@ -243,9 +271,8 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                             }}
                             inputProps={{
                               name: 'phone',
-                              required: true,
                               autoFocus: false,
-                              placeholder: 'Enter phone number',
+                              placeholder: 'Enter phone number (optional)',
                             }}
                             containerStyle={{ width: '100%' }}
                             inputStyle={{
@@ -270,9 +297,15 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                             enableSearch
                             searchPlaceholder="Search countries"
                             preferredCountries={['sa', 'ae', 'in', 'us', 'gb']}
+                            disabled={detectingCountry}
                           />
                         )}
                       />
+                      {detectingCountry && (
+                        <div className="text-muted small mt-1">
+                          Detecting your country...
+                        </div>
+                      )}
                       {errors.phone && (
                         <div className="invalid-feedback d-block">
                           {errors.phone.message}
@@ -438,9 +471,9 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                       <button
                         type="submit"
                         className="authbtns2 w-100"
-                        disabled={loading}
+                        disabled={loading || detectingCountry}
                       >
-                        {loading ? 'LOADING...' : 'CONTINUE'}
+                        {loading ? 'LOADING...' : detectingCountry ? 'DETECTING COUNTRY...' : 'CONTINUE'}
                       </button>
                     </div>
 
@@ -448,7 +481,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                     <div className="col-md-12 form-group mb-3 text-center">
                       <div className="donthave">
                         Already have an account?{' '}
-                        <aa
+                        <a
                           href="#"
                           onClick={(e) => {
                             e.preventDefault();
@@ -457,7 +490,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                           }}
                         >
                           Login Now
-                        </aa>
+                        </a>
                       </div>
                     </div>
                   </form>
