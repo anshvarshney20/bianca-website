@@ -372,7 +372,7 @@ const ProductDetail = () => {
                                     id="mainProductImage"
                                     src={mainImage.url}
                                     alt={product?.name_en || "Product Image"}
-                                    style={{ width: '100%', height: '780px', objectFit: 'cover' }}
+                                    style={{ width: '100%', height: '717px', objectFit: 'cover' }}
                                 />
                                 <button
                                     className="favicon"
@@ -397,7 +397,7 @@ const ProductDetail = () => {
                                 </button>
                             </div>
                             {images.length > 0 && (
-                                <div className="producthumbnail mt-3">
+                                <div className="producthumbnail">
                                     {images.map((image, index) => (
                                         <div key={index} className="thumbnailbox">
                                             <img
@@ -405,8 +405,8 @@ const ProductDetail = () => {
                                                 alt={`Thumbnail ${index + 1}`}
                                                 onClick={() => changeImage(index)}
                                                 style={{
-                                                    width: '80px',
-                                                    height: '80px',
+                                                    // width: '80px',
+                                                    // height: '80px',
                                                     objectFit: 'cover',
                                                     cursor: 'pointer',
                                                     border: selectedImageIndex === index ? '2px solid #007bff' : '1px solid #ddd'

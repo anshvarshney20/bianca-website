@@ -602,7 +602,7 @@ const ProductDetails = () => {
                             src={image.url}
                             alt={t("Thumbnail") + ` ${index + 1}`}
                             onClick={() => setMainImage(image.url)}
-                            style={{ cursor: "pointer" }}
+                            style={{ cursor: "pointer",width:'151px',height:'151px' }}
                           />
                         </div>
                       ))}
@@ -634,9 +634,14 @@ const ProductDetails = () => {
                               <span className="discounted-price">
                                 {formatPrice(currentVariant.totalPrice || currentVariant.price || 0)}
                               </span>
-                              <span className="discount-percentage text-success ms-2">
+                              {
+                                currentVariant.discountPercentage && (
+ <span className="discount-percentage text-success ms-2">
                                 ({Math.round(currentVariant.discountPercentage || 0)}% {t("OFF")})
                               </span>
+                                )
+                              }
+                             
                             </>
                           ) : (
                             formatPrice(currentVariant?.price || productData?.price || 0)

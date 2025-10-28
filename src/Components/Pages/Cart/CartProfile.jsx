@@ -235,36 +235,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                     </div>
 
                                     <div className="row mt-2">
-                                      {vid?.combination?.some(
-                                        (c) => c.attributeId?.name_en === "Size"
-                                      ) && (
-                                          <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
-                                            <div className="cartselect">
-                                              <div
-                                                className="simpleBox"
-                                                aria-label="Default select example"
-                                                defaultValue={
-                                                  vid?.combination?.find(
-                                                    (c) =>
-                                                      c.attributeId?.name_en ===
-                                                      "Size"
-                                                  )?.valueId?.name_en || ""
-                                                }
-                                                disabled
-                                              >
-                                                {t('Size')}:{" "}
-                                                {
-                                                  vid?.combination?.find(
-                                                    (c) =>
-                                                      c.attributeId?.name_en ===
-                                                      "Size"
-                                                  )?.valueId?.name_en
-                                                }
-                                              </div>
-                                            </div>
-                                          </div>
-                                        )}
-
+                                      
                                       <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
                                         <div className="cartselect">
                                           <div className="quantitybox d-flex align-items-center">
@@ -309,6 +280,36 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                           </div>
                                         </div>
                                       </div>
+                                      {vid?.combination?.some(
+                                        (c) => c.attributeId?.name_en === "Size"
+                                      ) && (
+                                          <div className="col-md-auto col-6 mt-md-0 mt-2 pe-0">
+                                            <div className="cartselect">
+                                              <div
+                                                className="simpleBox"
+                                                aria-label="Default select example"
+                                                defaultValue={
+                                                  vid?.combination?.find(
+                                                    (c) =>
+                                                      c.attributeId?.name_en ===
+                                                      "Size"
+                                                  )?.valueId?.name_en || ""
+                                                }
+                                                disabled
+                                              >
+                                                {t('Size')}:{" "}
+                                                {
+                                                  vid?.combination?.find(
+                                                    (c) =>
+                                                      c.attributeId?.name_en ===
+                                                      "Size"
+                                                  )?.valueId?.name_en
+                                                }
+                                              </div>
+                                            </div>
+                                          </div>
+                                        )}
+
                                     </div>
                                   </div>
                                 </div>

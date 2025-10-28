@@ -338,7 +338,10 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
           <div className="mt-4">
             <a
               className="authbtns2 w-100"
-              onClick={() => dispatch(setScreenState("Address"))}
+              onClick={() => {
+                dispatch(setScreenState("Address"))
+                window.scrollTo(0, 0); // 👈 scroll manually
+              }}
             >
               Continue to Checkout
             </a>
@@ -378,7 +381,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                 <div className="col-md-12 mb-4">
                   <div className="modalhead text-center">
                     <h2>Available Coupons</h2>
-                    <p>Apply coupons to get discounts on your order</p>
+                    {/* <p>Apply coupons to get discounts on your order</p> */}
                   </div>
                 </div>
                 <div className="col-md-12 mb-3">
@@ -488,12 +491,12 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                                       )}
                                     </small>
                                   </div>
-                                  {/* <div className="detail-item">
+                                  <div className="detail-item">
                                     <small>
                                       <strong>Usage:</strong> {coupon.used}/
-                                      {coupon.limit} used
+                                      {coupon.limit}
                                     </small>
-                                  </div> */}
+                                  </div>
                                   {canApply && (
                                     <div className="detail-item">
                                       <small className="text-success">

@@ -221,15 +221,17 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                     <form onSubmit={(e) => e.preventDefault()}>
                         <div className="headersearchinput" style={{ position: 'relative' }}>
                             <input
-                                type="text"
-                                className="form-control"
-                                onFocus={toggleSearch}
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                onKeyDown={handleInputKeyDown}
-                                placeholder="Search for products, brands and more"
-                                autoComplete="off"
-                            />
+  type="text"
+  className="form-control"
+  onFocus={toggleSearch}          // still triggers your modal/dropdown
+  value={searchQuery}
+  onChange={() => {}}             // prevent typing from updating state
+  onKeyDown={(e) => e.preventDefault()} // block key presses
+  placeholder="Search for products, brands and more"
+  autoComplete="off"
+  readOnly               
+/>
+
                         </div>
                     </form>
 
