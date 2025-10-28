@@ -213,13 +213,13 @@ const ProductDetails = () => {
   }, [id]);
 
   const getRecommended = useCallback(async () => {
-    const payload = { page: 1, pageSize: 100 };
+    const payload = { page: 1, pageSize: 100,productId:id };
     try {
       setLoading(true);
       setError(null);
       const response = await callMiddleWare({
         method: "PATCH",
-        endpoint: "products/getRecomendedProducts",
+        endpoint: "products/getRecomendedAccessories",
         data: payload,
       });
       setNewProducts(response?.results?.products || []);
@@ -842,7 +842,7 @@ const ProductDetails = () => {
         <div className="container pb-4">
           <div className="row">
             <div className="col-md-12 mb-4">
-              <div className="similarproducthead">{t('Recommended Products')}</div>
+              <div className="similarproducthead">{t('Recommended Accessories')}</div>
             </div>
             <div className="col-md-12">
               <div className="row">
@@ -857,7 +857,7 @@ const ProductDetails = () => {
         <div className="container pb-4">
           <div className="row">
             <div className="col-md-12 mb-4">
-              <div className="similarproducthead">{t('Similar Products')}</div>
+              <div className="similarproducthead">{t('Customer Also Viewed')}</div>
             </div>
             <div className="col-md-12">
               <div className="row">
