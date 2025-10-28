@@ -255,7 +255,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                               className="form-control text-center mx-2"
                                               value={qty}
                                               readOnly
-                                              style={{ width: "60px" }}
+                                              style={{ width: "26px" }}
                                             />
 
                                             <span
