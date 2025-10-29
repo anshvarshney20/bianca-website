@@ -153,8 +153,8 @@ const Header = () => {
       // 'SGD - Singapore Dollar',
       // 'BHD - Bahraini Dinar',
 
-      // 'KWD - Kuwaiti Dinar',
-      // 'OMR - Omani Rial'
+      'KWD - Kuwaiti Dinar',
+      'OMR - Omani Rial'
     ];
   };
 
