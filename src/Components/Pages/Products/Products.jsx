@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
@@ -10,6 +10,7 @@ import {
   wishListCart,
 } from "../../app/serviceSlices/commonSlice";
 import { t } from "i18next";
+import { COLOUR_MAP } from "./color";
 
 const Products = ({ classType, products, loading }) => {
   const dispatch = useDispatch();
@@ -18,6 +19,9 @@ const Products = ({ classType, products, loading }) => {
   const [wishlistStatus, setWishlistStatus] = useState({});
   const [loadingCartItems, setLoadingCartItems] = useState({});
   const [loadingWishlistItems, setLoadingWishlistItems] = useState({});
+  const [loadingBuyNowItems, setLoadingBuyNowItems] = useState({});
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedVariants, setSelectedVariants] = useState({});
 
   const { isUserLoggedIn, isLoading, currency } = useSelector((state) => ({
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
@@ -25,71 +29,243 @@ const Products = ({ classType, products, loading }) => {
     currency: state?.commonSlice?.currency,
   }));
 
-  const COLOUR_MAP = {
-    Red: "#FF0000",
-    Green: "#008000",
-    Blue: "#0000FF",
-    Yellow: "#FFFF00",
-    Orange: "#FFA500",
-    Purple: "#800080",
-    Pink: "#FFC0CB",
-    Brown: "#A52A2A",
-    Black: "#000000",
-    White: "#FFFFFF",
-    Gray: "#808080",
-    Grey: "#808080",
-    LightGray: "#D3D3D3",
-    LightGrey: "#D3D3D3",
-    DarkGray: "#A9A9A9",
-    DarkGrey: "#A9A9A9",
-    Cyan: "#00FFFF",
-    Magenta: "#FF00FF",
-    Maroon: "#800000",
-    Navy: "#000080",
-    Teal: "#008080",
-    Lime: "#00FF00",
-    Olive: "#808000",
-    Beige: "#F5F5DC",
-    Ivory: "#FFFFF0",
-    Coral: "#FF7F50",
-    Salmon: "#FA8072",
-    Gold: "#FFD700",
-    Silver: "#C0C0C0",
-    Bronze: "#CD7F32",
-    Mint: "#98FF98",
-    Turquoise: "#40E0D0",
-    Indigo: "#4B0082",
-    Lavender: "#E6E6FA",
-    Peach: "#FFE5B4",
-    Khaki: "#F0E68C",
-    Chocolate: "#D2691E",
-    Crimson: "#DC143C",
-    Plum: "#DDA0DD",
-    "Sky Blue": "#87CEEB",
-    Aquamarine: "#7FFFD4",
-    Azure: "#F0FFFF",
-    SlateGray: "#708090",
-    "Light Blue": "#ADD8E6",
-    "Dark Blue": "#00008B",
-    "Light Green": "#90EE90",
-    "Dark Green": "#006400",
-    "Light Pink": "#FFB6C1",
-    "Hot Pink": "#FF69B4",
-    Copper: "#B87333",
-    "Dark Beige": "#D8B89E",
-    "Dark Fuchsia": "#8C006A",
-    "Dark Olive": "#556B2F",
-    Kiwi: "#8EE53F",
-    Kurkumi: "#F4A300",
-    Linen: "#FAF0E6",
-    Melon: "#FDBCB4",
-    "Of White": "#F8F8FF",
-    Petroli: "#1D4459",
-    "Rose Gold": "#B76E79",
-    Simo: "#9E7B77",
-    Tiffany: "#0ABAB5",
-    Tutti: "#A2D5C6",
-    Vinous: "#9E1B32",
+  // Get available colors from variants
+  const getAvailableColors = (product) => {
+    if (!product?.variants) return [];
+
+    const colors = product.variants.map(variant => {
+      const colorCombination = variant.combination.find(
+        comb => comb.attributeId.name_en === "Colour"
+      );
+      return colorCombination ? {
+        name: colorCombination.valueId.name_en,
+        valueId: colorCombination.valueId._id,
+        combination: colorCombination
+      } : null;
+    }).filter(Boolean);
+
+    return [...new Map(colors.map(item => [item.name, item])).values()];
+  };
+
+  // Get available sizes for selected color
+  const getAvailableSizes = (product, selectedColor) => {
+    if (!product?.variants) return [];
+
+    if (!selectedColor) {
+      // If no color selected, return all unique sizes
+      const allSizes = product.variants.map(variant => {
+        const sizeCombination = variant.combination.find(
+          comb => comb.attributeId.name_en === "Size"
+        );
+        return sizeCombination ? {
+          name: sizeCombination.valueId.name_en,
+          valueId: sizeCombination.valueId._id,
+          variant: variant,
+          combination: sizeCombination
+        } : null;
+      }).filter(Boolean);
+
+      return [...new Map(allSizes.map(item => [item.name, item])).values()];
+    }
+
+    // If color selected, return sizes for that color only
+    const sizes = product.variants
+      .filter(variant => {
+        const colorCombination = variant.combination.find(
+          comb => comb.attributeId.name_en === "Colour"
+        );
+        return colorCombination?.valueId.name_en === selectedColor;
+      })
+      .map(variant => {
+        const sizeCombination = variant.combination.find(
+          comb => comb.attributeId.name_en === "Size"
+        );
+        return sizeCombination ? {
+          name: sizeCombination.valueId.name_en,
+          valueId: sizeCombination.valueId._id,
+          variant: variant,
+          combination: sizeCombination
+        } : null;
+      })
+      .filter(Boolean);
+
+    return [...new Map(sizes.map(item => [item.name, item])).values()];
+  };
+
+  // Get first available variant based on selections
+  const getFirstAvailableVariant = (product, selectedColor, selectedSize) => {
+    if (!product?.variants) return null;
+
+    // If both color and size are selected, find exact match
+    if (selectedColor && selectedSize) {
+      const exactVariant = product.variants.find(variant => {
+        const hasColor = variant.combination.some(
+          comb => comb.attributeId.name_en === "Colour" && comb.valueId.name_en === selectedColor
+        );
+        const hasSize = variant.combination.some(
+          comb => comb.attributeId.name_en === "Size" && comb.valueId.name_en === selectedSize
+        );
+        return hasColor && hasSize;
+      });
+      if (exactVariant) return exactVariant;
+    }
+
+    // If only color is selected, return first variant with that color
+    if (selectedColor) {
+      const colorVariant = product.variants.find(variant => {
+        const hasColor = variant.combination.some(
+          comb => comb.attributeId.name_en === "Colour" && comb.valueId.name_en === selectedColor
+        );
+        return hasColor;
+      });
+      if (colorVariant) return colorVariant;
+    }
+
+    // If only size is selected, return first variant with that size
+    if (selectedSize) {
+      const sizeVariant = product.variants.find(variant => {
+        const hasSize = variant.combination.some(
+          comb => comb.attributeId.name_en === "Size" && comb.valueId.name_en === selectedSize
+        );
+        return hasSize;
+      });
+      if (sizeVariant) return sizeVariant;
+    }
+
+    // If no selection, return first available variant
+    return product.variants.length > 0 ? product.variants?.[0] : null;
+  };
+
+  // Handle color selection
+  const handleColorSelect = (productId, color, product) => {
+    const availableSizes = getAvailableSizes(product, color);
+    const selectedVariant = getFirstAvailableVariant(product, color, null);
+
+    setSelectedVariants(prev => ({
+      ...prev,
+      [productId]: {
+        ...prev[productId],
+        selectedColor: color,
+        selectedSize: availableSizes.length > 0 ? availableSizes[0].name : null,
+        selectedVariant: selectedVariant
+      }
+    }));
+  };
+
+  // Handle size selection
+  const handleSizeSelect = (productId, size, product, selectedColor) => {
+    const selectedVariant = getFirstAvailableVariant(product, selectedColor, size);
+
+    setSelectedVariants(prev => ({
+      ...prev,
+      [productId]: {
+        ...prev[productId],
+        selectedSize: size,
+        selectedVariant: selectedVariant
+      }
+    }));
+  };
+
+  const handleAddtoCart = async (product, variant = null) => {
+    const productId = product?._id || product?.productId?._id;
+    const selectedVariant = selectedVariants[productId];
+
+    // Use passed variant if available, otherwise use selected variant, otherwise use first available variant
+    let finalVariant = variant || selectedVariant?.selectedVariant;
+
+    // If no variant selected, try to get first available variant
+    if (!finalVariant && product?.variants && product.variants.length > 0) {
+      finalVariant = product.variants[0];
+    }
+
+    if (!finalVariant || !finalVariant._id) {
+      toast.error(t("No variants available for this product"));
+      return;
+    }
+
+    const itemId = finalVariant._id;
+
+    try {
+      setLoadingCartItems((prev) => ({ ...prev, [itemId]: true }));
+
+      const cartItem = location?.pathname.startsWith("/MyWishlists")
+        ? {
+          productId: product?.productId?._id,
+          variantId: finalVariant._id,
+          quantity: 1
+        }
+        : {
+          productId: productId,
+          variantId: finalVariant._id,
+          quantity: 1
+        };
+
+      await dispatch(addCart(cartItem));
+      dispatch(setScreenState("Cart"));
+      dispatch(getCart());
+    } catch (error) {
+      console.error("Add to cart error:", error);
+      toast.error(error?.message || t("Something went wrong"));
+    } finally {
+      setLoadingCartItems((prev) => ({ ...prev, [itemId]: false }));
+    }
+  };
+
+  // Handle Buy Now functionality
+  const handleBuyNow = async (product, variant = null) => {
+    const productId = product?._id || product?.productId?._id;
+    const selectedVariant = selectedVariants[productId];
+
+    // Use passed variant if available, otherwise use selected variant, otherwise use first available variant
+    let finalVariant = variant || selectedVariant?.selectedVariant;
+
+    // If no variant selected, try to get first available variant
+    if (!finalVariant && product?.variants && product.variants.length > 0) {
+      finalVariant = product.variants[0];
+    }
+
+    if (!finalVariant || !finalVariant._id) {
+      toast.error(t("No variants available for this product"));
+      return;
+    }
+
+    const itemId = finalVariant._id;
+
+    try {
+      setLoadingBuyNowItems((prev) => ({ ...prev, [itemId]: true }));
+
+      const cartItem = location?.pathname.startsWith("/MyWishlists")
+        ? {
+          productId: product?.productId?._id,
+          variantId: finalVariant._id,
+          quantity: 1
+        }
+        : {
+          productId: productId,
+          variantId: finalVariant._id,
+          quantity: 1
+        };
+
+      // Add to cart first
+      await dispatch(addCart(cartItem));
+      dispatch(setScreenState("Cart"));
+      dispatch(getCart());
+      
+      // Then navigate to cart page
+      navigate("/Cart");
+      
+     
+    } catch (error) {
+      console.error("Buy Now error:", error);
+      toast.error(error?.message || t("Som  ething went wrong"));
+    } finally {
+      setLoadingBuyNowItems((prev) => ({ ...prev, [itemId]: false }));
+    }
+  };
+
+  // Check if product has any variants available
+  const hasAvailableVariants = (product) => {
+    return product?.variants && product.variants.length > 0;
   };
 
   const getProductData = (item) => {
@@ -108,32 +284,17 @@ const Products = ({ classType, products, loading }) => {
   const productList =
     products?.products || products?.wishList || products || [];
 
-  const handleAddtoCart = async (product, variant) => {
-    if (!variant || !variant._id) {
-      toast.error(t("Please select a variant"));
-      return;
-    }
+  const SmallLoader = () => (
+    <div className="small-loader">
+      <div className="spinner"></div>
+    </div>
+  );
 
-    const itemId = variant._id;
-
-    try {
-      setLoadingCartItems((prev) => ({ ...prev, [itemId]: true }));
-
-      const cartItem = location?.pathname.startsWith("/MyWishlists")
-        ? { productId: product?.productId?._id, variantId: variant._id, quantity: 1 }
-        : { productId: product?._id, variantId: variant._id, quantity: 1 };
-
-      await dispatch(addCart(cartItem));
-      dispatch(setScreenState("Cart"));
-      dispatch(getCart());
-      // toast.success(t("Added to cart successfully"));
-    } catch (error) {
-      console.error("Add to cart error:", error);
-      toast.error(error?.message || t("Something went wrong"));
-    } finally {
-      setLoadingCartItems((prev) => ({ ...prev, [itemId]: false }));
-    }
-  };
+  const SmallWishlistLoader = () => (
+    <div className="small-loader wishlist-loader">
+      <div className="spinner"></div>
+    </div>
+  );
 
   const addToWishlist = async (product, variant) => {
     if (!variant || !variant._id) {
@@ -183,260 +344,362 @@ const Products = ({ classType, products, loading }) => {
     }
   };
 
-  const handleRemoveWishlist = async (product, variant) => {
-    if (!product?._id || !variant?._id) {
-      toast.error(t("Invalid product or variant"));
-      return;
-    }
-
-    const itemId = variant._id;
-
-    try {
-      setLoadingWishlistItems((prev) => ({ ...prev, [itemId]: true }));
-
-      setWishlistStatus((prev) => ({
-        ...prev,
-        [variant._id]: false,
-      }));
-
-      await dispatch(
-        wishCart({
-          productId: product._id,
-          variantId: variant._id,
-        })
-      );
-
-      const payload = { page: 1, pageSize: 50 };
-      await dispatch(wishListCart({ payload }));
-
-      toast.success(t("Removed from Wishlist"));
-    } catch (error) {
-      console.error("Remove wishlist error:", error);
-      toast.error(t("Failed to remove from Wishlist"));
-    } finally {
-      setLoadingWishlistItems((prev) => ({ ...prev, [itemId]: false }));
-    }
-  };
-
-  const SmallLoader = () => (
-    <div className="small-loader">
-      <div className="spinner"></div>
-    </div>
-  );
-
-  const SmallWishlistLoader = () => (
-    <div className="small-loader wishlist-loader">
-      <div className="spinner"></div>
-    </div>
-  );
-
   return (
     <>
       {loading
         ? Array.from({ length: 4 }).map((_, i) => (
+          <div
+            className={
+              classType === "col-medium"
+                ? "col-auto"
+                : classType === "col-large"
+                  ? "col-lg-4 col-md-4 mb-md-0 mb-4"
+                  : classType === "col-small"
+                    ? "col-lg-3 col-md-4 mb-4"
+                    : ""
+            }
+            key={i}
+          >
+            <div className="productcomman animate-pulse">
+              <div
+                className="productcommanimg mb-2 bg-light"
+                style={{ height: 200 }}
+              />
+              <div className="productcommandetails">
+                <div className="h-4 bg-light rounded mb-2 w-75" />
+                <div className="h-4 bg-light rounded mb-2 w-50" />
+                <div className="h-4 bg-light rounded w-25" />
+              </div>
+            </div>
+          </div>
+        ))
+        : productList.map((item) => {
+          const { product, variant } = getProductData(item);
+          const productId = product?._id || item?._id;
+          const selectedVariant = selectedVariants[productId] || {};
+          const imageUrl =
+            variant?.images?.[0]?.url || "/assets/img/dummy.jpg";
+
+          const isWishlisted =
+            variant?.isAddedInWishList === true ||
+            (Array.isArray(product?.wishlists) && product.wishlists.length > 0) ||
+            wishlistStatus[variant?._id] === true;
+
+          const isAddingToCart = loadingCartItems[variant?._id] || false;
+          const isWishlistLoading = loadingWishlistItems[variant?._id] || false;
+          const isBuyNowLoading = loadingBuyNowItems[selectedVariant.selectedVariant?._id] || loadingBuyNowItems[item.variants?.[0]?._id] || false;
+
+          // Get available colors and sizes
+          const availableColors = getAvailableColors(item);
+          const availableSizes = getAvailableSizes(item, selectedVariant.selectedColor);
+          const hasVariants = hasAvailableVariants(item);
+
+          return (
             <div
               className={
                 classType === "col-medium"
-                  ? "col-auto"
+                  ? "col-auto py-3"
                   : classType === "col-large"
-                  ? "col-lg-4 col-md-4 mb-md-0 mb-4"
-                  : classType === "col-small"
-                  ? "col-lg-3 col-md-4 mb-4"
-                  : ""
-              }
-              key={i}
-            >
-              <div className="productcomman animate-pulse">
-                <div
-                  className="productcommanimg mb-2 bg-light"
-                  style={{ height: 200 }}
-                />
-                <div className="productcommandetails">
-                  <div className="h-4 bg-light rounded mb-2 w-75" />
-                  <div className="h-4 bg-light rounded mb-2 w-50" />
-                  <div className="h-4 bg-light rounded w-25" />
-                </div>
-              </div>
-            </div>
-          ))
-        : productList.map((item) => {
-            const { product, variant } = getProductData(item);
-            const imageUrl =
-              variant?.images?.[0]?.url || "/assets/img/dummy.jpg";
-
-            const isWishlisted =
-              variant?.isAddedInWishList === true ||
-              (Array.isArray(product?.wishlists) &&
-                product.wishlists.length > 0) ||
-              wishlistStatus[variant?._id] === true;
-
-            const isAddingToCart = loadingCartItems[variant?._id] || false;
-            const isWishlistLoading = loadingWishlistItems[variant?._id] || false;
-
-            return (
-              <div
-                className={
-                  classType === "col-medium"
-                    ? "col-auto py-3"
-                    : classType === "col-large"
                     ? "col-lg-4 col-md-4 mb-md-0 mb-4"
                     : classType === "col-small"
-                    ? "col-lg-3 col-md-4 mb-4"
-                    : ""
-                }
-                key={product._id}
-              >
-                <div className="productcomman">
-                  <div className="productcommanimg mb-2">
-                    <img src={imageUrl} alt={product?.name_en || item?.name_en} />
-                    {location?.pathname.startsWith("/MyWishlists") ? (
-                      <a className="favicon">
-                        {isWishlistLoading ? (
-                          <SmallWishlistLoader />
-                        ) : (
-                          <img
-                            src={"/assets/img/deletebtn.png"}
-                            alt={t("Remove from wishlist")}
-                            onClick={() => handleRemoveWishlist(product, variant)}
-                            style={{ cursor: "pointer" }}
-                          />
-                        )}
-                      </a>
+                      ? "col-lg-3 col-md-4 mb-4"
+                      : ""
+              }
+              key={productId}
+            >
+              <div className="productcomman">
+                <div className="productcommanimg mb-2">
+                  <img
+                    src={imageUrl}
+                    alt={product?.name_en || item?.name_en}
+                  />
+                  <a className="favicon">
+                    {isWishlistLoading ? (
+                      <SmallWishlistLoader />
                     ) : (
-                      <a className="favicon">
-                        {isWishlistLoading ? (
-                          <SmallWishlistLoader />
-                        ) : (
-                          <img
-                            src={
-                              isWishlisted
-                                ? "/assets/img/liked.png"
-                                : "/assets/img/heart.png"
-                            }
-                            alt={t("wishlist")}
-                            onClick={() => addToWishlist(item?._id, variant)}
-                            style={{ cursor: "pointer" }}
-                          />
-                        )}
-                      </a>
+                      <img
+                        src={
+                          isWishlisted
+                            ? "/assets/img/liked.png"
+                            : "/assets/img/heart.png"
+                        }
+                        onClick={() => addToWishlist(item?._id, variant)}
+                        alt={t("wishlist")}
+                        style={{ cursor: "pointer" }}
+                      />
+                    )}
+                  </a>
+                </div>
+
+                <div className="productcommandetails">
+                  <div className="colorboxes d-flex align-items-center mb-2">
+                    {availableColors.slice(0, 3).map((color, index) => (
+                      <div
+                        key={index}
+                        className="cb_cmn"
+                        title={t(color.name)}
+                        style={{
+                          backgroundColor: COLOUR_MAP[color.name] || "#CCCCCC",
+                          border: "1px solid #ddd",
+                        }}
+                      />
+                    ))}
+
+                    {availableColors.length > 3 && (
+                      <span className="ms-2">
+                        +{availableColors.length - 3} {t("more")}
+                      </span>
                     )}
                   </div>
 
-                  <div className="productcommandetails">
-                    <div className="colorboxes d-flex align-items-center mb-2">
-                      {(product?.allCombinations || item?.allCombinations || [])
-                        ?.filter((c) => c?.attributeId?.name_en === "Colour")
-                        ?.slice(0, 3)
-                        ?.map((c) => (
-                          <div
-                            key={c._id}
-                            className="cb_cmn"
-                            title={t(c?.valueId?.name_en)}
-                            style={{
-                              backgroundColor:
-                                COLOUR_MAP[c?.valueId?.name_en] || "#CCCCCC",
-                              border: "1px solid #ddd",
-                            }}
-                          />
-                        ))}
-
-                      {(product?.allCombinations || item?.allCombinations)
-                        ?.filter((c) => c?.attributeId?.name_en === "Colour")
-                        .length > 3 && (
-                        <span className="ms-2">
-                          +
-                          {(
-                            product?.allCombinations || item?.allCombinations
-                          )?.filter(
-                            (c) => c?.attributeId?.name_en === "Colour"
-                          ).length - 3}{" "}
-                          {t("more")}
-                        </span>
-                      )}
+                  <Link to={`/Product/${productId}`}>
+                    <div className="productname">
+                      {product?.name_en || item?.name_en
+                        ? (product?.name_en || item?.name_en).length > 23
+                          ? (product?.name_en || item?.name_en).slice(0, 23) + "..."
+                          : product?.name_en || item?.name_en
+                        : ""}
                     </div>
+                  </Link>
 
-                    <Link to={`/Product/${product?._id || item?._id}`}>
-                      <div className="productname">
-                        {product?.name_en || item?.name_en
-                          ? (product?.name_en || item?.name_en).length > 23
-                            ? (product?.name_en || item?.name_en).slice(0, 23) +
-                              "..."
-                            : product?.name_en || item?.name_en
-                          : ""}
-                      </div>
-                    </Link>
-
-                    <div className="productprice mb-2">
-                      {variant?.discountPrice || item?.discountPrice ? (
-                        <>
-                          <span className="text-decoration-line-through me-2">
-                            {currency === "Saudi Arabia"
-                              ? t("SAR")
-                              : currency === "Qatar"
-                              ? t("QAR")
-                              : currency === "United Arab Emirates"
-                              ? t("AED")
-                              : currency === "United States"
-                              ? t("$")
-                              : t("$")}
-                            {Math.floor(variant?.price || item?.price)}
-                          </span>
-                          <span className="fw-bold text-danger">
-                            {currency === "Saudi Arabia"
-                              ? t("SAR")
-                              : currency === "Qatar"
-                              ? t("QAR")
-                              : currency === "United Arab Emirates"
-                              ? t("AED")
-                              : currency === "United States"
-                              ? t("$")
-                              : t("$")}
-                            {Math.floor(variant?.totalPrice || item?.price)}
-                          </span>
-                        </>
-                      ) : (
-                        <span>
+                  <div className="productprice mb-2">
+                    {variant?.discountPrice || item?.discountPrice ? (
+                      <>
+                        <span className="text-decoration-line-through me-2">
                           {currency === "Saudi Arabia"
                             ? t("SAR")
                             : currency === "Qatar"
-                            ? t("QAR")
-                            : currency === "United Arab Emirates"
-                            ? t("AED")
-                            : currency === "United States"
-                            ? t("$")
-                            : t("$")}
+                              ? t("QAR")
+                              : currency === "United Arab Emirates"
+                                ? t("AED")
+                                : currency === "United States"
+                                  ? t("$")
+                                  : t("$")}
                           {Math.floor(variant?.price || item?.price)}
                         </span>
-                      )}
-                    </div>
+                        <span className="fw-bold text-danger">
+                          {currency === "Saudi Arabia"
+                            ? t("SAR")
+                            : currency === "Qatar"
+                              ? t("QAR")
+                              : currency === "United Arab Emirates"
+                                ? t("AED")
+                                : currency === "United States"
+                                  ? t("$")
+                                  : t("$")}
+                          {Math.floor(variant?.totalPrice || item?.price)}
+                        </span>
+                      </>
+                    ) : (
+                      <span>
+                        {currency === "Saudi Arabia"
+                          ? t("SAR")
+                          : currency === "Qatar"
+                            ? t("QAR")
+                            : currency === "United Arab Emirates"
+                              ? t("AED")
+                              : currency === "United States"
+                                ? t("$")
+                                : t("$")}
+                        {Math.floor(variant?.price || item?.price)}
+                      </span>
+                    )}
+                  </div>
 
-                    <button
-                      className="addtocart"
-                      onClick={() => handleAddtoCart(item, variant)}
-                      disabled={
-                        !variant ||
-                        !variant._id ||
-                        variant?.isAddedInCart ||
-                        isLoading ||
-                        isAddingToCart
-                      }
-                    >
-                      {isAddingToCart ? (
-                        <SmallLoader />
-                      ) : (
-                        <>
-                          <img src="/assets/img/bag.png" alt="bag" />{" "}
-                          {variant?.isAddedInCart
-                            ? t("ADDED TO CART")
-                            : t("ADD TO CART")}
-                        </>
-                      )}
-                    </button>
+                  <button
+                    className="addtocart"
+                    data-bs-toggle="modal"
+                    data-bs-target={`#addtocard-${productId}`}
+                    onClick={() => setSelectedProduct(item)}
+                    disabled={
+                      !hasVariants ||
+                      variant?.isAddedInCart ||
+                      isLoading ||
+                      isAddingToCart
+                    }
+                  >
+                    {isAddingToCart ? (
+                      <SmallLoader />
+                    ) : (
+                      <>
+                        <img src="/assets/img/bag.png" alt="bag" />{" "}
+                        {variant?.isAddedInCart
+                          ? t("ADDED TO CART")
+                          : t("ADD TO CART")}
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* DYNAMIC MODAL */}
+              <div
+                className="modal fade addtocartmodal"
+                id={`addtocard-${productId}`}
+                tabIndex={-1}
+                aria-labelledby="exampleModalLabel"
+                aria-hidden="true"
+              >
+                <div className="modal-dialog modal-dialog-centered">
+                  <div className="modal-content">
+                    <div className="modal-body position-relative">
+                      <button
+                        type="button"
+                        className="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"
+                      ></button>
+                      <div className="row">
+                        <div className="col-md-10 mb-4">
+                          <div className="modalhead">
+                            <h2>Choose Below Option</h2>
+                            <p>
+                              Choose your desired colors and the perfect size.
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Select Color - Optional */}
+                        <div className="col-md-12 mb-3 border-bottom pb-3">
+                          <div className="cartoptionhead">
+                            Select Color {availableColors.length > 0 && ""}
+                          </div>
+                          <div className="row flex-nowrap px-2">
+                            {availableColors.length > 0 ? (
+                              <>
+                                {availableColors.map((color, idx) => (
+                                  <div className="col-auto px-1" key={idx}>
+                                    <button
+                                      type="button"
+                                      className={`cartcolor ${selectedVariant.selectedColor === color.name ? 'selected' : ''}`}
+                                      title={color.name}
+                                      onClick={() => handleColorSelect(productId, color.name, item)}
+                                      style={{
+                                        backgroundColor: COLOUR_MAP[color.name] || "#CCCCCC",
+                                        border: selectedVariant.selectedColor === color.name ? "2px solid #000" : "1px solid #ddd",
+                                        width: 30,
+                                        height: 30,
+                                        borderRadius: "50%",
+                                        cursor: "pointer"
+                                      }}
+                                    />
+                                  </div>
+                                ))}
+                              </>
+                            ) : (
+                              <div className="col-auto px-1 text-muted">
+                                No colors available
+                              </div>
+                            )}
+                          </div>
+                          {selectedVariant.selectedColor && (
+                            <div className="mt-2 text-success">
+                              Selected: {selectedVariant.selectedColor}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Select Size - Optional */}
+                        <div className="col-md-12 mb-3">
+                          <div className="cartoptionhead">
+                            Select Size {availableSizes.length > 0 && ""}
+                          </div>
+                          <div className="row flex-nowrap px-2">
+                            {availableSizes.length > 0 ? (
+                              availableSizes.map((size, idx) => (
+                                <div className="col-auto px-1" key={idx}>
+                                  <button
+                                    type="button"
+                                    className={`selectsizee ${selectedVariant.selectedSize === size.name ? 'selected' : ''}`}
+                                    onClick={() => handleSizeSelect(productId, size.name, item, selectedVariant.selectedColor)}
+                                    style={{
+                                      minWidth: 40,
+                                      height: 34,
+                                      lineHeight: "34px",
+                                      textAlign: "center",
+                                      borderRadius: 8,
+                                      border: selectedVariant.selectedSize === size.name ? "2px solid #000" : "1px solid #ddd",
+                                      background: selectedVariant.selectedSize === size.name ? "#f0f0f0" : "#fff",
+                                      cursor: "pointer"
+                                    }}
+                                  >
+                                    {size.name}
+                                  </button>
+                                </div>
+                              ))
+                            ) : (
+                              <div className="col-auto px-1 text-muted">
+                                No sizes available
+                              </div>
+                            )}
+                          </div>
+                          {selectedVariant.selectedSize && (
+                            <div className="mt-2 text-success">
+                              Selected: {selectedVariant.selectedSize}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Footer Buttons */}
+                        <div className="col-md-12 mb-4">
+                          <div className="row">
+                            <div className="col-md-6 mb-2">
+                              <button
+                                type="button"
+                                onClick={() => handleAddtoCart(item)}
+                                className="authbtns1"
+                                data-bs-dismiss="modal"
+                                disabled={!hasVariants || loadingCartItems[selectedVariant.selectedVariant?._id] || loadingCartItems[item.variants[0]?._id]}
+                              >
+                                {loadingCartItems[selectedVariant.selectedVariant?._id] || loadingCartItems[item.variants?.[0]?._id] ? (
+                                  <SmallLoader />
+                                ) : (
+                                  "ADD TO CART"
+                                )}
+                              </button>
+                            </div>
+                            <div className="col-md-6">
+                              <button
+                                type="button"
+                                className="authbtns2"
+                                onClick={() => handleBuyNow(item)}
+                                data-bs-dismiss="modal"
+                                disabled={!hasVariants || isBuyNowLoading}
+                              >
+                                {isBuyNowLoading ? (
+                                  <SmallLoader />
+                                ) : (
+                                  "BUY NOW"
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        {!hasVariants && (
+                          <div className="col-md-12 mb-3">
+                            <div className="alert alert-warning text-center">
+                              No variants available for this product
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="col-md-12 mb-2 text-center">
+                          <div className="needhelp">
+                            Need Help? <a className=""
+                              href="https://wa.me/96597698498?text=Hello%20there!%20I%20would%20like%20to%20know%20more%20about%20your%20services."
+                              target="_blank"
+                              rel="noreferrer">WhatsApp</a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            );
-          })}
+            </div>
+          );
+        })}
     </>
   );
 };

@@ -511,21 +511,21 @@ const ProductDetails = () => {
   };
 
   // render fallback on error
-  if (error) {
-    return (
-      <>
-        <Header />
-        <div className="container py-5 text-center">
-          <h3>{t("Error Loading Product")}</h3>
-          <p>{error}</p>
-          <button className="btn btn-primary" onClick={getProductDetails}>
-            {t("Try Again")}
-          </button>
-        </div>
-        <Footer />
-      </>
-    );
-  }
+  // if (error) {
+  //   return (
+  //     <>
+  //       <Header />
+  //       <div className="container py-5 text-center">
+  //         <h3>{t("Error Loading Product")}</h3>
+  //         <p>{error}</p>
+  //         <button className="btn btn-primary" onClick={getProductDetails}>
+  //           {t("Try Again")}
+  //         </button>
+  //       </div>
+  //       <Footer />
+  //     </>
+  //   );
+  // }
 
   // find currently selected variant safely
   const currentVariant = productData?.variants?.[selectedVariantIndex] || null;

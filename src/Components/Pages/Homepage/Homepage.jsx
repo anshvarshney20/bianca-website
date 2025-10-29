@@ -55,11 +55,11 @@ const Homepage = () => {
   return (
     <>
       <Header />
-      <Banners bannerData={bannerData} loading={loading} />
+      <Banners bannerData={bannerData} loading={loading} /> 
       <PromotionalBanner bannerData={bannerData} loading={loading} />
       <BannerCategory category={category} loading={loading} />
-      <NewArrivals products={products} loading={loading} />
-      <BestSellingProduct products={bestSellingData} loading={loading} />
+      <NewArrivals products={products} loading={loading} /> 
+      <BestSellingProduct products={bestSellingData} loading={loading} /> 
       <ProductDetail />
       <TrendingProduct products={trendingProduct} loading={loading} />
       <AIRecommendation products={recommendedData} loading={loading} />

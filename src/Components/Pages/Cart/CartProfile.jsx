@@ -365,7 +365,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
         </div>
       </div>
 
-      <div className="similarproduct py-5">
+      {/* <div className="similarproduct py-5">
         <div className="container">
           <div className="row">
             <div className="col-md-12 mb-4">
@@ -382,7 +382,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };
