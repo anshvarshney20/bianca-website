@@ -949,3 +949,11 @@ textarea::-webkit-scrollbar {
   height: auto;
   border-radius: 10px;
 }
+@media (max-width: 1199px) {
+    .containers {
+        max-width: 40%;
+    }
+}
+body::-webkit-scrollbar {
+  display: none; /* Hides the scrollbar */
+}
