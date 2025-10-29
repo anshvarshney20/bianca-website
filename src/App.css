@@ -931,3 +931,21 @@ textarea::-webkit-scrollbar {
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
+
+.topdesigner {
+  padding-bottom: 30px;
+}
+
+.slick-dots li button:before {
+  color: #000;
+}
+
+.slick-dots {
+  bottom: -25px;
+}
+
+.topdesignerlogo img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
