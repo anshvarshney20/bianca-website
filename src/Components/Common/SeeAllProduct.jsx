@@ -19,9 +19,9 @@ const SeeAllProduct = () => {
   const [attributeValues, setAttributeValues] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  
-  // NEW: State to track which filter boxes are expanded
   const [expandedFilters, setExpandedFilters] = useState({});
+  const [showFilterModal, setShowFilterModal] = useState(false);
+  const isMobile = window.innerWidth <= 768;
 
   const SORT_BY_OPTIONS = [
     { id: 1, name: "New Arrivals" },
@@ -31,7 +31,6 @@ const SeeAllProduct = () => {
     { id: 5, name: "Price: High to Low" },
   ];
 
-  // Filters from URL
   const [selectedFilters, setSelectedFilters] = useState(() => {
     const params = [];
     searchParams.forEach((value, key) => {
@@ -45,38 +44,34 @@ const SeeAllProduct = () => {
     return params;
   });
 
-  // NEW: Toggle filter expansion
   const toggleFilter = (attributeId) => {
-    setExpandedFilters(prev => ({
+    setExpandedFilters((prev) => ({
       ...prev,
-      [attributeId]: !prev[attributeId]
+      [attributeId]: !prev[attributeId],
     }));
   };
 
-  // NEW: Initialize all filters as expanded by default
   useEffect(() => {
     if (attributesData.length > 0) {
-      const initialExpandedState = {};
-      attributesData.forEach(attr => {
-        initialExpandedState[attr._id] = true; // Start expanded, or false if you want collapsed
+      const initialExpanded = {};
+      attributesData.forEach((attr) => {
+        initialExpanded[attr._id] = true;
       });
-      setExpandedFilters(initialExpandedState);
+      setExpandedFilters(initialExpanded);
     }
   }, [attributesData]);
 
   useEffect(() => {
     const newParams = new URLSearchParams();
-    const filtersByAttribute = {};
+    const filtersByAttr = {};
 
     selectedFilters.forEach((filter) => {
-      if (!filtersByAttribute[filter.attributeId]) {
-        filtersByAttribute[filter.attributeId] = [];
-      }
-      filtersByAttribute[filter.attributeId].push(filter.valueId);
+      if (!filtersByAttr[filter.attributeId]) filtersByAttr[filter.attributeId] = [];
+      filtersByAttr[filter.attributeId].push(filter.valueId);
     });
 
-    Object.entries(filtersByAttribute).forEach(([attributeId, valueIds]) => {
-      newParams.set(`filter_${attributeId}`, valueIds.join(","));
+    Object.entries(filtersByAttr).forEach(([id, values]) => {
+      newParams.set(`filter_${id}`, values.join(","));
     });
 
     setSearchParams(newParams);
@@ -86,18 +81,13 @@ const SeeAllProduct = () => {
     setSelectedFilters((prev) =>
       isChecked
         ? [...prev, { attributeId, valueId }]
-        : prev.filter(
-          (f) => !(f.attributeId === attributeId && f.valueId === valueId)
-        )
+        : prev.filter((f) => !(f.attributeId === attributeId && f.valueId === valueId))
     );
   };
 
   const isFilterSelected = (attributeId, valueId) =>
-    selectedFilters.some(
-      (f) => f.attributeId === attributeId && f.valueId === valueId
-    );
+    selectedFilters.some((f) => f.attributeId === attributeId && f.valueId === valueId);
 
-  // Get Products
   const getSeeAllProducts = useCallback(async () => {
     try {
       setLoading(true);
@@ -115,14 +105,12 @@ const SeeAllProduct = () => {
       });
       setNewProducts(response?.results?.products || []);
     } catch (err) {
-      console.error("Products fetch error:", err?.message);
       setError(err?.message);
     } finally {
       setLoading(false);
     }
   }, [selectedSort, selectedFilters]);
 
-  // Get Attributes
   const getAttributes = async () => {
     try {
       const response = await callMiddleWare({
@@ -131,7 +119,6 @@ const SeeAllProduct = () => {
       });
       const attrs = response?.results?.attributes || [];
       setAttributesData(attrs);
-
       attrs.forEach((attr) => getValues(attr._id));
     } catch (err) {
       console.error(err?.message);
@@ -204,10 +191,25 @@ const SeeAllProduct = () => {
                     <span>{products?.length || 0} Items</span>
                   </div>
                 </div>
-                <div className="col-md-6 col-3">
-                  <div className="filtermainhead">Filter</div>
+   {
+                isMobile ? (
+                 null
+                ):(
+                  <>
+                  <div className="col-md-6 col-3"> <div className="filtermainhead">Filter</div> </div>
+                  </>
+                )}
+                {/* Mobile filter trigger */}
+                <div className="col-6 d-md-none">
+                  <button
+                    className="btn btn-outline-dark w-100"
+                    onClick={() => setShowFilterModal(true)}
+                  >
+                    Apply Filters
+                  </button>
                 </div>
-                <div className="col-md-6 col-9 text-end">
+
+                <div className="col-md-6 col-6 text-end">
                   <div className="sortby">
                     <span>Sort By:</span>
                     <select
@@ -231,23 +233,22 @@ const SeeAllProduct = () => {
             {/* Filters + Products */}
             <div className="col-md-12 px-md-0">
               <div className="row">
-                {/* Sidebar Filters */}
-                <div className="col-md-3 filtercol">
+                {/* Sidebar Filters (visible on desktop) */}
+                <div className="col-md-3 d-none d-md-block filtercol">
                   <div className="filterpart">
                     {attributesData?.map((attr) => (
-                      <div 
-                        className={`filterbox ${expandedFilters[attr._id] ? 'active' : ''}`} 
+                      <div
+                        className={`filterbox ${expandedFilters[attr._id] ? "active" : ""}`}
                         key={attr._id}
                       >
-                        {/* UPDATED: Use React onClick instead of DOM event listener */}
-                        <div 
-                          className="fiterboxhead" 
+                        <div
+                          className="fiterboxhead"
                           onClick={() => toggleFilter(attr._id)}
-                          style={{ cursor: 'pointer', userSelect: 'none' }}
+                          style={{ cursor: "pointer" }}
                         >
                           {attr?.name_en}
                           <span className="filter-toggle-icon">
-                            {expandedFilters[attr._id] ? '−' : '+'}
+                            {expandedFilters[attr._id] ? "−" : "+"}
                           </span>
                         </div>
                         <div className="filterboxinner">
@@ -257,26 +258,21 @@ const SeeAllProduct = () => {
                                 className="col-md-12 d-flex justify-content-between mb-3"
                                 key={val._id}
                               >
-                                <div className="customcheckbox">
-                                  <label className="custom-checkbox">
-                                    <input
-                                      type="checkbox"
-                                      checked={isFilterSelected(
+                                <label className="custom-checkbox">
+                                  <input
+                                    type="checkbox"
+                                    checked={isFilterSelected(attr._id, val._id)}
+                                    onChange={(e) =>
+                                      handleFilterChange(
                                         attr._id,
-                                        val._id
-                                      )}
-                                      onChange={(e) =>
-                                        handleFilterChange(
-                                          attr._id,
-                                          val._id,
-                                          e.target.checked
-                                        )
-                                      }
-                                    />
-                                    <span className="checkmark" />
-                                    {val?.name_en || val?.value}
-                                  </label>
-                                </div>
+                                        val._id,
+                                        e.target.checked
+                                      )
+                                    }
+                                  />
+                                  <span className="checkmark" />
+                                  {val?.name_en || val?.value}
+                                </label>
                               </div>
                             ))}
                           </div>
@@ -289,11 +285,7 @@ const SeeAllProduct = () => {
                 {/* Products */}
                 <div className="col-md-9 productcol">
                   <div className="row">
-                    <Products
-                      products={products}
-                      loading={loading}
-                      classType={"col-small"}
-                    />
+                    <Products products={products} loading={loading} classType={"col-small"} />
                   </div>
                 </div>
               </div>
@@ -302,9 +294,78 @@ const SeeAllProduct = () => {
         </div>
       </div>
 
+      {/* Mobile Filter Modal */}
+      {showFilterModal && (
+        <div className="mobile-filter-overlay">
+          <div className="mobile-filter-content">
+            <div className="mobile-filter-header d-flex justify-content-between align-items-center mb-3">
+              <h5>Filters</h5>
+             
+                <button className="btn-close position-relative " style={{top:'0px'}} onClick={() => setShowFilterModal(false)}></button>
+            </div>
+          
+            <div className="mobile-filter-body">
+              {attributesData?.map((attr) => (
+                <div key={attr._id} className="mb-3">
+                  <h6>{attr?.name_en}</h6>
+                  {attributeValues[attr._id]?.map((val) => (
+                    <label key={val._id} className="d-block mb-2">
+                      <input
+                        type="checkbox"
+                        checked={isFilterSelected(attr._id, val._id)}
+                        onChange={(e) =>
+                          handleFilterChange(attr._id, val._id, e.target.checked)
+                        }
+                      />{" "}
+                      {val?.name_en || val?.value}
+                    </label>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="text-center mt-3">
+              <button
+                className="btn btn-dark w-100 rounded-pill"
+                onClick={() => setShowFilterModal(false)}
+              >
+                Apply Filters
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Footer />
+
+      {/* Inline Styles for Modal */}
+      <style>{`
+        .mobile-filter-overlay {
+          position: fixed;
+          top: 0; left: 0; right: 0; bottom: 0;
+          background: rgba(0, 0, 0, 0.6);
+          z-index: 9999;
+          display: flex;
+          justify-content: center;
+          align-items: flex-end;
+        }
+        .mobile-filter-content {
+          background: #fff;
+          width: 100%;
+          max-height: 85%;
+          overflow-y: auto;
+          border-radius: 20px 20px 0 0;
+          padding: 20px;
+          animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp {
+          from { transform: translateY(100%); }
+          to { transform: translateY(0); }
+        }
+      `}</style>
     </>
   );
 };
 
 export default SeeAllProduct;
+
+
