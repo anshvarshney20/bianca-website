@@ -15,17 +15,23 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
   const [applyingCoupon, setApplyingCoupon] = useState(null);
 
   const dispatch = useDispatch();
-  const { cartState, screenState, couponApplication } = useSelector((state) => ({
+  const { cartState, screenState, couponApplication, couponDefault } = useSelector((state) => ({
     cartState: state?.commonSlice?.cartState,
+    couponDefault: state?.commonSlice?.cartState?.coupon,
     screenState: state?.commonSlice?.screenState || "Cart",
     couponApplication: state?.commonSlice?.appliedCoupon,
   }));
+  
+  console.log("Default Coupon:", couponDefault);
+  
   const cartProducts = Array.isArray(cartState?.carts?.products) ? cartState?.carts?.products : [];
   // Cart values
   const subtotal = cartState?.carts?.price;
   const discounts = cartState?.carts?.discountPrice;
   const tax = cartState?.carts?.taxPrice;
-  console.log(cartState)
+  
+  console.log(cartState);
+
   // Helpers
   const formatPrice = (n) => (Number(n) ? Number(n).toFixed(2) : "0.00");
 
@@ -37,21 +43,27 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
     });
 
   const isCouponValid = (coupon) => {
+    if (!coupon) return false;
     const now = new Date();
     const validFrom = new Date(coupon.valid_from);
     const validTill = new Date(coupon.valid_till);
     return now >= validFrom && now <= validTill && coupon.status === true;
   };
 
-  const meetsMinimumOrder = (coupon) => subtotal >= coupon.minOrder;
+  const meetsMinimumOrder = (coupon) => {
+    if (!coupon) return false;
+    return subtotal >= coupon.minOrder;
+  };
 
   const getDiscountDisplay = (coupon) => {
+    if (!coupon) return "";
     if (coupon.type === "Percentage") return `${coupon.percentage}% OFF`;
     if (coupon.type === "Fixed") return `$${coupon.amount} OFF`;
     return "Discount";
   };
 
   function getDiscountValue(coupon) {
+    if (!coupon) return 0;
     if (coupon.type === "Percentage") {
       return ((subtotal - discounts) * coupon.percentage) / 100;
     }
@@ -84,18 +96,17 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
     }
   };
 
-  const handleApplyCoupon = async (coupon) => {
+  // Function to validate and apply coupon
+  const validateAndApplyCoupon = async (coupon) => {
     try {
       if (!isCouponValid(coupon)) {
-        alert("This coupon is expired or invalid.");
-        return;
+        console.log("Coupon is invalid or expired");
+        return false;
       }
       if (!meetsMinimumOrder(coupon)) {
-        alert(`Minimum order of $${coupon.minOrder} required.`);
-        return;
+        console.log(`Minimum order of $${coupon.minOrder} required.`);
+        return false;
       }
-
-      setApplyingCoupon(coupon._id);
 
       const validationResponse = await callMiddleWare({
         method: "POST",
@@ -105,21 +116,29 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
           amount: subtotal - discounts + tax,
         },
       });
-      console.log(validationResponse)
+      
+      console.log("Validation Response:", validationResponse);
+      
       if (!validationResponse?.error) {
-        document.getElementById('cllose').click()
         dispatch(setAppliedCoupon(coupon));
         setCoupleApplicable(validationResponse || null);
-
-        toast.success("Coupon applied")
+        toast.success("Coupon applied");
         console.log("Coupon applied:", coupon.name);
-      }
-      else {
-        toast.error("Invalid Coupon")
+        return true;
+      } else {
+        toast.error("Invalid Coupon");
+        return false;
       }
     } catch (error) {
       console.error("Error applying coupon:", error);
+      return false;
+    }
+  };
 
+  const handleApplyCoupon = async (coupon) => {
+    try {
+      setApplyingCoupon(coupon._id);
+      await validateAndApplyCoupon(coupon);
     } finally {
       setApplyingCoupon(null);
     }
@@ -127,15 +146,12 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
 
   const handleRemoveCoupon = async () => {
     try {
-
-
       dispatch(setAppliedCoupon(null));
       setCoupleApplicable(null);
       console.log("Coupon removed successfully");
-      toast.success("Coupon removed")
+      toast.success("Coupon removed");
     } catch (error) {
       console.error("Error removing coupon:", error);
-      // alert("Error removing coupon. Please try again.");
     }
   };
 
@@ -147,10 +163,30 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
     }
   };
 
+  // Function to apply default coupon
+  const applyDefaultCoupon = async () => {
+    if (couponDefault && couponDefault._id && !couponApplication) {
+      console.log("Applying default coupon:", couponDefault);
+      const success = await validateAndApplyCoupon(couponDefault);
+      if (success) {
+        console.log("Default coupon applied successfully");
+      } else {
+        console.log("Failed to apply default coupon");
+      }
+    }
+  };
+
   // lifecycle
   useEffect(() => {
     getAllCoupons();
   }, []);
+
+  // Apply default coupon when component mounts or couponDefault changes
+  useEffect(() => {
+    if (couponDefault && couponDefault._id) {
+      applyDefaultCoupon();
+    }
+  }, [couponDefault]);
 
   return (
     <>
@@ -175,6 +211,9 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                     <div>
                       <strong>{t('Applied Coupon')}: </strong>
                       {couponApplication?.name}
+                      {couponDefault?._id === couponApplication?._id && (
+                        <span className="badge bg-info ms-2">Default</span>
+                      )}
                       <br />
                       <small className="text-success">
                         {getDiscountDisplay(couponApplication)}
@@ -261,14 +300,11 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                                     <div className="cartselect">
                                       <div className="simpleBox" aria-label="Default select example" defaultValue={vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || ''} disabled>
                                         {t('Size')} : {vid?.combination?.find(c => c.attributeId?.name_en === 'Size')?.valueId?.name_en || 'Size: -'}
-                                        {/* Keep static options as placeholder — wiring change handlers is optional */}
-
                                       </div>
                                     </div>
                                   </div>
                                 )
                               }
-
 
                               <div className="col-md-auto col-6 mt-md-0 mt-2 pe-md-0">
                                 <div className="cartselect">
@@ -280,10 +316,6 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                             </div>
                           </div>
                         </div>
-
-                        {/* <div className="col-md-auto">
-                                  <a className="trashbtn" onClick={() => removeCart(item)}><img src="assets/img/carttrash.png" alt="remove" o/></a>
-                                </div> */}
                       </div>
                     </div>
                   );
@@ -319,11 +351,6 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                       <span>-{formatPrice(couponDiscount)} $</span>
                     </div>
                   )}
-
-                  {/* <div className="ordersummrytxt">
-                <strong>Tax</strong>
-                <span>{formatPrice(tax)} $</span>
-              </div> */}
                 </div>
                 <div className="ordersummrytotal">
                   <strong>Grand Total</strong>
@@ -333,6 +360,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
             </div>
           )
         }
+
         {/* Checkout CTA */}
         {screenState === "Cart" && (
           <div className="mt-4">
@@ -340,7 +368,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
               className="authbtns2 w-100"
               onClick={() => {
                 dispatch(setScreenState("Address"))
-                window.scrollTo(0, 0); // 👈 scroll manually
+                window.scrollTo(0, 0);
               }}
             >
               Continue to Checkout
@@ -381,7 +409,6 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                 <div className="col-md-12 mb-4">
                   <div className="modalhead text-center">
                     <h2>Available Coupons</h2>
-                    {/* <p>Apply coupons to get discounts on your order</p> */}
                   </div>
                 </div>
                 <div className="col-md-12 mb-3">
@@ -406,6 +433,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                         const isValid = isCouponValid(coupon);
                         const meetsMinOrder = meetsMinimumOrder(coupon);
                         const canApply = isValid && meetsMinOrder;
+                        const isDefaultCoupon = couponDefault?._id === coupon._id;
 
                         return (
                           <div className="col-md-6 mb-3" key={coupon._id}>
@@ -425,7 +453,12 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                                   </div>
                                 </div>
                                 <div className="col ps-0">
-                                  <div className="coupontitle">{coupon.name}</div>
+                                  <div className="coupontitle">
+                                    {coupon.name}
+                                    {isDefaultCoupon && (
+                                      <span className="badge bg-info ms-2">Default</span>
+                                    )}
+                                  </div>
                                   <div className="coupon-code">
                                     <small className="text-muted">
                                       Code: <strong>{coupon.name}</strong>

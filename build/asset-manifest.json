@@ -1,13 +1,13 @@
 {
   "files": {
     "main.css": "/static/css/main.43a2235e.css",
-    "main.js": "/static/js/main.b9f0643d.js",
+    "main.js": "/static/js/main.e8179e9b.js",
     "static/css/91.42023bc0.chunk.css": "/static/css/91.42023bc0.chunk.css",
     "static/js/91.ea85a24e.chunk.js": "/static/js/91.ea85a24e.chunk.js",
     "static/js/770.c20e43b6.chunk.js": "/static/js/770.c20e43b6.chunk.js",
     "static/js/489.095bc6cd.chunk.js": "/static/js/489.095bc6cd.chunk.js",
     "static/js/299.d3fc2dea.chunk.js": "/static/js/299.d3fc2dea.chunk.js",
-    "static/js/301.60f40b3f.chunk.js": "/static/js/301.60f40b3f.chunk.js",
+    "static/js/301.61da45ba.chunk.js": "/static/js/301.61da45ba.chunk.js",
     "static/js/661.27f2628b.chunk.js": "/static/js/661.27f2628b.chunk.js",
     "static/js/943.ff58c4ce.chunk.js": "/static/js/943.ff58c4ce.chunk.js",
     "static/js/312.44796773.chunk.js": "/static/js/312.44796773.chunk.js",
@@ -40,13 +40,13 @@
     "static/media/slick.woff": "/static/media/slick.295183786cd8a1389865.woff",
     "index.html": "/index.html",
     "main.43a2235e.css.map": "/static/css/main.43a2235e.css.map",
-    "main.b9f0643d.js.map": "/static/js/main.b9f0643d.js.map",
+    "main.e8179e9b.js.map": "/static/js/main.e8179e9b.js.map",
     "91.42023bc0.chunk.css.map": "/static/css/91.42023bc0.chunk.css.map",
     "91.ea85a24e.chunk.js.map": "/static/js/91.ea85a24e.chunk.js.map",
     "770.c20e43b6.chunk.js.map": "/static/js/770.c20e43b6.chunk.js.map",
     "489.095bc6cd.chunk.js.map": "/static/js/489.095bc6cd.chunk.js.map",
     "299.d3fc2dea.chunk.js.map": "/static/js/299.d3fc2dea.chunk.js.map",
-    "301.60f40b3f.chunk.js.map": "/static/js/301.60f40b3f.chunk.js.map",
+    "301.61da45ba.chunk.js.map": "/static/js/301.61da45ba.chunk.js.map",
     "661.27f2628b.chunk.js.map": "/static/js/661.27f2628b.chunk.js.map",
     "943.ff58c4ce.chunk.js.map": "/static/js/943.ff58c4ce.chunk.js.map",
     "312.44796773.chunk.js.map": "/static/js/312.44796773.chunk.js.map",
@@ -76,6 +76,6 @@
   },
   "entrypoints": [
     "static/css/main.43a2235e.css",
-    "static/js/main.b9f0643d.js"
+    "static/js/main.e8179e9b.js"
   ]
 }
