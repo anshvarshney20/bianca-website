@@ -152,7 +152,7 @@ const Career = () => {
       <div className="careersbox position-relative d-block">
         <div className={getStatusBadgeClass(request.status)}>{t(request.status)}</div>
         <div className="carreerpost">{request.jobId?.profile_en || t("Position not specified")}</div>
-        <div className="location">{t("Applied")}: <span>{formatDate(request.appliedDate || new Date())}</span></div>
+        <div className="location">{t("Applied")}: <span>{formatDate(request.updatedAt)}</span></div>
         <div className="mt-2">
           <small className="text-muted">{t("Request ID")}: {request._id}</small>
         </div>
