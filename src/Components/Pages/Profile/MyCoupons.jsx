@@ -168,13 +168,13 @@ const MyCoupons = () => {
                               </div>
                             </div>
                             <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
-                              <button 
+                              {/* <button 
                                 className={`couponcopybtn ${!coupon.isValid ? 'disabled' : ''}`} 
                                 onClick={() => copyCouponCode(coupon.name)}
-                                disabled={!coupon.isValid}
+                                disabled={!coupon.isValid}s
                               >
                                 {coupon.isValid ? t('Copy') : t('Expired')}
-                              </button>
+                              </button> */}
                             </div>
                           </div>
                           <div className="Couponsdetails">

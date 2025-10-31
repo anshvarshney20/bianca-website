@@ -344,6 +344,41 @@ const Products = ({ classType, products, loading }) => {
     }
   };
 
+    const handleRemoveWishlist = async (product, variant) => {
+    if (!product?._id || !variant?._id) {
+      toast.error(t("Invalid product or variant"));
+      return;
+    }
+
+    const itemId = variant._id;
+
+    try {
+      setLoadingWishlistItems((prev) => ({ ...prev, [itemId]: true }));
+
+      setWishlistStatus((prev) => ({
+        ...prev,
+        [variant._id]: false,
+      }));
+
+      await dispatch(
+        wishCart({
+          productId: product._id,
+          variantId: variant._id,
+        })
+      );
+
+      const payload = { page: 1, pageSize: 50 };
+      await dispatch(wishListCart({ payload }));
+
+      toast.success(t("Removed from Wishlist"));
+    } catch (error) {
+      console.error("Remove wishlist error:", error);
+      toast.error(t("Failed to remove from Wishlist"));
+    } finally {
+      setLoadingWishlistItems((prev) => ({ ...prev, [itemId]: false }));
+    }
+  };
+
   return (
     <>
       {loading
@@ -408,28 +443,41 @@ const Products = ({ classType, products, loading }) => {
               key={productId}
             >
               <div className="productcomman">
-                <div className="productcommanimg mb-2">
-                  <img
-                    src={imageUrl}
-                    alt={product?.name_en || item?.name_en}
-                  />
-                  <a className="favicon">
-                    {isWishlistLoading ? (
-                      <SmallWishlistLoader />
-                    ) : (
-                      <img
-                        src={
-                          isWishlisted
-                            ? "/assets/img/liked.png"
-                            : "/assets/img/heart.png"
-                        }
-                        onClick={() => addToWishlist(item?._id, variant)}
-                        alt={t("wishlist")}
-                        style={{ cursor: "pointer" }}
-                      />
-                    )}
-                  </a>
+                 <div className="productcommanimg mb-2">
+                  <img src={imageUrl} alt={product?.name_en || item?.name_en} />
+                  {location?.pathname.startsWith("/MyWishlists") ? (
+                    <a className="favicon">
+                      {isWishlistLoading ? (
+                        <SmallWishlistLoader />
+                      ) : (
+                        <img
+                          src={"/assets/img/deletebtn.png"}
+                          alt={t("Remove from wishlist")}
+                          onClick={() => handleRemoveWishlist(product, variant)}
+                          style={{ cursor: "pointer" }}
+                        />
+                      )}
+                    </a>
+                  ) : (
+                    <a className="favicon">
+                      {isWishlistLoading ? (
+                        <SmallWishlistLoader />
+                      ) : (
+                        <img
+                          src={
+                            isWishlisted
+                              ? "/assets/img/liked.png"
+                              : "/assets/img/heart.png"
+                          }
+                          alt={t("wishlist")}
+                          onClick={() => addToWishlist(item?._id, variant)}
+                          style={{ cursor: "pointer" }}
+                        />
+                      )}
+                    </a>
+                  )}
                 </div>
+
 
                 <div className="productcommandetails">
                   <div className="colorboxes d-flex align-items-center mb-2">
@@ -506,29 +554,37 @@ const Products = ({ classType, products, loading }) => {
                     )}
                   </div>
 
-                  <button
-                    className="addtocart"
-                    data-bs-toggle="modal"
-                    data-bs-target={`#addtocard-${productId}`}
-                    onClick={() => setSelectedProduct(item)}
-                    disabled={
-                      !hasVariants ||
-                      variant?.isAddedInCart ||
-                      isLoading ||
-                      isAddingToCart
-                    }
-                  >
-                    {isAddingToCart ? (
-                      <SmallLoader />
-                    ) : (
-                      <>
-                        <img src="/assets/img/bag.png" alt="bag" />{" "}
-                        {variant?.isAddedInCart
-                          ? t("ADDED TO CART")
-                          : t("ADD TO CART")}
-                      </>
-                    )}
-                  </button>
+          <button
+  className="addtocart"
+  onClick={
+    location?.pathname.startsWith("/MyWishlists")
+      ? () => handleAddtoCart(item, variant)
+      : () => setSelectedProduct(item)
+  }
+  {...(!location?.pathname.startsWith("/MyWishlists") && {
+    "data-bs-toggle": "modal",
+    "data-bs-target": `#addtocard-${productId}`,
+  })}
+  // disabled={
+  //   !hasVariants ||
+  //   variant?.isAddedInCart ||
+  //   isLoading ||
+  //   isAddingToCart
+  // }
+>
+  {isAddingToCart ? (
+    <SmallLoader />
+  ) : (
+    <>
+      <img src="/assets/img/bag.png" alt="bag" />{" "}
+      {variant?.isAddedInCart
+        ? t("ADDED TO CART")
+        : t("ADD TO CART")}
+    </>
+  )}
+</button>
+
+
                 </div>
               </div>
 

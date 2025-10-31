@@ -118,13 +118,29 @@ const OrderDetails = () => {
                     </div>
 
                     {/* Cancel Order */}  <div className="cancelorderbtns mt-3">
-                      <a onClick={() => { setCancelOrder(true); dispatch(setOrderDetails(order)) }} style={{ cursor: 'pointer' }}>Cancel Order</a>
+                      {
+                        order?.status !== 'Delivered' &&
+                        order?.status !== 'Returned' &&
+                        order?.status !== 'Return Requested' &&
+                        order?.status !== 'Refunded' &&
+                        order?.products?.isCancelled == false && (
+                                                  <div className="cancelorderbtns mb-3">
+                          <a className="cancelorderbtns mt-3" onClick={() => {setCancelOrder(true); dispatch(setOrderDetails(order)) }}>
+                            <img src="/assets/img/cancelorder.png" alt="cancel" /> Return Order
+                          </a>
+                        </div>
+
+                        )
+                      }
                     </div>
-                    {/* <div className="cancelorderbtns mb-3">
-                      <button className="btn btn-danger" onClick={() => setCancelOrder(true)}>
-                        <img src="assets/img/cancelorder.png" alt="cancel" /> Cancel Order
-                      </button>
-                    </div> */}
+                    {
+                      order?.status == 'Delivered' &&
+                      order?.products?.isReturned == false && (
+                                                  <a className="cancelorderbtns mt-3" onClick={() => { setCancelOrder(true); dispatch(setOrderDetails(order)) }} style={{ cursor: 'pointer' }}>Cancel Order</a>
+
+                      )
+                    }
+
 
                     {/* Delivery Address */}
                     <div className="samedesignborder mb-3 mt-3">
@@ -146,7 +162,7 @@ const OrderDetails = () => {
                         <div className="ordersummryinner">
                           <div className="ordersummrytxt">
                             <strong>Subtotal</strong>
-                            <span>${amount.toFixed(2)}</span>
+                            <span>${amount}</span>
                           </div>
                           <div className="ordersummrytxt">
                             <strong>Discount</strong>

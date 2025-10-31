@@ -397,7 +397,6 @@ const ProductDetails = () => {
       }
     } else {
       navigator.clipboard?.writeText(shareData.url);
-      toast.success(t("Link copied to clipboard"));
     }
   };
 

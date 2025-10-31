@@ -7,7 +7,7 @@ import { t } from "i18next";
 
 const OrderCancel = () => {
   const { pathname } = useLocation();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const { orderDetails } = useSelector((state) => ({
     orderDetails: state?.commonSlice?.orderDetails,
   }));
@@ -15,10 +15,139 @@ const OrderCancel = () => {
   const [selectedReason, setSelectedReason] = useState("");
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(false);
+  const [uploadedFiles, setUploadedFiles] = useState([]);
+  const [imagePreviews, setImagePreviews] = useState([]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  // Handle file selection
+  const handleFileSelect = (event) => {
+    const files = Array.from(event.target.files);
+    
+    if (files.length + uploadedFiles.length > 5) {
+      toast.error(t("You can only upload up to 5 images"));
+      return;
+    }
+
+    const newFiles = [];
+    const newPreviews = [];
+
+    files.forEach(file => {
+      if (file.type.startsWith('image/')) {
+        // Check file size (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+          toast.error(t("File size should be less than 5MB"));
+          return;
+        }
+
+        newFiles.push(file);
+        
+        // Create preview
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          newPreviews.push({
+            url: e.target.result,
+            name: file.name,
+            size: file.size
+          });
+          if (newPreviews.length === files.length) {
+            setImagePreviews(prev => [...prev, ...newPreviews]);
+          }
+        };
+        reader.readAsDataURL(file);
+      } else {
+        toast.error(t("Please select only image files"));
+      }
+    });
+
+    setUploadedFiles(prev => [...prev, ...newFiles]);
+    event.target.value = ""; // Reset file input
+  };
+
+  // Remove image from upload list
+  const removeImage = (index) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+    setImagePreviews(prev => prev.filter((_, i) => i !== index));
+  };
+
+  // Convert files to base64 for API
+  const convertFilesToBase64 = async (files) => {
+    const base64Promises = files.map(file => {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          // Remove the data:image/...;base64, prefix if your API doesn't need it
+          const base64 = e.target.result;
+          resolve({
+            base64: base64,
+            name: file.name,
+            type: file.type
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    return await Promise.all(base64Promises);
+  };
+
+  const removeOrder = async (e) => {
+    e.preventDefault();
+
+    if (!selectedReason) {
+      toast.error(t("Please select a cancellation reason."));
+      return;
+    }
+
+    try {
+      setLoading(true);
+      
+      // Convert images to base64 if any files are uploaded
+      let base64Images = [];
+      if (uploadedFiles.length > 0) {
+        base64Images = await convertFilesToBase64(uploadedFiles);
+      }
+
+      const requestData = {
+        orderId: orderDetails?._id,
+        productId: product?.productId?._id,
+        reason: selectedReason,
+        comment: comment,
+      };
+
+      // Add images to request data if any are uploaded
+      if (base64Images.length > 0) {
+        requestData.images = base64Images;
+      }
+
+      const response = await callMiddleWare({
+        method: "PATCH",
+        endpoint: "products/cancelOrder",
+        data: requestData,
+      });
+
+      console.log(response);
+      if (!response?.error) {
+        // Close modal if exists
+        const modal = document.querySelector(".modal");
+        if (modal) {
+          modal.classList.remove("show");
+        }
+        
+        toast.success(t("Order cancelled successfully!"));
+        navigate(-1);
+      } else {
+        toast.error(response?.message || t("Failed to cancel order"));
+      }
+    } catch (error) {
+      console.error("Cancel order error:", error);
+      toast.error(t("Error cancelling order. Please try again."));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (!orderDetails) {
     return <p>{t("Loading order details...")}</p>;
@@ -39,39 +168,13 @@ const OrderCancel = () => {
     (c) => c.attributeId?.name_en === "Colour"
   );
 
-  const removeOrder = async (e) => {
-    e.preventDefault();
-
-    if (!selectedReason) {
-      toast.error(t("Please select a cancellation reason."));
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const response = await callMiddleWare({
-        method: "PATCH",
-        endpoint: "products/cancelOrder",
-        data: {
-          orderId: orderDetails?._id,
-          productId: product?.productId?._id,
-          reason: selectedReason,
-          comment: comment,
-        },
-      });
-console.log(response)
-      if (!response?.error) {
-        document
-          .querySelector(".modal")
-          .classList.remove("show");
-        toast.success(t("Order cancelled successfully!"));
-        navigate(-1)
-      }
-    } catch (error) {
-      console.error("Cancel order error:", error);
-    } finally {
-      setLoading(false);
-    }
+  // Format file size
+  const formatFileSize = (bytes) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
   return (
@@ -160,21 +263,110 @@ console.log(response)
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
                       />
+   {
+                      orderDetails?.products?.isCancelled ? (
+                          <div className="col-md-12 form-group mb-4 mt-4">
+                        <label className="labelinput mb-3" htmlFor="uploadfile">
+                          {t("Upload Images")} ({t("Optional")})
+                        </label>
+                        <p className="text-muted small mb-3">
+                          {t("You can upload up to 5 images. Maximum file size: 5MB each")}
+                        </p>
+                        
+                        {/* File Input */}
+                        <div className="uploadboxmain mb-3">
+                          <input 
+                            type="file" 
+                            className="d-none" 
+                            id="uploadfile" 
+                            multiple 
+                            accept="image/*"
+                            onChange={handleFileSelect}
+                            disabled={uploadedFiles.length >= 5}
+                          />
+                          <label htmlFor="uploadfile" style={{ cursor: uploadedFiles.length >= 5 ? 'not-allowed' : 'pointer' }}>
+                            <div className="text-center">
+                              <img src="/assets/img/upload1.png" alt={t("Upload")} />
+                              <span>{t("Upload Your Images")}</span>
+                              <small className="d-block text-muted">
+                                ({uploadedFiles.length}/5 {t("images")})
+                              </small>
+                            </div>
+                          </label>
+                        </div>
+
+                        {/* Image Previews */}
+                        {imagePreviews.length > 0 && (
+                          <div className="image-previews-container">
+                            <h6 className="mb-3">
+                              {t("Selected Images")} ({imagePreviews.length})
+                            </h6>
+                            <div className="row">
+                              {imagePreviews.map((preview, index) => (
+                                <div key={index} className="col-6 col-md-4 col-lg-3 mb-3">
+                                  <div className="image-preview-card position-relative">
+                                    <img
+                                      src={preview.url}
+                                      alt={`Preview ${index + 1}`}
+                                      className="img-fluid rounded border"
+                                      style={{ 
+                                        height: '120px', 
+                                        width: '100%', 
+                                        objectFit: 'cover' 
+                                      }}
+                                    />
+                                    <button
+                                      type="button"
+                                      className="btn btn-danger btn-sm position-absolute top-0 end-0"
+                                      onClick={() => removeImage(index)}
+                                      style={{
+                                        transform: 'translate(30%, -30%)',
+                                        borderRadius: '50%',
+                                        width: '24px',
+                                        height: '24px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        padding: 0
+                                      }}
+                                    >
+                                      ×
+                                    </button>
+                                    <div className="image-info small text-muted mt-1">
+                                      <div className="text-truncate" title={preview.name}>
+                                        {preview.name}
+                                      </div>
+                                      <div>{formatFileSize(preview.size)}</div>
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      ):(
+                       ""
+                      )
+                    }
+                      {/* Enhanced Image Upload Section */}
+                     
                     </div>
 
-                    <a
-                      className="authbtns2 d-none"
-                      data-bs-toggle="modal"
-                      id="cnlOrder"
-                      data-bs-target="#RequestSent"
-                      href="#"
-                    >
-                      {t("REQUEST CANCELLATION")}
-                    </a>
-
                     <div className="col-md-12 form-group">
-                      <button type="submit" className="authbtns2" disabled={loading}>
-                        {loading ? t("Processing...") : t("REQUEST CANCELLATION")}
+                      <button 
+                        type="submit" 
+                        className="authbtns2" 
+                        disabled={loading || !selectedReason}
+                      >
+                        {loading ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-2" />
+                            {t("Processing...")}
+                          </>
+                        ) : (
+                          t("REQUEST CANCELLATION")
+                        )}
                       </button>
                     </div>
                   </form>
@@ -202,7 +394,7 @@ console.log(response)
                     <img src="/assets/img/RequestSent.png" alt={t("Request Sent")} />
                     <h2>{t("Request Sent!")}</h2>
                     <p>
-                      {t("We’ve received your cancellation request. You’ll be notified once the process is completed.")}
+                      {t("We've received your cancellation request. You'll be notified once the process is completed.")}
                     </p>
                   </div>
                 </div>

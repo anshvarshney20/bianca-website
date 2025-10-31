@@ -22,7 +22,7 @@ const SeeAllProduct = () => {
   const [expandedFilters, setExpandedFilters] = useState({});
   const [showFilterModal, setShowFilterModal] = useState(false);
   const isMobile = window.innerWidth <= 768;
-
+console.log(selectedSort)
   const SORT_BY_OPTIONS = [
     { id: 1, name: "New Arrivals" },
     { id: 2, name: "Name (A-Z)" },
@@ -220,7 +220,7 @@ const SeeAllProduct = () => {
                     >
                       <option value="">Recommended</option>
                       {SORT_BY_OPTIONS.map((option) => (
-                        <option key={option.id} value={option.name}>
+                        <option key={option.id} value={option.id}>
                           {option.name}
                         </option>
                       ))}

@@ -31,8 +31,8 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
       .min(2, 'Full name must be at least 2 characters')
       .max(50, 'Full name must be less than 50 characters')
       .matches(/^[a-zA-Z\s]+$/, 'Full name can only contain letters and spaces'),
-    phone: yup.string().optional(),
-    countryCode: yup.string().optional(),
+    phone: yup.string(),
+    countryCode: yup.string(),
     email: yup
       .string()
       .required('Email is required')
@@ -257,7 +257,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
 
                     {/* Phone - Optional */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Mobile Number (Optional)</label>
+                      <label className="labelinput">Mobile Number</label>
                       <Controller
                         name="phone"
                         control={control}

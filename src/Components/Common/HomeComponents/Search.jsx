@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import toast from 'react-hot-toast';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { t } from "i18next";
 
 const Search = ({ setShowMenu, setShowProfile }) => {
@@ -19,6 +19,8 @@ const Search = ({ setShowMenu, setShowProfile }) => {
     const [popularProducts, setPopularProducts] = useState([]);
     const [searchHistory, setSearchHistory] = useState([]);
 
+    const navigate = useNavigate();
+
     const toggleSearch = () => {
         setShowSearch(true);
         setShowMenu(false);
@@ -30,7 +32,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
         setSearchQuery("");
         setSearchResults([]);
         setSearchSuggestions([]);
-        setShowSuggestions(false); // Fixed: Added this line
+        setShowSuggestions(false);
         setActiveSuggestionIndex(-1);
     };
 
@@ -41,11 +43,9 @@ const Search = ({ setShowMenu, setShowProfile }) => {
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
             if (searchQuery.trim() !== "") {
-                // Get search suggestions for queries with 1+ characters
                 if (searchQuery.length >= 1) {
                     getSearchSuggestions(searchQuery);
                 }
-                // Get full search results for longer queries
                 if (searchQuery.length >= 3) {
                     searchProduct(searchQuery);
                 }
@@ -54,7 +54,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                 setSearchSuggestions([]);
                 setShowSuggestions(false);
             }
-        }, 300); // Reduced debounce time for faster response
+        }, 300);
 
         return () => clearTimeout(delayDebounce);
     }, [searchQuery]);
@@ -144,12 +144,46 @@ const Search = ({ setShowMenu, setShowProfile }) => {
     };
 
     const handleSuggestionClick = (suggestion) => {
+        // Check if suggestion is a category
+        if (suggestion.type === "Category") {
+            // Navigate to category page
+            const categoryName = suggestion.name_en || suggestion.name || suggestion.text || suggestion;
+            navigateToCategory(categoryName);
+            return;
+        }
+
         const suggestionText = typeof suggestion === 'string' ? suggestion : (suggestion.name_en || suggestion.text || suggestion);
         setSearchQuery(suggestionText);
-        setShowSuggestions(false); // Fixed: Ensure suggestions are closed
+        setShowSuggestions(false);
         setActiveSuggestionIndex(-1);
-        // Trigger search immediately when suggestion is clicked
         searchProduct(suggestionText);
+    };
+
+    const navigateToCategory = (categoryName) => {
+        // Clean the category name for URL
+        const cleanCategoryName = categoryName
+            .toLowerCase()
+            .replace(/\s+/g, '-')
+            .replace(/[^a-z0-9-]/g, '');
+        
+        // Close search modal
+        closeSearch();
+        
+        // Navigate to category page
+        navigate(`/category/${cleanCategoryName}`);
+    };
+
+    const handleProductClick = (item) => {
+        // Check if item is a category
+        if (item.type === "Category") {
+            const categoryName = item.name_en || item.name || item.title;
+            navigateToCategory(categoryName);
+        } else {
+            // Regular product navigation
+            setShowSuggestions(false);
+            closeSearch();
+            // The Link component will handle navigation for products
+        }
     };
 
     const handleInputKeyDown = (e) => {
@@ -200,6 +234,58 @@ const Search = ({ setShowMenu, setShowProfile }) => {
         getRecentSearchHistory();
     }, []);
 
+    // Enhanced suggestion item to show type
+    const renderSuggestionItem = (suggestion, index) => {
+        const isCategory = suggestion.type === "Category";
+        const suggestionText = typeof suggestion === 'string'
+            ? suggestion
+            : (suggestion.name_en || suggestion.text || suggestion.title || 'Unknown');
+
+        return (
+            <div
+                key={index}
+                className={`search-suggestion-item ${index === activeSuggestionIndex ? 'active' : ''}`}
+                style={{
+                    padding: '10px 16px',
+                    cursor: 'pointer',
+                    borderBottom: index < Math.min(searchSuggestions.length, 8) - 1 ? '1px solid #f0f0f0' : 'none',
+                    backgroundColor: index === activeSuggestionIndex ? '#f8f9fa' : 'white',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    transition: 'background-color 0.2s'
+                }}
+                onClick={() => handleSuggestionClick(suggestion)}
+                onMouseEnter={() => setActiveSuggestionIndex(index)}
+            >
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                    <i 
+                        className={`fas ${isCategory ? 'fa-folder' : 'fa-search'}`} 
+                        style={{ 
+                            marginRight: '12px', 
+                            color: isCategory ? '#28a745' : '#666', 
+                            fontSize: '13px' 
+                        }}
+                    ></i>
+                    <span style={{ fontSize: '13px', color: '#333' }}>
+                        {suggestionText}
+                    </span>
+                </div>
+                {isCategory && (
+                    <span style={{ 
+                        fontSize: '11px', 
+                        color: '#28a745', 
+                        backgroundColor: '#e8f5e8',
+                        padding: '2px 6px',
+                        borderRadius: '3px'
+                    }}>
+                        Category
+                    </span>
+                )}
+            </div>
+        );
+    };
+
     // Skeleton loader components
     const ProductSkeleton = () => (
         <div className="col-lg-3 col-md-6 mb-3">
@@ -221,17 +307,16 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                     <form onSubmit={(e) => e.preventDefault()}>
                         <div className="headersearchinput" style={{ position: 'relative' }}>
                             <input
-  type="text"
-  className="form-control"
-  onFocus={toggleSearch}          // still triggers your modal/dropdown
-  value={searchQuery}
-  onChange={() => {}}             // prevent typing from updating state
-  onKeyDown={(e) => e.preventDefault()} // block key presses
-  placeholder="Search for products, brands and more"
-  autoComplete="off"
-  readOnly               
-/>
-
+                                type="text"
+                                className="form-control"
+                                onFocus={toggleSearch}
+                                value={searchQuery}
+                                onChange={() => { }}
+                                onKeyDown={(e) => e.preventDefault()}
+                                placeholder="Search for products, brands and more"
+                                autoComplete="off"
+                                readOnly
+                            />
                         </div>
                     </form>
 
@@ -270,34 +355,9 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                                 <i className="fas fa-spinner fa-spin"></i> Loading suggestions...
                                             </div>
                                         ) : (
-                                            searchSuggestions.slice(0, 8).map((suggestion, index) => {
-                                                const suggestionText = typeof suggestion === 'string'
-                                                    ? suggestion
-                                                    : (suggestion.name_en || suggestion.text || suggestion.title || 'Unknown');
-
-                                                return (
-                                                    <div
-                                                        key={index}
-                                                        className={`search-suggestion-item ${index === activeSuggestionIndex ? 'active' : ''}`}
-                                                        style={{
-                                                            padding: '10px 16px',
-                                                            cursor: 'pointer',
-                                                            borderBottom: index < Math.min(searchSuggestions.length, 8) - 1 ? '1px solid #f0f0f0' : 'none',
-                                                            backgroundColor: index === activeSuggestionIndex ? '#f8f9fa' : 'white',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            transition: 'background-color 0.2s'
-                                                        }}
-                                                        onClick={() => handleSuggestionClick(suggestion)}
-                                                        onMouseEnter={() => setActiveSuggestionIndex(index)}
-                                                    >
-                                                        <i className="fas fa-search" style={{ marginRight: '12px', color: '#666', fontSize: '13px' }}></i>
-                                                        <span style={{ fontSize: '13px', color: '#333' }}>
-                                                            {suggestionText}
-                                                        </span>
-                                                    </div>
-                                                );
-                                            })
+                                            searchSuggestions.slice(0, 8).map((suggestion, index) => 
+                                                renderSuggestionItem(suggestion, index)
+                                            )
                                         )}
                                     </div>
                                 )}
@@ -359,7 +419,6 @@ const Search = ({ setShowMenu, setShowProfile }) => {
 
                                         <div className="col-md-12">
                                             <div className="row">
-                                                {/* Show skeleton loading when loading */}
                                                 {(loadingPopular && !searchQuery) || (loading && searchQuery) ? (
                                                     <>
                                                         {[...Array(4)].map((_, index) => (
@@ -368,37 +427,66 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                                     </>
                                                 ) : (
                                                     <>
-                                                        {/* Show search results when searching, otherwise show popular products */}
                                                         {(searchQuery ? searchResults : popularProducts).map((item) => (
                                                             <div
                                                                 key={item._id}
                                                                 className="col-lg-3 col-md-6 mb-3"
                                                             >
-                                                                <Link
-                                                                    className="searchproduct"
-                                                                    to={`/product/${item._id}`}
-                                                                    onClick={() => {
-                                                                        setShowSuggestions(false); // Fixed: Close suggestions when product is clicked
-                                                                        closeSearch();
-                                                                    }}
-                                                                >
-                                                                    <div className="searchproductimgg">
-                                                                        <img
-                                                                            src={item?.variant?.images?.[0]?.url || "/assets/img/noimage.png"}
-                                                                            alt={item.name_en}
-                                                                            onError={(e) => {
-                                                                                e.target.src = "/assets/img/noimage.png";
-                                                                            }}
-                                                                        />
+                                                                {item.type === "Category" ? (
+                                                                    // Category item - use click handler
+                                                                    <div
+                                                                        className="searchproduct"
+                                                                        style={{ cursor: 'pointer' }}
+                                                                        onClick={() => handleProductClick(item)}
+                                                                    >
+                                                                        <div className="searchproductimgg">
+                                                                            <img
+                                                                                src={item?.image || item?.variant?.images?.[0]?.url || "/assets/img/noimage.png"}
+                                                                                alt={item.name_en}
+                                                                                onError={(e) => {
+                                                                                    e.target.src = "/assets/img/noimage.png";
+                                                                                }}
+                                                                            />
+                                                                        </div>
+                                                                        <div className="searchproductname">
+                                                                            {item?.name_en}
+                                                                            <span style={{
+                                                                                display: 'block',
+                                                                                fontSize: '12px',
+                                                                                color: '#28a745',
+                                                                                marginTop: '5px'
+                                                                            }}>
+                                                                                Category
+                                                                            </span>
+                                                                        </div>
                                                                     </div>
-                                                                    <div className="searchproductname">
-                                                                        {item?.name_en}
-                                                                    </div>
-                                                                </Link>
+                                                                ) : (
+                                                                    // Product item - use Link component
+                                                                    <Link
+                                                                        className="searchproduct"
+                                                                        to={`/product/${item._id}`}
+                                                                        onClick={() => {
+                                                                            setShowSuggestions(false);
+                                                                            closeSearch();
+                                                                        }}
+                                                                    >
+                                                                        <div className="searchproductimgg">
+                                                                            <img
+                                                                                src={item?.variant?.images?.[0]?.url || "/assets/img/noimage.png"}
+                                                                                alt={item.name_en}
+                                                                                onError={(e) => {
+                                                                                    e.target.src = "/assets/img/noimage.png";
+                                                                                }}
+                                                                            />
+                                                                        </div>
+                                                                        <div className="searchproductname">
+                                                                            {item?.name_en}
+                                                                        </div>
+                                                                    </Link>
+                                                                )}
                                                             </div>
                                                         ))}
 
-                                                        {/* Show empty state if no results */}
                                                         {(searchQuery ? searchResults : popularProducts).length === 0 && (
                                                             <div className="col-md-12 text-center">
                                                                 <p className="text-muted">
