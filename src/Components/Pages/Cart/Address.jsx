@@ -17,6 +17,9 @@ const Address = ({ setCoupleApplicable }) => {
   const [crud, setCrud] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [selectedAddress, setSelectedAddress] = useState(null);
+  const [userCountry, setUserCountry] = useState('tr'); // Default to Turkey
+  const [detectingCountry, setDetectingCountry] = useState(true);
+  const [defaultCountryCode, setDefaultCountryCode] = useState('+90');
 
   const { address, isLoading, isUserLoggedIn } = useSelector((state) => ({
     address: state?.commonSlice?.address,
@@ -24,8 +27,36 @@ const Address = ({ setCoupleApplicable }) => {
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn
   }));
 
+  // Detect user's country based on IP
+  useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        setDetectingCountry(true);
+        const response = await fetch('https://ipapi.co/json/');
+        const data = await response.json();
+        
+        if (data && data.country_code) {
+          const countryCode = data.country_code.toLowerCase();
+          setUserCountry(countryCode);
+          
+          // Set default country code
+          const callingCode = data.country_calling_code || '90';
+          const newCountryCode = `+${callingCode}`;
+          setDefaultCountryCode(newCountryCode);
+        }
+      } catch (error) {
+        console.error('Error detecting country:', error);
+        // Fallback to Turkey
+        setUserCountry('tr');
+        setDefaultCountryCode('+90');
+      } finally {
+        setDetectingCountry(false);
+      }
+    };
 
-  console.log(isUserLoggedIn)
+    detectUserCountry();
+  }, []);
+
   const {
     control,
     handleSubmit,
@@ -35,18 +66,31 @@ const Address = ({ setCoupleApplicable }) => {
     formState: { errors },
   } = useForm({
     defaultValues: {
-      _id: null, // needed for edit,
+      _id: null,
       fullName: "",
       phone: "",
       address: "",
-      email:"",
+      email: "",
       city: "",
       zipCode: "",
       addressType: "Home",
       latitude: null,
       longitude: null,
+      countryCode: defaultCountryCode, // Add countryCode to form
     },
   });
+
+  // Update form when country detection completes
+  useEffect(() => {
+    if (!detectingCountry) {
+      setValue('countryCode', defaultCountryCode);
+      // Set phone value with country code if empty
+      const currentPhone = watch('phone');
+      if (!currentPhone) {
+        setValue('phone', defaultCountryCode);
+      }
+    }
+  }, [detectingCountry, defaultCountryCode, setValue, watch]);
 
   const watchedAddressType = watch("addressType");
 
@@ -65,22 +109,20 @@ const Address = ({ setCoupleApplicable }) => {
   const onSubmit = useCallback(
     async (data) => {
       try {
-        const parsedNumber = parsePhoneNumberFromString(`+${data.phone}`);
-
-        if (!parsedNumber || !parsedNumber.isValid()) {
-          throw new Error("Invalid phone number format.");
+        // Use the country code from form or fallback to detected one
+        const countryCode = data.countryCode || defaultCountryCode;
+        const phoneNumber = data.phone.replace(countryCode.replace('+', ''), '').trim();
+        
+        // Validate phone number
+        if (!phoneNumber || phoneNumber.length < 5) {
+          throw new Error("Please enter a valid phone number");
         }
 
-        // if (!allowedCountries.includes(parsedNumber.country.toLowerCase())) {
-        //   throw new Error("Phone number from this country is not allowed.");
-        // }
-
         const addressData = {
-          
           name: data.fullName.trim(),
-          email:data.email,
-          phoneNumber: parsedNumber.nationalNumber,
-          countryCode: `+${parsedNumber.countryCallingCode}`,
+          email: data.email,
+          phoneNumber: phoneNumber,
+          countryCode: countryCode,
           address: data.address.trim(),
           city: data.city.trim(),
           zipCode: data.zipCode.trim(),
@@ -106,7 +148,18 @@ const Address = ({ setCoupleApplicable }) => {
         }
 
         toast.success("Address saved successfully");
-        reset();
+        reset({
+          fullName: "",
+          phone: defaultCountryCode, // Reset with default country code
+          address: "",
+          city: "",
+          email: "",
+          zipCode: "",
+          addressType: "Home",
+          latitude: null,
+          longitude: null,
+          countryCode: defaultCountryCode,
+        });
         dispatch(getAddress());
         setCrud(false);
 
@@ -119,7 +172,7 @@ const Address = ({ setCoupleApplicable }) => {
         toast.error(error?.message || "Failed to save address");
       }
     },
-    [crud, reset, dispatch]
+    [crud, reset, dispatch, defaultCountryCode]
   );
 
   const removeAddress = async (id) => {
@@ -141,11 +194,10 @@ const Address = ({ setCoupleApplicable }) => {
   const makeDefaultAddress = async (id) => {
     try {
       if (isUserLoggedIn) {
-         dispatch(getAddress());
+        dispatch(getAddress());
         dispatch(setScreenState("Payment"));
-      
       } else {
-  const response = await callMiddleWare({
+        const response = await callMiddleWare({
           method: "get",
           endpoint: "user/setDefaultAddress",
           id,
@@ -156,8 +208,6 @@ const Address = ({ setCoupleApplicable }) => {
           dispatch(getAddress());
           dispatch(setScreenState("Payment"));
         }
-       
-
       }
     } catch (error) {
       toast.error("Failed to set default address");
@@ -166,25 +216,30 @@ const Address = ({ setCoupleApplicable }) => {
 
   const handleEditAddress = (item) => {
     setCrud(true);
-    setValue("_id", item._id); // <-- add this
+    const fullPhone = `${item.countryCode}${item.phoneNumber}`;
+    
+    setValue("_id", item._id);
     setValue("fullName", item.name || "");
-    setValue("phone", `${item.countryCode}${item.phoneNumber}` || "");
+    setValue("phone", fullPhone || defaultCountryCode);
+    setValue("countryCode", item.countryCode || defaultCountryCode);
     setValue("address", item.address || "");
     setValue("city", item.city || "");
     setValue("zipCode", item.zipCode || "");
     setValue("addressType", item.type || "Home");
     setValue("latitude", item.latitude || null);
     setValue("longitude", item.longitude || null);
+    setValue("email", item.email || "");
   };
 
   const handleAddNewAddress = () => {
     setCrud(false);
     reset({
       fullName: "",
-      phone: "",
+      phone: defaultCountryCode, // Start with default country code
+      countryCode: defaultCountryCode,
       address: "",
       city: "",
-      email:"",
+      email: "",
       zipCode: "",
       addressType: "Home",
       latitude: null,
@@ -240,6 +295,11 @@ const Address = ({ setCoupleApplicable }) => {
                               {item.countryCode} {item.phoneNumber}
                             </a>
                           </div>
+                          {item.email && (
+                            <div className="addressemail">
+                              Email: {item.email}
+                            </div>
+                          )}
                         </div>
                         <div className="deliveractions">
                           <a
@@ -277,9 +337,6 @@ const Address = ({ setCoupleApplicable }) => {
                     <img className="me-2" src="assets/img/add.png" alt="" /> Add
                     New Address
                   </a>
-
-                  {/* Continue to Payment Button */}
-
                 </div>
               </div>
             </div>
@@ -347,36 +404,36 @@ const Address = ({ setCoupleApplicable }) => {
                       </div>
                     </div>
 
-{/* Email */}
-<div className="col-md-12 form-group mb-3">
-  <label className="labelinput">Email*</label>
-  <div className="position-relative">
-    <Controller
-      name="email"
-      control={control}
-      rules={{
-        required: "Email is required",
-        pattern: {
-          value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-          message: "Please enter a valid email address"
-        }
-      }}
-      render={({ field }) => (
-        <input
-          {...field}
-          type="email"
-          className={`form-control px-3 ${errors.email ? 'is-invalid' : ''}`}
-          placeholder="Enter your email"
-        />
-      )}
-    />
-    {errors.email && (
-      <div className="invalid-feedback">
-        {errors.email.message}
-      </div>
-    )}
-  </div>
-</div>
+                    {/* Email */}
+                    <div className="col-md-12 form-group mb-3">
+                      <label className="labelinput">Email*</label>
+                      <div className="position-relative">
+                        <Controller
+                          name="email"
+                          control={control}
+                          rules={{
+                            required: "Email is required",
+                            pattern: {
+                              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                              message: "Please enter a valid email address"
+                            }
+                          }}
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              type="email"
+                              className={`form-control px-3 ${errors.email ? 'is-invalid' : ''}`}
+                              placeholder="Enter your email"
+                            />
+                          )}
+                        />
+                        {errors.email && (
+                          <div className="invalid-feedback">
+                            {errors.email.message}
+                          </div>
+                        )}
+                      </div>
+                    </div>
 
                     {/* Phone Number */}
                     <div className="col-md-12 form-group mb-3">
@@ -391,24 +448,16 @@ const Address = ({ setCoupleApplicable }) => {
                               if (!value || value.length < 10) {
                                 return "Please enter a valid phone number";
                               }
-
-                              const parsed = parsePhoneNumberFromString(`+${value}`);
-                              if (!parsed || !parsed.isValid()) {
-                                return "Please enter a valid phone number";
-                              }
-
-                              //   if (!allowedCountries.includes(parsed.country.toLowerCase())) {
-                              //     return "Phone number from this country is not allowed";
-                              //   }
                               return true;
                             }
                           }}
                           render={({ field: { onChange, value } }) => (
                             <PhoneInput
-                              country={'tr'}
+                              country={userCountry}
                               value={value}
                               onChange={(phone, country) => {
                                 onChange(phone);
+                                setValue('countryCode', '+' + country.dialCode);
                               }}
                               inputStyle={{
                                 width: '100%',
@@ -426,9 +475,18 @@ const Address = ({ setCoupleApplicable }) => {
                                 maxHeight: '150px'
                               }}
                               placeholder="Enter phone number"
+                              disabled={detectingCountry}
+                              preferredCountries={['tr', 'sa', 'ae', 'us', 'gb']}
+                              enableSearch
+                              countryCodeEditable={false}
                             />
                           )}
                         />
+                        {detectingCountry && (
+                          <div className="text-muted small mt-1">
+                            Detecting your country...
+                          </div>
+                        )}
                         {errors.phone && (
                           <div className="text-danger small mt-1">
                             {errors.phone.message}
@@ -589,7 +647,18 @@ const Address = ({ setCoupleApplicable }) => {
                             type="button"
                             className="authbtns1"
                             data-bs-dismiss="modal"
-                            onClick={() => reset()}
+                            onClick={() => reset({
+                              fullName: "",
+                              phone: defaultCountryCode,
+                              address: "",
+                              city: "",
+                              email: "",
+                              zipCode: "",
+                              addressType: "Home",
+                              latitude: null,
+                              longitude: null,
+                              countryCode: defaultCountryCode,
+                            })}
                           >
                             CANCEL
                           </button>
@@ -598,8 +667,9 @@ const Address = ({ setCoupleApplicable }) => {
                           <button
                             type="submit"
                             className="authbtns2"
+                            disabled={detectingCountry}
                           >
-                            {crud ? "UPDATE" : "SAVE"}
+                            {detectingCountry ? "DETECTING..." : (crud ? "UPDATE" : "SAVE")}
                           </button>
                         </div>
                       </div>

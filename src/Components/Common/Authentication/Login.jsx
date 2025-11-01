@@ -15,9 +15,43 @@ const Login = ({ navigateTo }) => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loginMethod, setLoginMethod] = useState("email"); // 'phone' or 'email'
+  const [userCountry, setUserCountry] = useState('sa'); // Default to Saudi Arabia
+  const [detectingCountry, setDetectingCountry] = useState(true);
+  const [defaultCountryCode, setDefaultCountryCode] = useState('+966');
+  
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { pathname } = useLocation();
+
+  // Detect user's country based on IP
+  useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        setDetectingCountry(true);
+        const response = await fetch('https://ipapi.co/json/');
+        const data = await response.json();
+        
+        if (data && data.country_code) {
+          const countryCode = data.country_code.toLowerCase();
+          setUserCountry(countryCode);
+          
+          // Set default country code
+          const callingCode = data.country_calling_code || '966';
+          const newCountryCode = `+${callingCode}`;
+          setDefaultCountryCode(newCountryCode);
+        }
+      } catch (error) {
+        console.error('Error detecting country:', error);
+        // Fallback to Saudi Arabia
+        setUserCountry('sa');
+        setDefaultCountryCode('+966');
+      } finally {
+        setDetectingCountry(false);
+      }
+    };
+
+    detectUserCountry();
+  }, []);
 
   // Phone parsing function to properly extract country code and national number
   const parsePhoneFromFormatted = (formattedPhone) => {
@@ -267,6 +301,7 @@ const Login = ({ navigateTo }) => {
       nationalNumber: digits.substring(2)
     };
   };
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
@@ -324,6 +359,16 @@ const Login = ({ navigateTo }) => {
     setValue('loginMethod', loginMethod);
   }, [loginMethod, setValue]);
 
+  // Update phone input with detected country code
+  useEffect(() => {
+    if (!detectingCountry && loginMethod === 'phone') {
+      const currentPhone = watch('phone');
+      if (!currentPhone || currentPhone === defaultCountryCode.replace('+', '')) {
+        setValue('phone', defaultCountryCode);
+      }
+    }
+  }, [detectingCountry, defaultCountryCode, loginMethod, setValue, watch]);
+
   const showToast = (type, message) => {
     Swal.fire({
       toast: true,
@@ -361,7 +406,7 @@ const Login = ({ navigateTo }) => {
         payload = {
           phoneNumber: parsedNumber.nationalNumber,
           password: data.password,
-          countryCode: parsedNumber.countryCode, // Remove + for API
+          countryCode: parsedNumber.countryCode,
           deviceOS: "web",
           fcmToken: "",
           deviceId: "",
@@ -418,6 +463,10 @@ const Login = ({ navigateTo }) => {
     // Reset the other field when switching methods
     if (method === "phone") {
       resetField("email");
+      // Set default phone value with detected country code
+      if (!detectingCountry) {
+        setValue('phone', defaultCountryCode);
+      }
     } else {
       resetField("phone");
     }
@@ -477,7 +526,7 @@ const Login = ({ navigateTo }) => {
                             }}
                             render={({ field: { onChange, value } }) => (
                               <PhoneInput
-                                country={'sa'} // Default to Saudi Arabia
+                                country={userCountry}
                                 value={value}
                                 onChange={onChange}
                                 inputProps={{
@@ -508,10 +557,16 @@ const Login = ({ navigateTo }) => {
                                 countryCodeEditable={false}
                                 enableSearch={true}
                                 searchPlaceholder="Search countries"
-                                preferredCountries={['sa', 'ae', 'in', 'us', 'gb']}
+                                preferredCountries={['sa', 'ae', 'tr', 'us', 'gb', 'in']}
+                                disabled={detectingCountry}
                               />
                             )}
                           />
+                          {detectingCountry && (
+                            <div className="text-muted small mt-1">
+                              Detecting your country...
+                            </div>
+                          )}
                           {errors.phone && (
                             <div className="invalid-feedback d-block">
                               {errors.phone.message}
@@ -622,9 +677,10 @@ const Login = ({ navigateTo }) => {
                       <button
                         type="submit"
                         className="authbtns2 w-100"
-                        disabled={loading}
+                        disabled={loading || (loginMethod === 'phone' && detectingCountry)}
                       >
-                        {loading ? 'LOGGING IN...' : 'LOGIN'}
+                        {loading ? 'LOGGING IN...' : 
+                         (loginMethod === 'phone' && detectingCountry) ? 'DETECTING COUNTRY...' : 'LOGIN'}
                       </button>
                     </div>
 
@@ -670,7 +726,6 @@ const Login = ({ navigateTo }) => {
       </div>
 
       <style jsx>{`
-        
         .login-tabs .nav-tabs {
           display: flex;
           border: none;

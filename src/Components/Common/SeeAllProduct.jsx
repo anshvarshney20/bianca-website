@@ -11,6 +11,7 @@ const BASE_URL = process.env.REACT_APP_BASE_URL || "";
 const SeeAllProduct = () => {
   const { name } = useParams();
   const location = useLocation();
+  console.log(location?.pathname)
   const [designerData, setDesignerData] = useState(location?.state?.desginerData || null);
   const [selectedSort, setSelectedSort] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -22,6 +23,55 @@ const SeeAllProduct = () => {
   const [expandedFilters, setExpandedFilters] = useState({});
   const [showFilterModal, setShowFilterModal] = useState(false);
   const isMobile = window.innerWidth <= 768;
+
+  // Get category name from pathname and find category ID
+  const getCategoryInfo = () => {
+    const pathname = location?.pathname || "";
+    
+    if (pathname.startsWith('/category/')) {
+      const categorySlug = pathname.split('/')[2]; // Get the part after /category/
+      
+      // Map slugs to display names
+      const categoryMap = {
+        'accessories': 'Accessories',
+        'bridal': 'Bridal', 
+        'casual': 'CASUAL',
+        'evening': 'Evening',
+        'ready-to-wear': 'Ready To Wear',
+      };
+      
+      const displayName = categoryMap[categorySlug] || 
+                         categorySlug.charAt(0).toUpperCase() + categorySlug.slice(1);
+      
+      return {
+        displayName,
+        slug: categorySlug,
+        isCategoryPage: true
+      };
+    }
+    
+    return {
+      displayName: name || "All Products",
+      slug: null,
+      isCategoryPage: false
+    };
+  };
+
+  const categoryInfo = getCategoryInfo();
+
+  // Find category ID from attribute values
+  const getCategoryId = () => {
+    if (!categoryInfo.slug || !attributeValues.Category) return null;
+    
+    const category = attributeValues.Category.find(
+      cat => cat.name_en.toLowerCase() === categoryInfo.displayName.toLowerCase()
+    );
+    
+    return category?._id || null;
+  };
+
+  const categoryId = getCategoryId();
+
 console.log(selectedSort)
   const SORT_BY_OPTIONS = [
     { id: 1, name: "New Arrivals" },
@@ -43,6 +93,24 @@ console.log(selectedSort)
     });
     return params;
   });
+
+  // Auto-select category filter when on category page (only once on mount)
+  useEffect(() => {
+    if (categoryId && categoryInfo.isCategoryPage) {
+      // Check if category is already selected
+      const isCategorySelected = selectedFilters.some(
+        filter => filter.attributeId === "Category" && filter.valueId === categoryId
+      );
+
+      if (!isCategorySelected) {
+        // Remove any existing category filters and add the current one
+        const otherFilters = selectedFilters.filter(
+          filter => filter.attributeId !== "Category"
+        );
+        setSelectedFilters([...otherFilters, { attributeId: "Category", valueId: categoryId }]);
+      }
+    }
+  }, [categoryId, categoryInfo.isCategoryPage]); // Removed selectedFilters from dependencies
 
   const toggleFilter = (attributeId) => {
     setExpandedFilters((prev) => ({
@@ -78,6 +146,9 @@ console.log(selectedSort)
   }, [selectedFilters, setSearchParams]);
 
   const handleFilterChange = (attributeId, valueId, isChecked) => {
+    // REMOVED the restriction that prevents unchecking the current category
+    // Users should be able to uncheck any filter, including the current category
+    
     setSelectedFilters((prev) =>
       isChecked
         ? [...prev, { attributeId, valueId }]
@@ -92,6 +163,7 @@ console.log(selectedSort)
     try {
       setLoading(true);
       setError(null);
+      
       const response = await callMiddleWare({
         method: "PATCH",
         endpoint: "products/getProducts",
@@ -119,6 +191,8 @@ console.log(selectedSort)
       });
       const attrs = response?.results?.attributes || [];
       setAttributesData(attrs);
+      
+      // Get values for all attributes including Category
       attrs.forEach((attr) => getValues(attr._id));
     } catch (err) {
       console.error(err?.message);
@@ -148,6 +222,24 @@ console.log(selectedSort)
   useEffect(() => {
     getSeeAllProducts();
   }, [getSeeAllProducts]);
+
+  // Clear all filters function
+  const clearAllFilters = () => {
+    if (categoryInfo.isCategoryPage && categoryId) {
+      // If on category page, keep only the category filter
+      setSelectedFilters([{ attributeId: "Category", valueId: categoryId }]);
+    } else {
+      // If not on category page, clear all filters
+      setSelectedFilters([]);
+    }
+  };
+
+  // Reset to category-only filters
+  const resetToCategoryOnly = () => {
+    if (categoryInfo.isCategoryPage && categoryId) {
+      setSelectedFilters([{ attributeId: "Category", valueId: categoryId }]);
+    }
+  };
 
   return (
     <>
@@ -186,19 +278,41 @@ console.log(selectedSort)
             <div className="col-md-12 mb-4">
               <div className="row align-items-center productpagetop">
                 <div className="col-md-12 mb-4">
-                  <div className="productpagehead d-flex align-items-center">
-                    <h2>{name || "All Products"}</h2>
-                    <span>{products?.length || 0} Items</span>
+                  <div className="productpagehead d-flex align-items-center justify-content-between">
+                    <div>
+                      <h2>{categoryInfo.displayName}</h2>
+                      <span>{products?.length || 0} Items</span>
+                    </div>
+                    {/* <div>
+                      {selectedFilters.length > 0 && (
+                        <>
+                          <button 
+                            className="btn btn-outline-secondary btn-sm me-2"
+                            onClick={clearAllFilters}
+                          >
+                            Clear All Filters
+                          </button>
+                          {categoryInfo.isCategoryPage && categoryId && (
+                            <button 
+                              className="btn btn-outline-primary btn-sm"
+                              onClick={resetToCategoryOnly}
+                            >
+                              Show Only {categoryInfo.displayName}
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div> */}
                   </div>
                 </div>
-   {
-                isMobile ? (
-                 null
-                ):(
-                  <>
-                  <div className="col-md-6 col-3"> <div className="filtermainhead">Filter</div> </div>
-                  </>
-                )}
+                {
+                  isMobile ? (
+                   null
+                  ):(
+                    <>
+                    <div className="col-md-6 col-3"> <div className="filtermainhead">Filter</div> </div>
+                    </>
+                  )}
                 {/* Mobile filter trigger */}
                 <div className="col-6 d-md-none">
                   <button
@@ -272,6 +386,9 @@ console.log(selectedSort)
                                   />
                                   <span className="checkmark" />
                                   {val?.name_en || val?.value}
+                                  {categoryInfo.isCategoryPage && attr._id === "Category" && val._id === categoryId && (
+                                    <span className="text-primary ms-1">(Current)</span>
+                                  )}
                                 </label>
                               </div>
                             ))}
@@ -300,8 +417,7 @@ console.log(selectedSort)
           <div className="mobile-filter-content">
             <div className="mobile-filter-header d-flex justify-content-between align-items-center mb-3">
               <h5>Filters</h5>
-             
-                <button className="btn-close position-relative " style={{top:'0px'}} onClick={() => setShowFilterModal(false)}></button>
+              <button className="btn-close position-relative" style={{top:'0px'}} onClick={() => setShowFilterModal(false)}></button>
             </div>
           
             <div className="mobile-filter-body">
@@ -318,6 +434,9 @@ console.log(selectedSort)
                         }
                       />{" "}
                       {val?.name_en || val?.value}
+                      {categoryInfo.isCategoryPage && attr._id === "Category" && val._id === categoryId && (
+                        <span className="text-primary"> (Current)</span>
+                      )}
                     </label>
                   ))}
                 </div>
@@ -367,5 +486,3 @@ console.log(selectedSort)
 };
 
 export default SeeAllProduct;
-
-

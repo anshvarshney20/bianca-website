@@ -643,9 +643,7 @@ const Products = ({ classType, products, loading }) => {
                                 ))}
                               </>
                             ) : (
-                              <div className="col-auto px-1 text-muted">
-                                No colors available
-                              </div>
+                             null
                             )}
                           </div>
                           {selectedVariant.selectedColor && (
@@ -684,9 +682,7 @@ const Products = ({ classType, products, loading }) => {
                                 </div>
                               ))
                             ) : (
-                              <div className="col-auto px-1 text-muted">
-                                No sizes available
-                              </div>
+                              null
                             )}
                           </div>
                           {selectedVariant.selectedSize && (

@@ -164,7 +164,7 @@ const MyCoupons = () => {
                             <div className="col ps-0">
                               <div className="coupontitle">{coupon.name}</div>
                               <div className="coupon-discount">
-                                {coupon.amount} {coupon.minOrder ? `on orders above ${coupon.minOrder}` : ''}
+                                {coupon.amount} {coupon.minOrder ? `on orders above ${coupon.minOrder}$` : ''}
                               </div>
                             </div>
                             <div className="col-md-auto mt-md-0 mt-3 pe-md-0">
