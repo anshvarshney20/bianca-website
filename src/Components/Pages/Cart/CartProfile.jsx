@@ -354,7 +354,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                     <p>
                       {t('Login to see items from your existing bag and wishlist')}
                     </p>
-                    <Link to="/Authentication">{t('LOGIN NOW')}</Link>
+                    <Link to="/Authentication" onClick={()=>localStorage.setItem('redirect','cartProfile')}>{t('LOGIN NOW')}</Link>
                   </div>
                 </div>
               )}

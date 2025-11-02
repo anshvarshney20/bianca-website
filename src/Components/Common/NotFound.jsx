@@ -17,7 +17,7 @@ const NotFound = () => {
                      <img src="/assets/img/login.png" alt="" /> 
                      <h2>Login First</h2>
                      <p>You must login or register to add items to your Wishlist.</p>
-                     <Link to="/Authentication" class="authbtns1">LOGIN</Link>
+                     <Link to="/Authentication" class="authbtns1" onClick={()=>localStorage.setItem('redirect','wishlist')}>LOGIN</Link>
                   </div>
                </div>
             </div>

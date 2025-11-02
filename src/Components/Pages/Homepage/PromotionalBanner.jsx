@@ -33,7 +33,7 @@ export default function PromotionalBanner({ bannerData, loading }) {
 
               <img src="${banner.image}" 
                    alt="${banner.title_en || 'Promotional Banner'}" 
-                   style="width: 100%; max-width: 500px; height: 280px; object-fit: cover; border-radius: 12px; margin: 20px auto; box-shadow: 0 8px 20px rgba(0,0,0,0.15); display: block;">
+                   style="width: 100%; height: 280px; border-radius: 12px; margin: 20px auto; box-shadow: 0 8px 20px rgba(0,0,0,0.15); display: block;">
             </div>
             `,
             width: '650px',

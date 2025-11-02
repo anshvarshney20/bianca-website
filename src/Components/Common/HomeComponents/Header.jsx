@@ -256,9 +256,13 @@ const Header = () => {
                   <a
                     className="headericons"
                     href="#"
-                    onClick={(e) => {
+                    onClick={(e) => { 
                       e.preventDefault();
+                      if(isUserLoggedIn){
                       handleProtectedNavigation("/MyWishlists");
+                      }else{
+                        navigate('/*')
+                      }
                     }}
                   >
                     <span>{wishList}</span>

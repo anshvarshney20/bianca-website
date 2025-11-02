@@ -15,9 +15,12 @@ const MyWishlist = () => {
   const [loading, setLoading] = useState(false);
   const PAGE_SIZE = 50;
   const { ref, inView } = useInView({ threshold: 0.2 });
-  const { wishState, isLoading } = useSelector((state) => ({
+  const { wishState, isLoading,isUserLoggedIn } = useSelector((state) => ({
     wishState: state?.commonSlice?.wishState,
+    isUserLoggedIn: state?.commonSlice?.isUserLoggedIn
   }));
+  
+  console.log(isUserLoggedIn)
   console.log(wishState?.wishList?.length)
   const getRecommendedProducts = useCallback(async () => {
     if (loading || (totalPages !== null && page > totalPages)) return;
@@ -95,7 +98,7 @@ const MyWishlist = () => {
                     <img src="assets/img/login.png" alt />
                     <h2>{t('No Wishlist Yet')}</h2>
                     <p>{t('Looks like you haven’t made a shopping list yet. Let’s get started!')}</p>
-                    <Link className="authbtns1" to="/">{t('SHOP NOW')}</Link>
+                    <Link className="authbtns1" to="/" >{t('SHOP NOW')}</Link>
                   </div>
                 </div>
               </div>
