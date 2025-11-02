@@ -139,6 +139,8 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
     try {
       setApplyingCoupon(coupon._id);
       await validateAndApplyCoupon(coupon);
+      document.getElementById('cllose').click()
+
     } finally {
       setApplyingCoupon(null);
     }

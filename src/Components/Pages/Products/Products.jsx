@@ -31,9 +31,13 @@ const Products = ({ classType, products, loading }) => {
 
   // Get available colors from variants
   const getAvailableColors = (product) => {
-    if (!product?.variants) return [];
+    // For wishlist items, use product.variant (singular)
+    // For regular products, use product.variants (plural)
+    const variants = product?.variant ? [product.variant] : product?.variants;
+    
+    if (!variants || variants.length === 0) return [];
 
-    const colors = product.variants.map(variant => {
+    const colors = variants.map(variant => {
       const colorCombination = variant.combination.find(
         comb => comb.attributeId.name_en === "Colour"
       );
@@ -49,11 +53,15 @@ const Products = ({ classType, products, loading }) => {
 
   // Get available sizes for selected color
   const getAvailableSizes = (product, selectedColor) => {
-    if (!product?.variants) return [];
+    // For wishlist items, use product.variant (singular)
+    // For regular products, use product.variants (plural)
+    const variants = product?.variant ? [product.variant] : product?.variants;
+    
+    if (!variants || variants.length === 0) return [];
 
     if (!selectedColor) {
       // If no color selected, return all unique sizes
-      const allSizes = product.variants.map(variant => {
+      const allSizes = variants.map(variant => {
         const sizeCombination = variant.combination.find(
           comb => comb.attributeId.name_en === "Size"
         );
@@ -69,7 +77,7 @@ const Products = ({ classType, products, loading }) => {
     }
 
     // If color selected, return sizes for that color only
-    const sizes = product.variants
+    const sizes = variants
       .filter(variant => {
         const colorCombination = variant.combination.find(
           comb => comb.attributeId.name_en === "Colour"
@@ -94,11 +102,15 @@ const Products = ({ classType, products, loading }) => {
 
   // Get first available variant based on selections
   const getFirstAvailableVariant = (product, selectedColor, selectedSize) => {
-    if (!product?.variants) return null;
+    // For wishlist items, use product.variant (singular)
+    // For regular products, use product.variants (plural)
+    const variants = product?.variant ? [product.variant] : product?.variants;
+    
+    if (!variants || variants.length === 0) return null;
 
     // If both color and size are selected, find exact match
     if (selectedColor && selectedSize) {
-      const exactVariant = product.variants.find(variant => {
+      const exactVariant = variants.find(variant => {
         const hasColor = variant.combination.some(
           comb => comb.attributeId.name_en === "Colour" && comb.valueId.name_en === selectedColor
         );
@@ -112,7 +124,7 @@ const Products = ({ classType, products, loading }) => {
 
     // If only color is selected, return first variant with that color
     if (selectedColor) {
-      const colorVariant = product.variants.find(variant => {
+      const colorVariant = variants.find(variant => {
         const hasColor = variant.combination.some(
           comb => comb.attributeId.name_en === "Colour" && comb.valueId.name_en === selectedColor
         );
@@ -123,7 +135,7 @@ const Products = ({ classType, products, loading }) => {
 
     // If only size is selected, return first variant with that size
     if (selectedSize) {
-      const sizeVariant = product.variants.find(variant => {
+      const sizeVariant = variants.find(variant => {
         const hasSize = variant.combination.some(
           comb => comb.attributeId.name_en === "Size" && comb.valueId.name_en === selectedSize
         );
@@ -133,7 +145,7 @@ const Products = ({ classType, products, loading }) => {
     }
 
     // If no selection, return first available variant
-    return product.variants.length > 0 ? product.variants?.[0] : null;
+    return variants.length > 0 ? variants[0] : null;
   };
 
   // Handle color selection
@@ -167,15 +179,27 @@ const Products = ({ classType, products, loading }) => {
   };
 
   const handleAddtoCart = async (product, variant = null) => {
-    const productId = product?._id || product?.productId?._id;
-    const selectedVariant = selectedVariants[productId];
+    // For wishlist items, we need to extract the correct IDs
+    const isWishlistPage = location?.pathname.startsWith("/MyWishlists");
+    
+    let productId, finalVariant, actualProduct;
 
-    // Use passed variant if available, otherwise use selected variant, otherwise use first available variant
-    let finalVariant = variant || selectedVariant?.selectedVariant;
-
-    // If no variant selected, try to get first available variant
-    if (!finalVariant && product?.variants && product.variants.length > 0) {
-      finalVariant = product.variants[0];
+    if (isWishlistPage) {
+      // For wishlist items: product has structure { productId: {...}, variant: {...} }
+      productId = product?.productId?._id;
+      finalVariant = variant || product?.variant;
+      actualProduct = product; // Keep the original product object for removal
+    } else {
+      // For regular products
+      productId = product?._id;
+      const selectedVariant = selectedVariants[productId];
+      finalVariant = variant || selectedVariant?.selectedVariant;
+      
+      // If no variant selected, try to get first available variant
+      if (!finalVariant && product?.variants && product.variants.length > 0) {
+        finalVariant = product.variants[0];
+      }
+      actualProduct = product;
     }
 
     if (!finalVariant || !finalVariant._id) {
@@ -188,21 +212,27 @@ const Products = ({ classType, products, loading }) => {
     try {
       setLoadingCartItems((prev) => ({ ...prev, [itemId]: true }));
 
-      const cartItem = location?.pathname.startsWith("/MyWishlists")
+      const cartItem = isWishlistPage
         ? {
-          productId: product?.productId?._id,
-          variantId: finalVariant._id,
-          quantity: 1
-        }
+            productId: product?.productId?._id,
+            variantId: finalVariant._id,
+            quantity: 1
+          }
         : {
-          productId: productId,
-          variantId: finalVariant._id,
-          quantity: 1
-        };
+            productId: productId,
+            variantId: finalVariant._id,
+            quantity: 1
+          };
 
       await dispatch(addCart(cartItem));
       dispatch(setScreenState("Cart"));
       dispatch(getCart());
+
+      // If on wishlist page, remove from wishlist after adding to cart
+      if (isWishlistPage) {
+        // Pass the correct product and variant objects for removal
+        await handleRemoveWishlist(actualProduct, finalVariant);
+      }
     } catch (error) {
       console.error("Add to cart error:", error);
       toast.error(error?.message || t("Something went wrong"));
@@ -236,15 +266,15 @@ const Products = ({ classType, products, loading }) => {
 
       const cartItem = location?.pathname.startsWith("/MyWishlists")
         ? {
-          productId: product?.productId?._id,
-          variantId: finalVariant._id,
-          quantity: 1
-        }
+            productId: product?.productId?._id,
+            variantId: finalVariant._id,
+            quantity: 1
+          }
         : {
-          productId: productId,
-          variantId: finalVariant._id,
-          quantity: 1
-        };
+            productId: productId,
+            variantId: finalVariant._id,
+            quantity: 1
+          };
 
       // Add to cart first
       await dispatch(addCart(cartItem));
@@ -254,10 +284,13 @@ const Products = ({ classType, products, loading }) => {
       // Then navigate to cart page
       navigate("/Cart");
       
-     
+      // If on wishlist page, remove from wishlist after adding to cart
+      if (location?.pathname.startsWith("/MyWishlists")) {
+        await handleRemoveWishlist(product, finalVariant);
+      }
     } catch (error) {
       console.error("Buy Now error:", error);
-      toast.error(error?.message || t("Som  ething went wrong"));
+      toast.error(error?.message || t("Something went wrong"));
     } finally {
       setLoadingBuyNowItems((prev) => ({ ...prev, [itemId]: false }));
     }
@@ -265,7 +298,10 @@ const Products = ({ classType, products, loading }) => {
 
   // Check if product has any variants available
   const hasAvailableVariants = (product) => {
-    return product?.variants && product.variants.length > 0;
+    // For wishlist items, check product.variant (singular)
+    // For regular products, check product.variants (plural)
+    return (product?.variant && Object.keys(product.variant).length > 0) || 
+           (product?.variants && product.variants.length > 0);
   };
 
   const getProductData = (item) => {
@@ -279,6 +315,53 @@ const Products = ({ classType, products, loading }) => {
       return { product: item, variant: item.variant };
     }
     return { product: item, variant: null };
+  };
+
+  const handleRemoveWishlist = async (product, variant) => {
+    // Handle different product structures
+    let productId, variantId;
+
+    if (location?.pathname.startsWith("/MyWishlists")) {
+      // For wishlist items: product has structure { productId: {...}, variant: {...} }
+      productId = product?.productId?._id;
+      variantId = variant?._id;
+    } else {
+      // For regular products
+      productId = product?._id;
+      variantId = variant?._id;
+    }
+
+    if (!productId || !variantId) {
+      console.error("Invalid IDs for removal:", { productId, variantId, product, variant });
+      toast.error(t("Invalid product or variant"));
+      return;
+    }
+
+    try {
+      setLoadingWishlistItems((prev) => ({ ...prev, [variantId]: true }));
+
+      setWishlistStatus((prev) => ({
+        ...prev,
+        [variantId]: false,
+      }));
+
+      await dispatch(
+        wishCart({
+          productId: productId,
+          variantId: variantId,
+        })
+      );
+
+      const payload = { page: 1, pageSize: 50 };
+      await dispatch(wishListCart({ payload }));
+
+      toast.success(t("Removed from Wishlist"));
+    } catch (error) {
+      console.error("Remove wishlist error:", error);
+      toast.error(t("Failed to remove from Wishlist"));
+    } finally {
+      setLoadingWishlistItems((prev) => ({ ...prev, [variantId]: false }));
+    }
   };
 
   const productList =
@@ -339,41 +422,6 @@ const Products = ({ classType, products, loading }) => {
     } catch (error) {
       console.error(error?.message);
       toast.error(t("Failed to update wishlist"));
-    } finally {
-      setLoadingWishlistItems((prev) => ({ ...prev, [itemId]: false }));
-    }
-  };
-
-    const handleRemoveWishlist = async (product, variant) => {
-    if (!product?._id || !variant?._id) {
-      toast.error(t("Invalid product or variant"));
-      return;
-    }
-
-    const itemId = variant._id;
-
-    try {
-      setLoadingWishlistItems((prev) => ({ ...prev, [itemId]: true }));
-
-      setWishlistStatus((prev) => ({
-        ...prev,
-        [variant._id]: false,
-      }));
-
-      await dispatch(
-        wishCart({
-          productId: product._id,
-          variantId: variant._id,
-        })
-      );
-
-      const payload = { page: 1, pageSize: 50 };
-      await dispatch(wishListCart({ payload }));
-
-      toast.success(t("Removed from Wishlist"));
-    } catch (error) {
-      console.error("Remove wishlist error:", error);
-      toast.error(t("Failed to remove from Wishlist"));
     } finally {
       setLoadingWishlistItems((prev) => ({ ...prev, [itemId]: false }));
     }
@@ -453,7 +501,7 @@ const Products = ({ classType, products, loading }) => {
                         <img
                           src={"/assets/img/deletebtn.png"}
                           alt={t("Remove from wishlist")}
-                          onClick={() => handleRemoveWishlist(product, variant)}
+                          onClick={() => handleRemoveWishlist(item, variant)}
                           style={{ cursor: "pointer" }}
                         />
                       )}
@@ -477,7 +525,6 @@ const Products = ({ classType, products, loading }) => {
                     </a>
                   )}
                 </div>
-
 
                 <div className="productcommandetails">
                   <div className="colorboxes d-flex align-items-center mb-2">
@@ -554,37 +601,29 @@ const Products = ({ classType, products, loading }) => {
                     )}
                   </div>
 
-          <button
-  className="addtocart"
-  onClick={
-    location?.pathname.startsWith("/MyWishlists")
-      ? () => handleAddtoCart(item, variant)
-      : () => setSelectedProduct(item)
-  }
-  {...(!location?.pathname.startsWith("/MyWishlists") && {
-    "data-bs-toggle": "modal",
-    "data-bs-target": `#addtocard-${productId}`,
-  })}
-  // disabled={
-  //   !hasVariants ||
-  //   variant?.isAddedInCart ||
-  //   isLoading ||
-  //   isAddingToCart
-  // }
->
-  {isAddingToCart ? (
-    <SmallLoader />
-  ) : (
-    <>
-      <img src="/assets/img/bag.png" alt="bag" />{" "}
-      {variant?.isAddedInCart
-        ? t("ADDED TO CART")
-        : t("ADD TO CART")}
-    </>
-  )}
-</button>
-
-
+                  <button
+                    className="addtocart"
+                    onClick={
+                      location?.pathname.startsWith("/MyWishlists")
+                        ? () => handleAddtoCart(item, variant)
+                        : () => setSelectedProduct(item)
+                    }
+                    {...(!location?.pathname.startsWith("/MyWishlists") && {
+                      "data-bs-toggle": "modal",
+                      "data-bs-target": `#addtocard-${productId}`,
+                    })}
+                  >
+                    {isAddingToCart ? (
+                      <SmallLoader />
+                    ) : (
+                      <>
+                        <img src="/assets/img/bag.png" alt="bag" />{" "}
+                        {variant?.isAddedInCart
+                          ? t("ADDED TO CART")
+                          : t("ADD TO CART")}
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -701,7 +740,7 @@ const Products = ({ classType, products, loading }) => {
                                 onClick={() => handleAddtoCart(item)}
                                 className="authbtns1"
                                 data-bs-dismiss="modal"
-                                disabled={!hasVariants || loadingCartItems[selectedVariant.selectedVariant?._id] || loadingCartItems[item.variants[0]?._id]}
+                                // disabled={!hasVariants || loadingCartItems[selectedVariant.selectedVariant?._id] || loadingCartItems[item.variants[0]?._id]}
                               >
                                 {loadingCartItems[selectedVariant.selectedVariant?._id] || loadingCartItems[item.variants?.[0]?._id] ? (
                                   <SmallLoader />

@@ -3336,9 +3336,9 @@ right: 12px;
     .filterdropdown button{
         width: 100%;
     }
-    .orderdetailsmain{
+    /* .orderdetailsmain{
         flex-wrap: wrap;
-    }
+    } */
     .orderdetailsright {
         width: 100%;
         margin-top: 12px;
