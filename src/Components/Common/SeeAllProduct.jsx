@@ -11,10 +11,32 @@ const BASE_URL = process.env.REACT_APP_BASE_URL || "";
 const SeeAllProduct = () => {
   const { name } = useParams();
   const location = useLocation();
-  console.log(location?.pathname)
-  const [designerData, setDesignerData] = useState(location?.state?.desginerData || null);
-  const [selectedSort, setSelectedSort] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
+  
+  // Get designerData from location.state or sessionStorage with proper error handling
+  const [designerData, setDesignerData] = useState(() => {
+    // First try to get from location state (when navigating)
+    if (location?.state?.desginerData) {
+      try {
+        sessionStorage.setItem('designerData', JSON.stringify(location.state.desginerData));
+        return location.state.desginerData;
+      } catch (error) {
+        console.error("Error saving to sessionStorage:", error);
+        return location.state.desginerData;
+      }
+    }
+    
+    // If no location state (after refresh), try to get from sessionStorage
+    try {
+      const storedData = sessionStorage.getItem('designerData');
+      return storedData ? JSON.parse(storedData) : null;
+    } catch (error) {
+      console.error("Error reading from sessionStorage:", error);
+      return null;
+    }
+  });
+
+  const [selectedSort, setSelectedSort] = useState("");
   const [products, setNewProducts] = useState([]);
   const [attributesData, setAttributesData] = useState([]);
   const [attributeValues, setAttributeValues] = useState({});
@@ -23,6 +45,17 @@ const SeeAllProduct = () => {
   const [expandedFilters, setExpandedFilters] = useState({});
   const [showFilterModal, setShowFilterModal] = useState(false);
   const isMobile = window.innerWidth <= 768;
+
+  // Clear storage when component unmounts
+  useEffect(() => {
+    return () => {
+      try {
+        sessionStorage.removeItem('designerData');
+      } catch (error) {
+        console.error("Error clearing sessionStorage:", error);
+      }
+    };
+  }, []);
 
   // Get category name from pathname and find category ID
   const getCategoryInfo = () => {
@@ -41,7 +74,7 @@ const SeeAllProduct = () => {
       };
       
       const displayName = categoryMap[categorySlug] || 
-                         categorySlug.charAt(0).toUpperCase() + categorySlug.slice(1);
+                         categorySlug?.charAt(0)?.toUpperCase() + categorySlug?.slice(1) || "Category";
       
       return {
         displayName,
@@ -50,10 +83,21 @@ const SeeAllProduct = () => {
       };
     }
     
+    // If it's a designer page and we have designer data
+    if (designerData) {
+      return {
+        displayName: designerData.name || name || "Designer Products",
+        slug: null,
+        isCategoryPage: false,
+        isDesignerPage: true
+      };
+    }
+    
     return {
       displayName: name || "All Products",
       slug: null,
-      isCategoryPage: false
+      isCategoryPage: false,
+      isDesignerPage: false
     };
   };
 
@@ -64,7 +108,7 @@ const SeeAllProduct = () => {
     if (!categoryInfo.slug || !attributeValues.Category) return null;
     
     const category = attributeValues.Category.find(
-      cat => cat.name_en.toLowerCase() === categoryInfo.displayName.toLowerCase()
+      cat => cat.name_en?.toLowerCase() === categoryInfo.displayName?.toLowerCase()
     );
     
     return category?._id || null;
@@ -72,7 +116,6 @@ const SeeAllProduct = () => {
 
   const categoryId = getCategoryId();
 
-console.log(selectedSort)
   const SORT_BY_OPTIONS = [
     { id: 1, name: "New Arrivals" },
     { id: 2, name: "Name (A-Z)" },
@@ -129,26 +172,27 @@ console.log(selectedSort)
     }
   }, [attributesData]);
 
-  useEffect(() => {
-    const newParams = new URLSearchParams();
-    const filtersByAttr = {};
+useEffect(() => {
+  const newParams = new URLSearchParams();
+  const filtersByAttr = {};
 
-    selectedFilters.forEach((filter) => {
-      if (!filtersByAttr[filter.attributeId]) filtersByAttr[filter.attributeId] = [];
-      filtersByAttr[filter.attributeId].push(filter.valueId);
-    });
+  selectedFilters.forEach((filter) => {
+    if (!filtersByAttr[filter.attributeId]) filtersByAttr[filter.attributeId] = [];
+    filtersByAttr[filter.attributeId].push(filter.valueId);
+  });
 
-    Object.entries(filtersByAttr).forEach(([id, values]) => {
-      newParams.set(`filter_${id}`, values.join(","));
-    });
+  Object.entries(filtersByAttr).forEach(([id, values]) => {
+    newParams.set(`filter_${id}`, values.join(","));
+  });
 
-    setSearchParams(newParams);
-  }, [selectedFilters, setSearchParams]);
-
+  // If no filters are selected, clear the search params entirely
+  if (selectedFilters.length === 0) {
+    setSearchParams({}, { replace: true });
+  } else {
+    setSearchParams(newParams, { replace: true });
+  }
+}, [selectedFilters, setSearchParams]);
   const handleFilterChange = (attributeId, valueId, isChecked) => {
-    // REMOVED the restriction that prevents unchecking the current category
-    // Users should be able to uncheck any filter, including the current category
-    
     setSelectedFilters((prev) =>
       isChecked
         ? [...prev, { attributeId, valueId }]
@@ -255,6 +299,9 @@ console.log(selectedSort)
                   : "/images/default-cover.jpg"
               }
               alt="Cover"
+              onError={(e) => {
+                e.target.src = "/images/default-cover.jpg";
+              }}
             />
           </div>
           <div className="designerlogo">
@@ -266,6 +313,9 @@ console.log(selectedSort)
               }
               alt="Logo"
               style={{ borderRadius: "50%" }}
+              onError={(e) => {
+                e.target.src = "/images/default-logo.png";
+              }}
             />
           </div>
         </div>
@@ -283,6 +333,7 @@ console.log(selectedSort)
                       <h2>{categoryInfo.displayName}</h2>
                       <span>{products?.length || 0} Items</span>
                     </div>
+                    {/* Optional: Uncomment if you want to show filter controls */}
                     {/* <div>
                       {selectedFilters.length > 0 && (
                         <>
@@ -414,7 +465,12 @@ console.log(selectedSort)
           <div className="mobile-filter-content">
             <div className="mobile-filter-header d-flex justify-content-between align-items-center mb-3">
               <h5>Filters</h5>
-              <button className="btn-close position-relative" style={{top:'0px'}} onClick={() => setShowFilterModal(false)}></button>
+              <button 
+                className="btn-close position-relative" 
+                style={{top:'0px'}} 
+                onClick={() => setShowFilterModal(false)}
+                aria-label="Close"
+              ></button>
             </div>
           
             <div className="mobile-filter-body">
@@ -431,9 +487,6 @@ console.log(selectedSort)
                         }
                       />{" "}
                       {val?.name_en || val?.value}
-                      {categoryInfo.isCategoryPage && attr._id === "Category" && val._id === categoryId && (
-                        <span className="text-primary"> (Current)</span>
-                      )}
                     </label>
                   ))}
                 </div>

@@ -21,14 +21,8 @@ export default function PromotionalBanner({ bannerData, loading }) {
         Swal.fire({
             html: `
             <div style="text-align: center; padding: 0;">
-              <div style="background: #000000ff; padding: 25px; margin: -20px -20px 20px -20px; border-radius: 15px 15px 0 0;">
+              <div style=" border-radius: 15px 15px 0 0;">
               
-                <h1 style="color: white; font-size: 32px; font-weight: 800; margin: 10px 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">
-                  ${banner.title_en || 'MEGA SALE EVENT'}
-                </h1>
-                <p style="color: rgba(255,255,255,0.95); font-size: 18px; margin: 10px 0 0 0;">
-                  ${banner.description_en || 'Up to 70% OFF on All Products'}
-                </p>
               </div>
 
               <img src="${banner.image}" 
