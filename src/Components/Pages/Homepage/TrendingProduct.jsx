@@ -48,7 +48,7 @@ const TrendingProduct = ({ products, loading }) => {
           </div>
           <div className="col-md-12">
             <div className="row">
-              <div className="col-lg-7">
+              <div className="col-lg-12">
                 <div className="row">
                 <Products products={products} loading={loading} classType={"col-large"}/>
                 </div>

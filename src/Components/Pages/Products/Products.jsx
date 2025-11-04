@@ -483,7 +483,7 @@ const Products = ({ classType, products, loading }) => {
                 classType === "col-medium"
                   ? "col-auto py-3"
                   : classType === "col-large"
-                    ? "col-lg-4 col-md-4 mb-md-0 mb-4"
+                    ? "col-lg-2 col-md-4 mb-md-0 mb-4"
                     : classType === "col-small"
                       ? "col-lg-3 col-md-4 mb-4"
                       : ""

@@ -89,7 +89,7 @@ const ProductDetails = () => {
 
   const [productData, setProductData] = useState(null); // normalized product object
   const [products, setNewProducts] = useState([]);
-  const [similar,setSimilar] = useState([])
+  const [similar, setSimilar] = useState([])
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -213,7 +213,7 @@ const ProductDetails = () => {
   }, [id]);
 
   const getRecommended = useCallback(async () => {
-    const payload = { page: 1, pageSize: 100,productId:id };
+    const payload = { page: 1, pageSize: 100, productId: id };
     try {
       setLoading(true);
       setError(null);
@@ -231,8 +231,8 @@ const ProductDetails = () => {
     }
   }, []);
 
-   const getSimilar = useCallback(async () => {
-    const payload = { page: 1, pageSize: 100,productId:id };
+  const getSimilar = useCallback(async () => {
+    const payload = { page: 1, pageSize: 100, productId: id };
     try {
       setLoading(true);
       setError(null);
@@ -253,7 +253,7 @@ const ProductDetails = () => {
   useEffect(() => {
     getRecommended();
     getSimilar()
-  }, [getRecommended,getSimilar]);
+  }, [getRecommended, getSimilar]);
 
   // derive list of color options (either attribute or variants combinations)
   const colorOptions = useMemo(() => {
@@ -601,7 +601,7 @@ const ProductDetails = () => {
                             src={image.url}
                             alt={t("Thumbnail") + ` ${index + 1}`}
                             onClick={() => setMainImage(image.url)}
-                            style={{ cursor: "pointer",width:'151px',height:'151px' }}
+                            style={{ cursor: "pointer", width: '151px', height: '151px' }}
                           />
                         </div>
                       ))}
@@ -635,12 +635,12 @@ const ProductDetails = () => {
                               </span>
                               {
                                 currentVariant.discountPercentage && (
- <span className="discount-percentage text-success ms-2">
-                                ({Math.round(currentVariant.discountPercentage || 0)}% {t("OFF")})
-                              </span>
+                                  <span className="discount-percentage text-success ms-2">
+                                    ({Math.round(currentVariant.discountPercentage || 0)}% {t("OFF")})
+                                  </span>
                                 )
                               }
-                             
+
                             </>
                           ) : (
                             formatPrice(currentVariant?.price || productData?.price || 0)
@@ -648,35 +648,35 @@ const ProductDetails = () => {
                         </div>
                       </div>
                       <div className="col-auto">
-                        <a   onClick={async () => {
-    try {
-      // Build product-specific URL safely
-      const productUrl = `${window.location.origin}`;
-console.log(productUrl)
-      if (navigator.share) {
-        await navigator.share({
-          title: productData?.name_en || 'Product',
-          text: productData?.description_en || '',
-          url: productUrl,
-        });
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(productUrl);
-        toast.success('Link copied to clipboard!');
-      } else {
-        // Fallback method for older browsers
-        const textArea = document.createElement('textarea');
-        textArea.value = productUrl;
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textArea);
-        toast.success('Link copied to clipboard!');
-      }
-    } catch (err) {
-      console.error('Share error:', err);
-      toast.error('Unable to share link. Please copy manually.');
-    }
-  }} style={{ cursor: "pointer" }}>
+                        <a onClick={async () => {
+                          try {
+                            // Build product-specific URL safely
+                            const productUrl = `${window.location.origin}`;
+                            console.log(productUrl)
+                            if (navigator.share) {
+                              await navigator.share({
+                                title: productData?.name_en || 'Product',
+                                text: productData?.description_en || '',
+                                url: productUrl,
+                              });
+                            } else if (navigator.clipboard) {
+                              await navigator.clipboard.writeText(productUrl);
+                              toast.success('Link copied to clipboard!');
+                            } else {
+                              // Fallback method for older browsers
+                              const textArea = document.createElement('textarea');
+                              textArea.value = productUrl;
+                              document.body.appendChild(textArea);
+                              textArea.select();
+                              document.execCommand('copy');
+                              document.body.removeChild(textArea);
+                              toast.success('Link copied to clipboard!');
+                            }
+                          } catch (err) {
+                            console.error('Share error:', err);
+                            toast.error('Unable to share link. Please copy manually.');
+                          }
+                        }} style={{ cursor: "pointer" }}>
                           <img src="/assets/img/upload.png" alt={t("Share")} />
                         </a>
                       </div>
@@ -738,17 +738,21 @@ console.log(productUrl)
                           {/* Size Selection */}
                           <div className="col-md-12 mb-3">
                             <div className="row">
-                              <div className="col-md-12 mb-2 d-flex align-items-center justify-content-between">
-                                <div className="cartoptionhead">{t("Select Size")}</div>
-                                <a
-                                  className="sizeguide"
-                                  href="#!"
-                                  data-bs-toggle="modal"
-                                  data-bs-target="#sizeguide"
-                                >
-                                  {t("Size Guide")}
-                                </a>
-                              </div>
+                              {
+                                productData?.sizeChart && (
+                                  <div className="col-md-12 mb-2 d-flex align-items-center justify-content-between">
+                                    <div className="cartoptionhead">{t("Select Size")}</div>
+                                    <a
+                                      className="sizeguide"
+                                      href="#!"
+                                      data-bs-toggle="modal"
+                                      data-bs-target="#sizeguide"
+                                    >
+                                      {t("Size Guide")}
+                                    </a>
+                                  </div>
+                                )
+                              }
                               <div className="col-md-12">
                                 <div className="row flex-nowrap px-2" style={{ overflowX: "auto" }}>
                                   {getAvailableSizes().map((size) => (
@@ -902,38 +906,13 @@ console.log(productUrl)
             <div className="modal-body position-relative">
               <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label={t("Close")} />
               <div className="row pt-3">
-                <div className="col-md-6">
-                  <div className="tryontable">
-                    <div className="table-responsive">
-                      <table className="table">
-                        <thead>
-                          <tr>
-                            <th>{t("STANDARD")}</th>
-                            <th>{t("US SIZE")}</th>
-                            <th>{t("EU SIZE")}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr><td>XXS</td><td>4</td><td>34</td></tr>
-                          <tr><td>XS</td><td>6</td><td>36</td></tr>
-                          <tr><td>S</td><td>8</td><td>38</td></tr>
-                          <tr><td>M</td><td>10</td><td>40</td></tr>
-                          <tr><td>L</td><td>12</td><td>42</td></tr>
-                          <tr><td>XL</td><td>14</td><td>44</td></tr>
-                          <tr><td>XXL</td><td>16</td><td>46</td></tr>
-                          <tr><td>3XL</td><td>18</td><td>48</td></tr>
-                          <tr><td>4XL</td><td>16</td><td>46</td></tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
+
+                <div className="col-md-12">
+                  <div className="tryonimg"><img src={productData?.sizeChart} alt="" /></div>
                 </div>
-                <div className="col-md-6">
-                  <div className="tryonimg"><img src="/assets/img/tryonimg.png" alt="" /></div>
-                </div>
-                <div className="col-md-12 mb-2 text-center">
+                {/* <div className="col-md-12 mb-2 text-center">
                   <div className="noteee">*{t("Please note the measurements may vary according to different brands and style.")}</div>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>

@@ -1696,13 +1696,14 @@ right: 12px;
 }
 .producthumbnail {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    /* align-items: center;
+    justify-content: space-between; */
 }
 .thumbnailbox img {
     object-fit: cover;
     height: 100%;
     width: 100%;
+    border: 2px solid rgb(214 218 223);
 }
 .sku {
     font-weight: 500;

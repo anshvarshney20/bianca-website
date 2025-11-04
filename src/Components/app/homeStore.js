@@ -49,17 +49,17 @@ const useHomeStore = create((set, get) => ({
         callMiddleWare({
           method: "PATCH",
           endpoint: "products/getRecomendedProducts",
-          data: { page: 1, pageSize: 5 },
+          data: { page: 1, pageSize: 10 },
         }),
         callMiddleWare({
           method: "PATCH",
           endpoint: "products/getBestSellingProducts",
-          data: { page: 1, pageSize: 3 },
+          data: { page: 1, pageSize: 10 },
         }),
         callMiddleWare({
           method: "PATCH",
           endpoint: "products/getTrendingProducts",
-          data: { page: 1, pageSize: 3 },
+          data: { page: 1, pageSize: 10 },
         }),
         callMiddleWare({
           method: "PATCH",

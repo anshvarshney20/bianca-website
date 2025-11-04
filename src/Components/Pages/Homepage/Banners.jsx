@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { t } from "i18next";
 
 const Banners = ({ bannerData, loading }) => {
+  console.log(bannerData)
   // Improved slider settings for smoother scrolling
   const settings = {
     dots: true,
@@ -63,16 +64,23 @@ const Banners = ({ bannerData, loading }) => {
   const nonPromotionalBanners = bannerData.filter(
     (banner) => banner.isPromotional === false || !banner.isPromotional
   );
+  console.log(nonPromotionalBanners)
 
   return (
     <div className="banner-slider-container">
       <Slider {...settings}>
-        {nonPromotionalBanners.map((banner) => (
+        {nonPromotionalBanners.map((banner) =>
+      
+        {
+            console.log(banner?.image)
+          return(
+            (
           <div
             key={banner?._id || Math.random()}
             className="banner-slide"
           >
             <div
+               to={`/Product/${banner.productId}`}
               className="bannersection"
               style={{
                 backgroundImage: `url(${banner?.image})`,
@@ -82,7 +90,7 @@ const Banners = ({ bannerData, loading }) => {
                 <div className="row justify-content-end">
                   <div className="col-md-6">
                     <div className="bannercontent text-center">
-                      <h1 className='text-white'>
+                      {/* <h1 className='text-white'>
                         {banner?.title_en?.length > 30
                           ? banner?.title_en.slice(0, 30) + "..."
                           : banner?.title_en}
@@ -92,10 +100,10 @@ const Banners = ({ bannerData, loading }) => {
                         {banner?.description_en?.length > 60
                           ? banner?.description_en.slice(0, 60) + "..."
                           : banner?.description_en}
-                      </h2>
+                      </h2> */}
 
                       {/* Only make the CTA button clickable, not the entire banner */}
-                      {banner?.productId && (
+                      {/* {banner?.productId && (
                         <Link 
                           to={`/Product/${banner.productId}`}
                           className="banner-cta-btn"
@@ -103,14 +111,16 @@ const Banners = ({ bannerData, loading }) => {
                         >
                           {t('Shop Now')}
                         </Link>
-                      )}
+                      )} */}
                     </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        ))}
+        )
+          )
+        })}
       </Slider>
     </div>
   );
