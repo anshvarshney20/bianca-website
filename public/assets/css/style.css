@@ -1659,7 +1659,7 @@ right: 12px;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    height: 777px;
+    /* height: 777px; */
     margin-bottom: 2px;
     position: relative;
 }

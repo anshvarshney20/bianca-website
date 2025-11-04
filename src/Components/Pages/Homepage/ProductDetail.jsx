@@ -359,8 +359,9 @@ const ProductDetail = () => {
 
     const product = productDetails.productId;
     const images = product?.images || [];
-    const mainImage = images[selectedImageIndex] || { url: "/assets/img/productmainimg.jpg" };
-
+    console.log(productDetails?.variants?.[0]?.images?.[0]?.url)
+    const mainImage = productDetails?.productId?.variants?.[0]?.images?.[0]?.url;
+console.log()
     return (
         <div className="productdetailspage pt-lg-4 pb-lg-5">
             <div className="container">
@@ -370,7 +371,7 @@ const ProductDetail = () => {
                             <div className="productmainimg">
                                 <img
                                     id="mainProductImage"
-                                    src={mainImage.url}
+                                    src={mainImage}
                                     alt={product?.name_en || "Product Image"}
                                     style={{ width: '100%', height: '717px', objectFit: 'cover' }}
                                 />
