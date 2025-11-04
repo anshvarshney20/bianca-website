@@ -10,6 +10,7 @@ import "react-loading-skeleton/dist/skeleton.css";
 import { useDispatch } from "react-redux";
 import { setOrderDetails } from "../../app/serviceSlices/commonSlice";
 import { t } from "i18next";
+import moment from "moment/moment";
 
 const OrderDetails = () => {
   const { productId, orderId } = useParams();
@@ -234,10 +235,12 @@ const OrderDetails = () => {
                         </div>
                         <div className="paymenthod">
                           Date:{" "}
-                          {new Date(transaction?.createdAt).toLocaleString()}
+                         {moment(transaction?.createdAt).format('MMM Do YYYY, hh:mm A')}
+                          {/* {new Date(transaction?.createdAt).toLocaleString()} */}
                         </div>
                       </div>
                     </div>
+
                   </div>
                 </div>
               </div>

@@ -648,7 +648,35 @@ const ProductDetails = () => {
                         </div>
                       </div>
                       <div className="col-auto">
-                        <a onClick={handleShare} style={{ cursor: "pointer" }}>
+                        <a   onClick={async () => {
+    try {
+      // Build product-specific URL safely
+      const productUrl = `${window.location.origin}`;
+console.log(productUrl)
+      if (navigator.share) {
+        await navigator.share({
+          title: productData?.name_en || 'Product',
+          text: productData?.description_en || '',
+          url: productUrl,
+        });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(productUrl);
+        toast.success('Link copied to clipboard!');
+      } else {
+        // Fallback method for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = productUrl;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        toast.success('Link copied to clipboard!');
+      }
+    } catch (err) {
+      console.error('Share error:', err);
+      toast.error('Unable to share link. Please copy manually.');
+    }
+  }} style={{ cursor: "pointer" }}>
                           <img src="/assets/img/upload.png" alt={t("Share")} />
                         </a>
                       </div>

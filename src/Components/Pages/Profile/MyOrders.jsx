@@ -90,7 +90,7 @@ const MyOrders = () => {
       return {
         status: order?.statusMessage,
         class: "order_2",
-        icon: "returned.png",
+        icon: "ordericon.png",
         text: `on ${formatDate(order.updatedAt)}`,
       };
     } else if (hasPendingCancellation) {

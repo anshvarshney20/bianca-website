@@ -386,9 +386,6 @@ console.log(selectedSort)
                                   />
                                   <span className="checkmark" />
                                   {val?.name_en || val?.value}
-                                  {categoryInfo.isCategoryPage && attr._id === "Category" && val._id === categoryId && (
-                                    <span className="text-primary ms-1">(Current)</span>
-                                  )}
                                 </label>
                               </div>
                             ))}
