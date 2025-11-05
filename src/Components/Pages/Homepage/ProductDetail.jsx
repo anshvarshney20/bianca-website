@@ -363,7 +363,8 @@ const ProductDetail = () => {
     const mainImage = productDetails?.productId?.variants?.[0]?.images?.[0]?.url;
 console.log()
     return (
-        <div className="productdetailspage pt-lg-4 pb-lg-5">
+       mainImage && (
+         <div className="productdetailspage pt-lg-4 pb-lg-5">
             <div className="container">
                 <div className="row">
                     <div className="col-md-6 colleft">
@@ -934,6 +935,7 @@ console.log(productUrl)
                     }
                 `}</style>
         </div>
+       )
     )
 }
 

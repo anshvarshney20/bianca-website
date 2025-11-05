@@ -877,7 +877,7 @@ const ProductDetails = () => {
             </div>
             <div className="col-md-12">
               <div className="row">
-                <Products products={products} loading={loading} classType={"col-small"} />
+                <Products products={products} loading={loading} classType={"col-medium"} />
               </div>
             </div>
           </div>
@@ -892,7 +892,7 @@ const ProductDetails = () => {
             </div>
             <div className="col-md-12">
               <div className="row">
-                <Products products={similar} loading={loading} classType={"col-small"} />
+                <Products products={similar} loading={loading} classType={"col-medium"} />
               </div>
             </div>
           </div>
