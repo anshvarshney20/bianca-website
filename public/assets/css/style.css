@@ -2924,7 +2924,7 @@ right: 12px;
 }
 @media (max-width:767px) {
     .bannersection {
-        height: 450px;
+        height: 160px;
         background-position: -220px;
     }
     .bannercontent {

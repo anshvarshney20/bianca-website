@@ -757,7 +757,18 @@ textarea::-webkit-scrollbar {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  min-height: 400px;
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  transition: transform 0.3s ease;
+}
+
+.bannersectionMobile {
+  position: relative;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height: 160px;
   display: flex;
   align-items: center;
   transition: transform 0.3s ease;
