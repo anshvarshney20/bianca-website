@@ -87,7 +87,8 @@ const Chatbot = () => {
     Tutti: "#A2D5C6",
     Vinous: "#9E1B32",
   };
-
+const country = localStorage.getItem('country')
+console.log(country)
   const messagesEndRef = useRef(null);
   const chatMessagesRef = useRef(null);
 
@@ -414,6 +415,7 @@ const Chatbot = () => {
       const payload = {
         chatId: profile || isChatId,
         message: message,
+        country:country
         // sentBy: "User"
       };
 
@@ -492,7 +494,7 @@ const Chatbot = () => {
     // Get message history when component mounts or profile changes
     if (profile) {
       console.log('Getting message list for profile:', profile);
-      socket.emit('getMessageList', { chatId: profile });
+      socket.emit('getMessageList', { chatId: profile,country:country });
     }
 
     // Cleanup function

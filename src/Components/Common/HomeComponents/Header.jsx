@@ -47,6 +47,7 @@ const Header = () => {
           country: countryName, // ✅ Pass full country name
         }
       });
+      localStorage.setItem("country",countryName)
 
       if (response?.data?.success) {
         console.log('Timezone updated successfully:', { timezone, countryName });
