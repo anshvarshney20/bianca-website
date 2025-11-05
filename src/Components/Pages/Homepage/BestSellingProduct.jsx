@@ -25,15 +25,7 @@ const BestSellingProduct = ({ products, loading }) => {
           </div>
           <div className="col-md-12">
             <div className="row">
-              {/* <div className="col-lg-5 mb-lg-0 mb-md-4 mb-4">
-                <div className="bestselleingbox">
-                  <img src="assets/img/bestselleing.png" alt="Bestsellers" />
-                  <div className="bestselleingtext">
-                    <span>Bestsellers</span>
-                    <h3>Extra 15% Off</h3>
-                  </div>
-                </div>
-              </div> */}
+            
               <div className="col-lg-12">
                 <div className="row">
               <Products products={products} loading={loading} classType={"col-large"}/>

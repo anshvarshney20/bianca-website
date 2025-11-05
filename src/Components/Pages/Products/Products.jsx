@@ -478,18 +478,18 @@ const Products = ({ classType, products, loading }) => {
           const hasVariants = hasAvailableVariants(item);
 
           return (
-            <div
-              className={
-                classType === "col-medium"
-                  ? "col-auto py-3"
-                  : classType === "col-large"
-                    ? "col-lg-2 col-md-4 mb-md-0 mb-4"
-                    : classType === "col-small"
-                      ? "col-lg-3 col-md-4 mb-4"
-                      : ""
-              }
-              key={productId}
-            >
+        <div
+  className={
+    classType === "col-medium"
+      ? "col-6 col-sm-4 col-md-3 col-lg-2 py-3"
+      : classType === "col-large"
+        ? "col-6 col-sm-4 col-md-3 col-lg-2 mb-4" // This gives 6 cards on lg screens (12/2=6)
+        : classType === "col-small"
+          ? "col-6 col-md-4 col-lg-3 mb-4"
+          : "col-6 col-md-4 col-lg-2 mb-4"
+  }
+  key={productId}
+>
               <div className="productcomman">
                  <div className="productcommanimg mb-2">
                   <img src={imageUrl} alt={product?.name_en || item?.name_en} />

@@ -44,22 +44,22 @@ const useHomeStore = create((set, get) => ({
         callMiddleWare({
           method: "PATCH",
           endpoint: "products/getNewProducts",
-          data: { page: 1, pageSize: 10 },
+          data: { page: 1, pageSize: 6 },
         }),
         callMiddleWare({
           method: "PATCH",
           endpoint: "products/getRecomendedProducts",
-          data: { page: 1, pageSize: 10 },
+          data: { page: 1, pageSize: 5 },
         }),
         callMiddleWare({
           method: "PATCH",
           endpoint: "products/getBestSellingProducts",
-          data: { page: 1, pageSize: 10 },
+          data: { page: 1, pageSize: 6 },
         }),
         callMiddleWare({
           method: "PATCH",
           endpoint: "products/getTrendingProducts",
-          data: { page: 1, pageSize: 10 },
+          data: { page: 1, pageSize: 6 },
         }),
         callMiddleWare({
           method: "PATCH",
@@ -70,7 +70,7 @@ const useHomeStore = create((set, get) => ({
             bannerType: "Hero",
             categoryId: "",
             page: 1,
-            pageSize: 10,
+            pageSize: 6,
           },
         }),
         callMiddleWare({
