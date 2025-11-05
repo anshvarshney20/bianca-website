@@ -216,12 +216,16 @@
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
+  white-space: break-spaces;
+  overflow: hidden;
+  word-wrap: break-word;
 }
 
 .message.user .message-content {
   background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
   color: #000;
   font-weight: 500;
+  word-wrap: break-word;
 }
 
 .mini-avatar {
@@ -693,6 +697,7 @@ boostprofilebox::after {
 textarea::-webkit-scrollbar {
   display: none;
 }
+
 .small-loader {
   display: flex;
   justify-content: center;
@@ -715,17 +720,24 @@ textarea::-webkit-scrollbar {
   width: 14px;
   height: 14px;
   border: 2px solid #f3f3f3;
-  border-top: 2px solid #000000; /* Red color for delete operations */
+  border-top: 2px solid #000000;
+  /* Red color for delete operations */
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* Ensure the button maintains its height during loading */
 .addtocart {
-  min-height: 40px; /* Adjust based on your button height */
+  min-height: 40px;
+  /* Adjust based on your button height */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -804,7 +816,7 @@ textarea::-webkit-scrollbar {
   pointer-events: none;
 }
 
-.slick-slide > div {
+.slick-slide>div {
   pointer-events: auto;
 }
 
@@ -841,6 +853,7 @@ textarea::-webkit-scrollbar {
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
@@ -850,9 +863,11 @@ textarea::-webkit-scrollbar {
   0% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.7;
   }
+
   100% {
     opacity: 1;
   }
@@ -926,12 +941,12 @@ textarea::-webkit-scrollbar {
   transition: all 0.3s ease;
 }
 
-.custom-checkbox input[type="checkbox"]:checked + .checkmark {
+.custom-checkbox input[type="checkbox"]:checked+.checkmark {
   background-color: #007bff;
   border-color: #007bff;
 }
 
-.custom-checkbox input[type="checkbox"]:checked + .checkmark::after {
+.custom-checkbox input[type="checkbox"]:checked+.checkmark::after {
   content: '';
   position: absolute;
   left: 4px;
@@ -960,11 +975,14 @@ textarea::-webkit-scrollbar {
   height: auto;
   border-radius: 10px;
 }
+
 @media (max-width: 1199px) {
-    .containers {
-        max-width: 40%;
-    }
+  .containers {
+    max-width: 40%;
+  }
 }
+
 body::-webkit-scrollbar {
-  display: none; /* Hides the scrollbar */
+  display: none;
+  /* Hides the scrollbar */
 }
