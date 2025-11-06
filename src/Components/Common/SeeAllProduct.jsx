@@ -1,74 +1,84 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useMemo } from "react";
 import Header from "./HomeComponents/Header";
 import Footer from "./HomeComponents/Footer";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { callMiddleWare } from "../httpServices/webHttpServices";
 import Products from "../Pages/Products/Products";
-import { t } from "i18next";
 
-const BASE_URL = process.env.REACT_APP_BASE_URL || "";
+// Skeleton Components
+const FilterSkeleton = () => (
+  <div className="filterpart">
+    {[1, 2, 3, 4].map((i) => (
+      <div key={i} className="filterbox mb-3">
+        <div className="fiterboxhead skeleton-loader" style={{ height: '40px', marginBottom: '10px' }} />
+        <div className="filterboxinner">
+          {[1, 2, 3].map((j) => (
+            <div key={j} className="skeleton-loader mb-2" style={{ height: '20px', width: '80%' }} />
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+const DesignerBannerSkeleton = () => (
+  <div className="designerbanner">
+    <div className="designerimg skeleton-loader" style={{ height: '300px' }} />
+    <div className="designerlogo">
+      <div className="skeleton-loader" style={{ width: '120px', height: '120px', borderRadius: '50%' }} />
+    </div>
+  </div>
+);
+
+// Constants
+const SORT_BY_OPTIONS = [
+  { id: 1, name: "New Arrivals" },
+  { id: 2, name: "Name (A-Z)" },
+  { id: 3, name: "Name (Z-A)" },
+  { id: 4, name: "Price: Low to High" },
+  { id: 5, name: "Price: High to Low" },
+];
 
 const SeeAllProduct = () => {
   const { id } = useParams();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   
-  const [designerData, setDesignerData] = useState(() => {
-    if (location?.state?.desginerData) {
-      try {
-        sessionStorage.setItem('designerData', JSON.stringify(location.state.desginerData));
-        return location.state.desginerData;
-      } catch (error) {
-        console.error("Error saving to sessionStorage:", error);
-        return location.state.desginerData;
-      }
-    }
-
-    try {
-      const storedData = sessionStorage.getItem('designerData');
-      return storedData ? JSON.parse(storedData) : null;
-    } catch (error) {
-      console.error("Error reading from sessionStorage:", error);
-      return null;
-    }
-  });
-
+  // State management
   const [selectedSort, setSelectedSort] = useState("");
-  const [products, setNewProducts] = useState([]);
+  const [products, setProducts] = useState([]);
   const [attributesData, setAttributesData] = useState([]);
   const [attributeValues, setAttributeValues] = useState({});
   const [loading, setLoading] = useState(false);
+  const [filtersLoading, setFiltersLoading] = useState(true);
+  const [designerLoading, setDesignerLoading] = useState(false);
   const [error, setError] = useState(null);
   const [expandedFilters, setExpandedFilters] = useState({});
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [categoryName, setCategoryName] = useState("Category");
+  const [designerName, setDesignerName] = useState("Designer");
+  const [designerData, setDesignerData] = useState(null);
+  
   const isMobile = window.innerWidth <= 768;
+  const pathname = location?.pathname || "";
+  const isDesignerPage = pathname.startsWith('/Designer/');
+  const isCategoryPage = pathname.startsWith('/category/');
 
-  useEffect(() => {
-    return () => {
-      try {
-        sessionStorage.removeItem('designerData');
-      } catch (error) {
-        console.error("Error clearing sessionStorage:", error);
-      }
-    };
-  }, []);
-
-  const getCategoryInfo = () => {
-    const pathname = location?.pathname || "";
-    
-    if (pathname.startsWith('/category/') && id) {
+  // Memoized category info
+  const categoryInfo = useMemo(() => {
+    if (isCategoryPage && id) {
       return {
         id: id,
         displayName: categoryName,
-        isCategoryPage: true
+        isCategoryPage: true,
+        isDesignerPage: false
       };
     }
     
-    if (designerData) {
+    if (isDesignerPage && id) {
       return {
-          id: id,
-        displayName: designerData.name || "Designer Products",
+        id: id,
+        displayName: designerName || "Designer Products",
         isCategoryPage: false,
         isDesignerPage: true
       };
@@ -79,27 +89,9 @@ const SeeAllProduct = () => {
       isCategoryPage: false,
       isDesignerPage: false
     };
-  };
+  }, [isCategoryPage, isDesignerPage, id, categoryName, designerName]);
 
-  const categoryInfo = getCategoryInfo();
-
-  useEffect(() => {
-    if (id && attributeValues.Category) {
-      const category = attributeValues.Category.find(cat => cat._id === id);
-      if (category) {
-        setCategoryName(category.name_en || category.name || "Category");
-      }
-    }
-  }, [id, attributeValues.Category]);
-
-  const SORT_BY_OPTIONS = [
-    { id: 1, name: "New Arrivals" },
-    { id: 2, name: "Name (A-Z)" },
-    { id: 3, name: "Name (Z-A)" },
-    { id: 4, name: "Price: Low to High" },
-    { id: 5, name: "Price: High to Low" },
-  ];
-
+  // Initialize filters from URL
   const [selectedFilters, setSelectedFilters] = useState(() => {
     const params = [];
     searchParams.forEach((value, key) => {
@@ -113,80 +105,37 @@ const SeeAllProduct = () => {
     return params;
   });
 
-  useEffect(() => {
-    const newParams = new URLSearchParams();
-    const filtersByAttr = {};
+  // Get current designer ID from filters or URL
+  const currentDesignerId = useMemo(() => {
+    // First check if there's a designer filter selected
+    const designerFilter = selectedFilters.find(f => f.attributeId === "Designer");
+    if (designerFilter) {
+      return designerFilter.valueId;
+    }
+    // Fall back to URL id if on designer page
+    return isDesignerPage ? id : null;
+  }, [selectedFilters, isDesignerPage, id]);
 
-    selectedFilters.forEach((filter) => {
-      if (!filtersByAttr[filter.attributeId]) filtersByAttr[filter.attributeId] = [];
-      filtersByAttr[filter.attributeId].push(filter.valueId);
-    });
-
-    Object.entries(filtersByAttr).forEach(([id, values]) => {
-      newParams.set(`filter_${id}`, values.join(","));
-    });
-
-    const currentParamsString = searchParams.toString();
-    const newParamsString = newParams.toString();
+  // Fetch designer/brand details
+  const getBrandDetails = useCallback(async (brandId) => {
+    if (!brandId) return;
     
-    if (currentParamsString !== newParamsString) {
-      setSearchParams(newParams, { replace: true });
-    }
-  }, [selectedFilters, setSearchParams, searchParams]);
-
-  useEffect(() => {
-    if (id && attributeValues.Category) {
-      const categoryExists = attributeValues.Category.some(cat => cat._id === id);
-      
-      if (categoryExists) {
-        const isCategorySelected = selectedFilters.some(
-          filter => filter.attributeId === "Category" && filter.valueId === id
-        );
-
-        if (!isCategorySelected) {
-          const otherFilters = selectedFilters.filter(
-            filter => filter.attributeId !== "Category"
-          );
-          
-          const newFilters = [
-            ...otherFilters, 
-            { attributeId: "Category", valueId: id }
-          ];
-          
-          setSelectedFilters(newFilters);
-        }
-      }
-    }
-  }, [id, attributeValues.Category]);
-
-  const toggleFilter = (attributeId) => {
-    setExpandedFilters((prev) => ({
-      ...prev,
-      [attributeId]: !prev[attributeId],
-    }));
-  };
-
-  useEffect(() => {
-    if (attributesData.length > 0) {
-      const initialExpanded = {};
-      attributesData.forEach((attr) => {
-        initialExpanded[attr._id] = true;
+    try {
+      setDesignerLoading(true);
+      const response = await callMiddleWare({
+        method: 'GET',
+        endpoint: 'products/getBrandDetails',
+        id: brandId
       });
-      setExpandedFilters(initialExpanded);
+      setDesignerData(response?.results?.Brand);
+    } catch (error) {
+      console.error("Error fetching brand details:", error);
+    } finally {
+      setDesignerLoading(false);
     }
-  }, [attributesData]);
+  }, []);
 
-  const handleFilterChange = (attributeId, valueId, isChecked) => {
-    setSelectedFilters((prev) =>
-      isChecked
-        ? [...prev, { attributeId, valueId }]
-        : prev.filter((f) => !(f.attributeId === attributeId && f.valueId === valueId))
-    );
-  };
-
-  const isFilterSelected = (attributeId, valueId) =>
-    selectedFilters.some((f) => f.attributeId === attributeId && f.valueId === valueId);
-
+  // Fetch products
   const getSeeAllProducts = useCallback(async () => {
     try {
       setLoading(true);
@@ -203,7 +152,7 @@ const SeeAllProduct = () => {
           sortBy: selectedSort,
         },
       });
-      setNewProducts(response?.results?.products || []);
+      setProducts(response?.results?.products || []);
     } catch (err) {
       setError(err?.message);
     } finally {
@@ -211,22 +160,8 @@ const SeeAllProduct = () => {
     }
   }, [selectedSort, selectedFilters]);
 
-  const getAttributes = async () => {
-    try {
-      const response = await callMiddleWare({
-        method: "PATCH",
-        endpoint: "products/getAttributes",
-      });
-      const attrs = response?.results?.attributes || [];
-      setAttributesData(attrs);
-
-      attrs.forEach((attr) => getValues(attr._id));
-    } catch (err) {
-      console.error(err?.message);
-    }
-  };
-
-  const getValues = async (attributeId) => {
+  // Fetch attribute values
+  const getValues = useCallback(async (attributeId) => {
     try {
       const response = await callMiddleWare({
         method: "PATCH",
@@ -238,62 +173,252 @@ const SeeAllProduct = () => {
         [attributeId]: response?.results?.values || [],
       }));
     } catch (err) {
-      console.error(err?.message);
+      console.error("Error fetching values:", err?.message);
     }
-  };
+  }, []);
 
+  // Fetch attributes
+  const getAttributes = useCallback(async () => {
+    try {
+      setFiltersLoading(true);
+      const response = await callMiddleWare({
+        method: "PATCH",
+        endpoint: "products/getAttributes",
+      });
+      const attrs = response?.results?.attributes || [];
+      setAttributesData(attrs);
+
+      // Fetch values for all attributes
+      await Promise.all(attrs.map((attr) => getValues(attr._id)));
+      
+      // Initialize expanded state
+      const initialExpanded = {};
+      attrs.forEach((attr) => {
+        initialExpanded[attr._id] = true;
+      });
+      setExpandedFilters(initialExpanded);
+    } catch (err) {
+      console.error("Error fetching attributes:", err?.message);
+    } finally {
+      setFiltersLoading(false);
+    }
+  }, [getValues]);
+
+  // Initial data fetch
   useEffect(() => {
     getAttributes();
-  }, []);
+  }, [getAttributes]);
+
+  // Fetch designer details when designer ID changes
+  useEffect(() => {
+    if (currentDesignerId) {
+      getBrandDetails(currentDesignerId);
+    } else {
+      setDesignerData(null);
+    }
+  }, [currentDesignerId, getBrandDetails]);
 
   useEffect(() => {
     getSeeAllProducts();
   }, [getSeeAllProducts]);
 
-  const clearAllFilters = () => {
-    setSelectedFilters([]);
-  };
+  // Update category/designer names
+  useEffect(() => {
+    if (id && attributeValues.Category && isCategoryPage) {
+      const category = attributeValues.Category.find(cat => cat._id === id);
+      if (category) {
+        setCategoryName(category.name_en || category.name || "Category");
+      }
+    }
+  }, [id, attributeValues.Category, isCategoryPage]);
 
-  const resetToCategoryOnly = () => {
+  useEffect(() => {
+    if (id && attributeValues.Designer && isDesignerPage) {
+      const designer = attributeValues.Designer.find(des => des._id === id);
+      if (designer) {
+        setDesignerName(designer.name_en || designer.name || "Designer");
+      }
+    }
+  }, [id, attributeValues.Designer, isDesignerPage]);
+
+  // Sync filters with URL
+  useEffect(() => {
+    const newParams = new URLSearchParams();
+    const filtersByAttr = {};
+
+    selectedFilters.forEach((filter) => {
+      if (!filtersByAttr[filter.attributeId]) {
+        filtersByAttr[filter.attributeId] = [];
+      }
+      filtersByAttr[filter.attributeId].push(filter.valueId);
+    });
+
+    Object.entries(filtersByAttr).forEach(([attrId, values]) => {
+      newParams.set(`filter_${attrId}`, values.join(","));
+    });
+
+    const currentParamsString = searchParams.toString();
+    const newParamsString = newParams.toString();
+    
+    if (currentParamsString !== newParamsString) {
+      setSearchParams(newParams, { replace: true });
+    }
+  }, [selectedFilters, setSearchParams, searchParams]);
+
+  // Auto-select category filter
+  useEffect(() => {
+    if (id && attributeValues.Category && isCategoryPage) {
+      const categoryExists = attributeValues.Category.some(cat => cat._id === id);
+      
+      if (categoryExists) {
+        const isCategorySelected = selectedFilters.some(
+          filter => filter.attributeId === "Category" && filter.valueId === id
+        );
+
+        if (!isCategorySelected) {
+          setSelectedFilters(prev => [
+            ...prev.filter(f => f.attributeId !== "Category"),
+            { attributeId: "Category", valueId: id }
+          ]);
+        }
+      }
+    }
+  }, [id, attributeValues.Category, isCategoryPage]);
+
+  // Auto-select designer filter
+  useEffect(() => {
+    if (id && attributeValues.Designer && isDesignerPage) {
+      const designerExists = attributeValues.Designer.some(des => des._id === id);
+      
+      if (designerExists) {
+        const isDesignerSelected = selectedFilters.some(
+          filter => filter.attributeId === "Designer" && filter.valueId === id
+        );
+
+        if (!isDesignerSelected) {
+          setSelectedFilters(prev => [
+            ...prev.filter(f => f.attributeId !== "Designer"),
+            { attributeId: "Designer", valueId: id }
+          ]);
+        }
+      }
+    }
+  }, [id, attributeValues.Designer, isDesignerPage]);
+
+  // Filter handlers
+  const toggleFilter = useCallback((attributeId) => {
+    setExpandedFilters((prev) => ({
+      ...prev,
+      [attributeId]: !prev[attributeId],
+    }));
+  }, []);
+
+  const handleFilterChange = useCallback((attributeId, valueId, isChecked) => {
+    setSelectedFilters((prev) =>
+      isChecked
+        ? [...prev, { attributeId, valueId }]
+        : prev.filter((f) => !(f.attributeId === attributeId && f.valueId === valueId))
+    );
+  }, []);
+
+  const isFilterSelected = useCallback((attributeId, valueId) =>
+    selectedFilters.some((f) => f.attributeId === attributeId && f.valueId === valueId),
+    [selectedFilters]
+  );
+
+  const clearAllFilters = useCallback(() => {
+    setSelectedFilters([]);
+  }, []);
+
+  const resetToCategoryOnly = useCallback(() => {
     if (id) {
       setSelectedFilters([{ attributeId: "Category", valueId: id }]);
     }
-  };
+  }, [id]);
+
+  // Filter rendering component
+  const FilterSection = ({ isMobile = false }) => (
+    <div className={isMobile ? "mobile-filter-body" : "filterpart"}>
+      {filtersLoading ? (
+        <FilterSkeleton />
+      ) : (
+        attributesData?.map((attr) => (
+          <div
+            className={isMobile ? "mb-3" : `filterbox ${expandedFilters[attr._id] ? "active" : ""}`}
+            key={attr._id}
+          >
+            {isMobile ? (
+              <h6>{attr?.name_en}</h6>
+            ) : (
+              <div
+                className="fiterboxhead"
+                onClick={() => toggleFilter(attr._id)}
+                style={{ cursor: "pointer" }}
+              >
+                {attr?.name_en}
+                <span className="filter-toggle-icon">
+                  {expandedFilters[attr._id] ? "−" : "+"}
+                </span>
+              </div>
+            )}
+            <div className={isMobile ? "" : "filterboxinner"}>
+              <div className="row">
+                {attributeValues[attr._id]?.map((val) => (
+                  <div
+                    className={isMobile ? "d-block mb-2" : "col-md-12 d-flex justify-content-between mb-3"}
+                    key={val._id}
+                  >
+                    <label className={isMobile ? "d-block" : "custom-checkbox"}>
+                      <input
+                        type="checkbox"
+                        checked={isFilterSelected(attr._id, val._id)}
+                        onChange={(e) =>
+                          handleFilterChange(attr._id, val._id, e.target.checked)
+                        }
+                      />
+                      {!isMobile && <span className="checkmark" />}
+                      {" "}{val?.name_en || val?.value}
+                    </label>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))
+      )}
+    </div>
+  );
 
   return (
     <>
       <Header />
 
-      {designerData && (
-        <div className="designerbanner">
-          <div className="designerimg">
-            <img
-              src={
-                designerData?.cover_image
-                  ? `${BASE_URL}${designerData.cover_image}`
-                  : "/images/default-cover.jpg"
-              }
-              alt="Cover"
-              onError={(e) => {
-                e.target.src = "/images/default-cover.jpg";
-              }}
-            />
+      {currentDesignerId && (
+        designerLoading ? (
+          <DesignerBannerSkeleton />
+        ) : designerData && (
+          <div className="designerbanner">
+            <div className="designerimg">
+              <img
+                src={designerData?.cover_image}
+                alt="Cover"
+                onError={(e) => {
+                  e.target.src = "/images/default-cover.jpg";
+                }}
+              />
+            </div>
+            <div className="designerlogo">
+              <img
+                src={designerData?.logo}
+                alt="Logo"
+                style={{ borderRadius: "50%" }}
+                onError={(e) => {
+                  e.target.src = "/images/default-logo.png";
+                }}
+              />
+            </div>
           </div>
-          <div className="designerlogo">
-            <img
-              src={
-                designerData?.logo
-                  ? `${BASE_URL}${designerData.logo}`
-                  : "/images/default-logo.png"
-              }
-              alt="Logo"
-              style={{ borderRadius: "50%" }}
-              onError={(e) => {
-                e.target.src = "/images/default-logo.png";
-              }}
-            />
-          </div>
-        </div>
+        )
       )}
 
       <div className="productpage padding pt-md-4 pt-0">
@@ -304,39 +429,18 @@ const SeeAllProduct = () => {
                 <div className="col-md-12 mb-4">
                   <div className="productpagehead d-flex align-items-center justify-content-between">
                     <div>
-                      <h2>{categoryInfo.displayName}</h2>
+                      <h2>{designerData?.full_name}</h2>
                       <span>{products?.length || 0} Items</span>
-                    </div>
-                    <div>
-                      {/* {selectedFilters.length > 0 && (
-                        <>
-                          <button 
-                            className="btn btn-outline-secondary btn-sm me-2"
-                            onClick={clearAllFilters}
-                          >
-                            Clear All Filters
-                          </button>
-                          {id && selectedFilters.length > 1 && (
-                            <button 
-                              className="btn btn-outline-primary btn-sm"
-                              onClick={resetToCategoryOnly}
-                            >
-                              Show Only {categoryInfo.displayName}
-                            </button>
-                          )}
-                        </>
-                      )} */}
                     </div>
                   </div>
                 </div>
-                {
-                  isMobile ? (
-                    null
-                  ) : (
-                    <>
-                      <div className="col-md-6 col-3"> <div className="filtermainhead">Filter</div> </div>
-                    </>
-                  )}
+                
+                {!isMobile && (
+                  <div className="col-md-6 col-3">
+                    <div className="filtermainhead">Filter</div>
+                  </div>
+                )}
+                
                 <div className="col-6 d-md-none">
                   <button
                     className="btn btn-outline-dark w-100"
@@ -370,56 +474,16 @@ const SeeAllProduct = () => {
             <div className="col-md-12 px-md-0">
               <div className="row">
                 <div className="col-md-3 d-none d-md-block filtercol">
-                  <div className="filterpart">
-                    {attributesData?.map((attr) => (
-                      <div
-                        className={`filterbox ${expandedFilters[attr._id] ? "active" : ""}`}
-                        key={attr._id}
-                      >
-                        <div
-                          className="fiterboxhead"
-                          onClick={() => toggleFilter(attr._id)}
-                          style={{ cursor: "pointer" }}
-                        >
-                          {attr?.name_en}
-                          <span className="filter-toggle-icon">
-                            {expandedFilters[attr._id] ? "−" : "+"}
-                          </span>
-                        </div>
-                        <div className="filterboxinner">
-                          <div className="row">
-                            {attributeValues[attr._id]?.map((val) => (
-                              <div
-                                className="col-md-12 d-flex justify-content-between mb-3"
-                                key={val._id}
-                              >
-                                <label className="custom-checkbox">
-                                  <input
-                                    type="checkbox"
-                                    checked={isFilterSelected(attr._id, val._id)}
-                                    onChange={(e) =>
-                                      handleFilterChange(
-                                        attr._id,
-                                        val._id,
-                                        e.target.checked
-                                      )
-                                    }
-                                  />
-                                  <span className="checkmark" />
-                                  {val?.name_en || val?.value}
-                                </label>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  <FilterSection />
                 </div>
 
                 <div className="col-md-9 productcol">
                   <div className="row">
-                    <Products products={products} loading={loading} classType={"col-small"} />
+                    <Products 
+                      products={products} 
+                      loading={loading} 
+                      classType={"col-small"} 
+                    />
                   </div>
                 </div>
               </div>
@@ -438,28 +502,11 @@ const SeeAllProduct = () => {
                 style={{ top: '0px' }}
                 onClick={() => setShowFilterModal(false)}
                 aria-label="Close"
-              ></button>
+              />
             </div>
 
-            <div className="mobile-filter-body">
-              {attributesData?.map((attr) => (
-                <div key={attr._id} className="mb-3">
-                  <h6>{attr?.name_en}</h6>
-                  {attributeValues[attr._id]?.map((val) => (
-                    <label key={val._id} className="d-block mb-2">
-                      <input
-                        type="checkbox"
-                        checked={isFilterSelected(attr._id, val._id)}
-                        onChange={(e) =>
-                          handleFilterChange(attr._id, val._id, e.target.checked)
-                        }
-                      />{" "}
-                      {val?.name_en || val?.value}
-                    </label>
-                  ))}
-                </div>
-              ))}
-            </div>
+            <FilterSection isMobile={true} />
+            
             <div className="text-center mt-3">
               <button
                 className="btn btn-dark w-100 rounded-pill"
@@ -475,6 +522,20 @@ const SeeAllProduct = () => {
       <Footer />
 
       <style>{`
+        /* Skeleton loader */
+        .skeleton-loader {
+          background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+          background-size: 200% 100%;
+          animation: loading 1.5s infinite;
+          border-radius: 4px;
+        }
+        
+        @keyframes loading {
+          0% { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
+        }
+
+        /* Mobile filter overlay */
         .mobile-filter-overlay {
           position: fixed;
           top: 0; left: 0; right: 0; bottom: 0;
@@ -484,6 +545,7 @@ const SeeAllProduct = () => {
           justify-content: center;
           align-items: flex-end;
         }
+        
         .mobile-filter-content {
           background: #fff;
           width: 100%;
@@ -493,6 +555,7 @@ const SeeAllProduct = () => {
           padding: 20px;
           animation: slideUp 0.3s ease-out;
         }
+        
         @keyframes slideUp {
           from { transform: translateY(100%); }
           to { transform: translateY(0); }

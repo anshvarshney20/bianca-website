@@ -14,13 +14,20 @@ const Chatbot = () => {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [wishlistStatus, setWishlistStatus] = useState({});
+  const [loadingCartItems, setLoadingCartItems] = useState({});
+  const [loadingWishlistItems, setLoadingWishlistItems] = useState({});
+  const [loadingBuyNowItems, setLoadingBuyNowItems] = useState({});
+  const [selectedVariants, setSelectedVariants] = useState({});
+  
   const dispatch = useDispatch();
-  const [isChatId,setChatId] = useState(null)
-  const { profile, isUserLoggedIn } = useSelector((state) => ({
+  const [isChatId, setChatId] = useState(null);
+  
+  const { profile, isUserLoggedIn, currency } = useSelector((state) => ({
     profile: state?.commonSlice?.profile?.chatId,
-    isUserLoggedIn: state?.commonSlice?.isUserLoggedIn
+    isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+    currency: state?.commonSlice?.currency
   }));
-  console.log(isUserLoggedIn)
+
   const COLOUR_MAP = {
     Red: "#FF0000",
     Green: "#008000",
@@ -87,60 +94,229 @@ const Chatbot = () => {
     Tutti: "#A2D5C6",
     Vinous: "#9E1B32",
   };
-const country = localStorage.getItem('country')
-console.log(country)
+
+  const country = localStorage.getItem('country');
   const messagesEndRef = useRef(null);
   const chatMessagesRef = useRef(null);
 
-  // Toggle chat window
-  const toggleChat = useCallback(() => {
-    setIsOpen(prev => !prev);
-  }, []);
+  // Get available colors from variants
+  const getAvailableColors = (product) => {
+    const variants = product?.variants || [];
+    if (!variants || variants.length === 0) return [];
 
-  // Scroll to bottom of chat
-  const scrollToBottom = useCallback(() => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    const colors = variants.map(variant => {
+      const colorCombination = variant.combination?.find(
+        comb => comb.attributeId?.name_en === "Colour"
+      );
+      return colorCombination ? {
+        name: colorCombination.valueId?.name_en,
+        valueId: colorCombination.valueId?._id,
+        combination: colorCombination
+      } : null;
+    }).filter(Boolean);
+
+    return [...new Map(colors.map(item => [item.name, item])).values()];
+  };
+
+  // Get available sizes for selected color
+  const getAvailableSizes = (product, selectedColor) => {
+    const variants = product?.variants || [];
+    if (!variants || variants.length === 0) return [];
+
+    if (!selectedColor) {
+      const allSizes = variants.map(variant => {
+        const sizeCombination = variant.combination?.find(
+          comb => comb.attributeId?.name_en === "Size"
+        );
+        return sizeCombination ? {
+          name: sizeCombination.valueId?.name_en,
+          valueId: sizeCombination.valueId?._id,
+          variant: variant,
+          combination: sizeCombination
+        } : null;
+      }).filter(Boolean);
+
+      return [...new Map(allSizes.map(item => [item.name, item])).values()];
     }
-  }, []);
 
-  const handleAddToCart = async (product, variant) => {
-    if (!variant || !variant._id) {
-      toast.error("Please select a variant");
+    const sizes = variants
+      .filter(variant => {
+        const colorCombination = variant.combination?.find(
+          comb => comb.attributeId?.name_en === "Colour"
+        );
+        return colorCombination?.valueId?.name_en === selectedColor;
+      })
+      .map(variant => {
+        const sizeCombination = variant.combination?.find(
+          comb => comb.attributeId?.name_en === "Size"
+        );
+        return sizeCombination ? {
+          name: sizeCombination.valueId?.name_en,
+          valueId: sizeCombination.valueId?._id,
+          variant: variant,
+          combination: sizeCombination
+        } : null;
+      })
+      .filter(Boolean);
+
+    return [...new Map(sizes.map(item => [item.name, item])).values()];
+  };
+
+  // Get first available variant based on selections
+  const getFirstAvailableVariant = (product, selectedColor, selectedSize) => {
+    const variants = product?.variants || [];
+    if (!variants || variants.length === 0) return null;
+
+    if (selectedColor && selectedSize) {
+      const exactVariant = variants.find(variant => {
+        const hasColor = variant.combination?.some(
+          comb => comb.attributeId?.name_en === "Colour" && comb.valueId?.name_en === selectedColor
+        );
+        const hasSize = variant.combination?.some(
+          comb => comb.attributeId?.name_en === "Size" && comb.valueId?.name_en === selectedSize
+        );
+        return hasColor && hasSize;
+      });
+      if (exactVariant) return exactVariant;
+    }
+
+    if (selectedColor) {
+      const colorVariant = variants.find(variant => {
+        const hasColor = variant.combination?.some(
+          comb => comb.attributeId?.name_en === "Colour" && comb.valueId?.name_en === selectedColor
+        );
+        return hasColor;
+      });
+      if (colorVariant) return colorVariant;
+    }
+
+    if (selectedSize) {
+      const sizeVariant = variants.find(variant => {
+        const hasSize = variant.combination?.some(
+          comb => comb.attributeId?.name_en === "Size" && comb.valueId?.name_en === selectedSize
+        );
+        return hasSize;
+      });
+      if (sizeVariant) return sizeVariant;
+    }
+
+    return variants.length > 0 ? variants[0] : null;
+  };
+
+  // Handle color selection
+  const handleColorSelect = (productId, color, product) => {
+    const availableSizes = getAvailableSizes(product, color);
+    const selectedVariant = getFirstAvailableVariant(product, color, null);
+
+    setSelectedVariants(prev => ({
+      ...prev,
+      [productId]: {
+        ...prev[productId],
+        selectedColor: color,
+        selectedSize: availableSizes.length > 0 ? availableSizes[0].name : null,
+        selectedVariant: selectedVariant
+      }
+    }));
+  };
+
+  // Handle size selection
+  const handleSizeSelect = (productId, size, product, selectedColor) => {
+    const selectedVariant = getFirstAvailableVariant(product, selectedColor, size);
+
+    setSelectedVariants(prev => ({
+      ...prev,
+      [productId]: {
+        ...prev[productId],
+        selectedSize: size,
+        selectedVariant: selectedVariant
+      }
+    }));
+  };
+
+  // Handle Add to Cart
+  const handleAddtoCart = async (product, variant = null) => {
+    const productId = product?._id;
+    const selectedVariant = selectedVariants[productId];
+    let finalVariant = variant || selectedVariant?.selectedVariant;
+
+    if (!finalVariant && product?.variants && product.variants.length > 0) {
+      finalVariant = product.variants[0];
+    }
+
+    if (!finalVariant || !finalVariant._id) {
+      toast.error(t("No variants available for this product"));
       return;
     }
 
+    const itemId = finalVariant._id;
+
     try {
+      setLoadingCartItems((prev) => ({ ...prev, [itemId]: true }));
+
       const cartItem = {
-        productId: product?._id,
-        variantId: variant._id,
-        quantity: 1,
+        productId: productId,
+        variantId: finalVariant._id,
+        quantity: 1
+      };
+
+      await dispatch(addCart(cartItem));
+              document.querySelector(".modal").classList.remove("show");
+        document.querySelector(".modal-backdrop").remove();
+
+      dispatch(getCart());
+      // toast.success(t("Product added to cart successfully!"));
+    } catch (error) {
+      console.error("Add to cart error:", error);
+      toast.error(error?.message || t("Something went wrong"));
+    } finally {
+      setLoadingCartItems((prev) => ({ ...prev, [itemId]: false }));
+    }
+  };
+
+  // Handle Buy Now
+  const handleBuyNow = async (product, variant = null) => {
+    const productId = product?._id;
+    const selectedVariant = selectedVariants[productId];
+    let finalVariant = variant || selectedVariant?.selectedVariant;
+
+    if (!finalVariant && product?.variants && product.variants.length > 0) {
+      finalVariant = product.variants[0];
+    }
+
+    if (!finalVariant || !finalVariant._id) {
+      toast.error(t("No variants available for this product"));
+      return;
+    }
+
+    const itemId = finalVariant._id;
+
+    try {
+      setLoadingBuyNowItems((prev) => ({ ...prev, [itemId]: true }));
+
+      const cartItem = {
+        productId: productId,
+        variantId: finalVariant._id,
+        quantity: 1
       };
 
       await dispatch(addCart(cartItem));
       dispatch(getCart());
-      // toast.success("Product added to cart successfully!");
+      
+      // Navigate to cart page
+      window.location.href = "/Cart";
     } catch (error) {
-      console.error("Add to cart error:", error);
-      toast.error(error?.message || "Something went wrong");
+      console.error("Buy Now error:", error);
+      toast.error(error?.message || t("Something went wrong"));
+    } finally {
+      setLoadingBuyNowItems((prev) => ({ ...prev, [itemId]: false }));
     }
   };
 
-  const getCounts = async () => {
-    try {
-      const response = await callMiddleWare({
-        method: 'PATCH',
-        endpoint: 'products/getCounts',
-      })
-      setChatId(response?.results?.chatId)
-    } catch (error) {
-      console.log(error?.message)
-    }
-  }
+  // Check if product has variants
+  const hasAvailableVariants = (product) => {
+    return product?.variants && product.variants.length > 0;
+  };
 
-  useEffect(()=>{
-    getCounts()
-  },[])
   // Add to wishlist handler
   const addToWishlist = async (product, variant) => {
     if (!variant || !variant._id) {
@@ -148,9 +324,12 @@ console.log(country)
       return;
     }
 
+    const itemId = variant._id;
+
     try {
       if (isUserLoggedIn) {
-        // Optimistic UI update
+        setLoadingWishlistItems((prev) => ({ ...prev, [itemId]: true }));
+
         setWishlistStatus((prev) => ({
           ...prev,
           [variant._id]: !prev[variant._id],
@@ -165,7 +344,6 @@ console.log(country)
         dispatch(wishListCart());
 
         if (result?.error) {
-          // Rollback if API fails
           setWishlistStatus((prev) => ({
             ...prev,
             [variant._id]: !prev[variant._id],
@@ -179,35 +357,76 @@ console.log(country)
           );
         }
       } else {
-        // Navigate to login - you might need to import useNavigate from react-router-dom
         window.location.href = "/login";
       }
     } catch (error) {
       console.error(error?.message);
       toast.error("Failed to update wishlist");
+    } finally {
+      setLoadingWishlistItems((prev) => ({ ...prev, [itemId]: false }));
     }
   };
 
   // Format price display
   const formatPrice = (price) => {
     return new Intl.NumberFormat('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
     }).format(price);
   };
 
-  // Evee-style Product Card Component
+  // Small Loader Components
+  const SmallLoader = () => (
+    <div className="small-loader">
+      <div className="spinner"></div>
+    </div>
+  );
+
+  const SmallWishlistLoader = () => (
+    <div className="small-loader wishlist-loader">
+      <div className="spinner"></div>
+    </div>
+  );
+
+  // Get counts for chat ID
+  const getCounts = async () => {
+    try {
+      const response = await callMiddleWare({
+        method: 'PATCH',
+        endpoint: 'products/getCounts',
+      })
+      setChatId(response?.results?.chatId)
+    } catch (error) {
+      console.log(error?.message)
+    }
+  }
+
+  useEffect(() => {
+    getCounts()
+  }, []);
+
+  // Evee-style Product Card Component with Modal
   const EveeProductCard = ({ product }) => {
-    const variant = product.variant || {};
+    const variant = product.variant || (product.variants && product.variants[0]) || {};
     const hasDiscount = variant.discountPrice > 0;
     const finalPrice = hasDiscount ? variant.discountPrice : variant.price;
-    console.log(product)
+    const productId = product._id;
+    
+    const selectedVariant = selectedVariants[productId] || {};
+    const availableColors = getAvailableColors(product);
+    const availableSizes = getAvailableSizes(product, selectedVariant.selectedColor);
+    const hasVariants = hasAvailableVariants(product);
+
+    const isAddingToCart = loadingCartItems[selectedVariant.selectedVariant?._id] || loadingCartItems[variant?._id] || false;
+    const isWishlistLoading = loadingWishlistItems[variant?._id] || false;
+    const isBuyNowLoading = loadingBuyNowItems[selectedVariant.selectedVariant?._id] || loadingBuyNowItems[variant?._id] || false;
+
     return (
-      <Link to={`/Product/${product._id}`} className="text-decoration-none text-dark">
+      <>
         <div className="product-card-evee">
           <div className="product-image-container">
             <img
-              src={product.variant?.images?.[0]?.url || '/assets/img/placeholder-product.jpg'}
+              src={variant?.images?.[0]?.url || '/assets/img/placeholder-product.jpg'}
               alt={product.name_en}
               className="product-image"
               onError={(e) => {
@@ -215,169 +434,289 @@ console.log(country)
               }}
             />
 
-            {/* +1 More badge - you can customize this logic */}
-            {/* {product.images?.length > 1 && (
-              <div className="more-badge">
-                +{product.images.length - 1} more
-              </div>
-            )} */}
-            <a class="favicon" onClick={(e) => {
+            <a className="favicon" onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
               addToWishlist(product, variant);
-            }} ><img src={wishlistStatus[variant._id] ? "/assets/img/liked.png" : "/assets/img/heart.png"} alt="" /></a>
+            }}>
+              {isWishlistLoading ? (
+                <SmallWishlistLoader />
+              ) : (
+                <img src={wishlistStatus[variant._id] ? "/assets/img/liked.png" : "/assets/img/heart.png"} alt="wishlist" />
+              )}
+            </a>
           </div>
 
           <div className="product-info">
-            <h4 className="product-name">{product.name_en}</h4>
-            <p className="product-brand">{product.brandId?.name_en}</p>
-            <div className="colorboxes d-flex align-items-center mb-2">
-              {(product?.allCombinations)
-                ?.filter((c) => c?.attributeId?.name_en === "Colour")
-                ?.slice(0, 3) // show only first 3
-                ?.map((c) => (
+            <Link to={`/Product/${product._id}`} className="text-decoration-none text-dark">
+              <h4 className="product-name">{product.name_en}</h4>
+              <p className="product-brand">{product.brandId?.name_en}</p>
+              
+              <div className="colorboxes d-flex align-items-center mb-2">
+                {availableColors.slice(0, 3).map((color, index) => (
                   <div
-                    key={c._id}
+                    key={index}
                     className="cb_cmn"
-                    title={c?.valueId?.name_en}
+                    title={t(color.name)}
                     style={{
-                      backgroundColor:
-                        COLOUR_MAP[c?.valueId?.name_en] || "#CCCCCC", // fallback grey
+                      backgroundColor: COLOUR_MAP[color.name] || "#CCCCCC",
                       border: "1px solid #ddd",
                     }}
                   />
                 ))}
 
-              {/* Show +X more if exceeds 3 */}
-              {(
-                product?.allCombinations
-              )?.filter((c) => c?.attributeId?.name_en === "Colour")
-                .length > 3 && (
+                {availableColors.length > 3 && (
                   <span className="ms-2">
-                    +
-                    {(
-                      product?.allCombinations
-                    )?.filter((c) => c?.attributeId?.name_en === "Colour")
-                      .length - 3}{" "}
-                    more
+                    +{availableColors.length - 3} {t("more")}
                   </span>
                 )}
-            </div>
-            <div className="product-pricing">
-              {hasDiscount ? (
-                <>
-                  <span className="original-price">${formatPrice(variant.price)}</span>
-                  <span className="discount-price">${formatPrice(finalPrice)}</span>
-                  <span className="discount-percent">
-                    -{Math.round((1 - variant.discountPrice / variant.price) * 100)}%
-                  </span>
-                </>
-              ) : (
-                <span className="current-price">${formatPrice(finalPrice)}</span>
-              )}
-            </div>
+              </div>
 
-            <button className="addtocart" onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handleAddToCart(product, variant)
-            }}>
-              <img src="/assets/img/bag.png" alt="bag" />
-              ADD TO CART
+              <div className="product-pricing mb-2">
+                {hasDiscount ? (
+                  <>
+                    <span className="text-decoration-line-through me-2">
+                      {currency === "Saudi Arabia" ? t("SAR") :
+                       currency === "Qatar" ? t("QAR") :
+                       currency === "United Arab Emirates" ? t("AED") :
+                       currency === "United States" ? t("$") : t("$")}
+                      {formatPrice(variant.price)}
+                    </span>
+                    <span className="fw-bold text-danger">
+                      {currency === "Saudi Arabia" ? t("SAR") :
+                       currency === "Qatar" ? t("QAR") :
+                       currency === "United Arab Emirates" ? t("AED") :
+                       currency === "United States" ? t("$") : t("$")}
+                      {formatPrice(finalPrice)}
+                    </span>
+                  </>
+                ) : (
+                  <span>
+                    {currency === "Saudi Arabia" ? t("SAR") :
+                     currency === "Qatar" ? t("QAR") :
+                     currency === "United Arab Emirates" ? t("AED") :
+                     currency === "United States" ? t("$") : t("$")}
+                    {formatPrice(finalPrice)}
+                  </span>
+                )}
+              </div>
+            </Link>
+
+            <button 
+              className="addtocart" 
+              // onClick={(e) => {
+              //   e.preventDefault();
+              //   e.stopPropagation();
+              //   // Open modal for products with variants, direct add for products without variants
+              //   if (hasVariants) {
+              //     const modalId = `addtocard-${productId}`;
+              //     const modalElement = document.getElementById(modalId);
+              //     if (modalElement) {
+              //       const modal = new window.bootstrap.Modal(modalElement);
+              //       modal.show();
+              //     }
+              //   } else {
+              //     handleAddtoCart(product, variant);
+              //   }
+              // }}
+              data-bs-toggle={hasVariants ? "modal" : ""}
+              data-bs-target={hasVariants ? `#addtocard-${productId}` : ""}
+            >
+              {isAddingToCart ? (
+                <SmallLoader />
+              ) : (
+                <>
+                  <img src="/assets/img/bag.png" alt="bag" />
+                  {variant?.isAddedInCart ? t("ADDED TO CART") : t("ADD TO CART")}
+                </>
+              )}
             </button>
           </div>
         </div>
-      </Link>
+
+        {/* DYNAMIC MODAL - Same as in Products component */}
+        {hasVariants && (
+          <div
+            className="modal fade addtocartmodal"
+            id={`addtocard-${productId}`}
+            tabIndex={-1}
+            aria-labelledby="exampleModalLabel"
+            aria-hidden="true"
+          >
+            <div className="modal-dialog modal-dialog-centered">
+              <div className="modal-content">
+                <div className="modal-body position-relative">
+                  <button
+                    type="button"
+                    className="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                    onClick={()=>{
+                              document.querySelector(".modal").classList.remove("show");
+        document.querySelector(".modal-backdrop").remove();
+
+                    }}
+                  ></button>
+                  <div className="row">
+                    <div className="col-md-10 mb-4">
+                      <div className="modalhead">
+                        <h2>Choose Below Option</h2>
+                        <p>
+                          Choose your desired colors and the perfect size.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Select Color */}
+                    <div className="col-md-12 mb-3 border-bottom pb-3">
+                      <div className="cartoptionhead">
+                        Select Color {availableColors.length > 0 && ""}
+                      </div>
+                      <div className="row flex-nowrap px-2">
+                        {availableColors.length > 0 ? (
+                          availableColors.map((color, idx) => (
+                            <div className="col-auto px-1" key={idx}>
+                              <button
+                                type="button"
+                                className={`cartcolor ${selectedVariant.selectedColor === color.name ? 'selected' : ''}`}
+                                title={color.name}
+                                onClick={() => handleColorSelect(productId, color.name, product)}
+                                style={{
+                                  backgroundColor: COLOUR_MAP[color.name] || "#CCCCCC",
+                                  border: selectedVariant.selectedColor === color.name ? "2px solid #000" : "1px solid #ddd",
+                                  width: 30,
+                                  height: 30,
+                                  borderRadius: "50%",
+                                  cursor: "pointer"
+                                }}
+                              />
+                            </div>
+                          ))
+                        ) : (
+                          null
+                        )}
+                      </div>
+                      {selectedVariant.selectedColor && (
+                        <div className="mt-2 text-success">
+                          Selected: {selectedVariant.selectedColor}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Select Size */}
+                    <div className="col-md-12 mb-3">
+                      <div className="cartoptionhead">
+                        Select Size {availableSizes.length > 0 && ""}
+                      </div>
+                      <div className="row flex-nowrap px-2">
+                        {availableSizes.length > 0 ? (
+                          availableSizes.map((size, idx) => (
+                            <div className="col-auto px-1" key={idx}>
+                              <button
+                                type="button"
+                                className={`selectsizee ${selectedVariant.selectedSize === size.name ? 'selected' : ''}`}
+                                onClick={() => handleSizeSelect(productId, size.name, product, selectedVariant.selectedColor)}
+                                style={{
+                                  minWidth: 40,
+                                  height: 34,
+                                  lineHeight: "34px",
+                                  textAlign: "center",
+                                  borderRadius: 8,
+                                  border: selectedVariant.selectedSize === size.name ? "2px solid #000" : "1px solid #ddd",
+                                  background: selectedVariant.selectedSize === size.name ? "#f0f0f0" : "#fff",
+                                  cursor: "pointer"
+                                }}
+                              >
+                                {size.name}
+                              </button>
+                            </div>
+                          ))
+                        ) : (
+                          null
+                        )}
+                      </div>
+                      {selectedVariant.selectedSize && (
+                        <div className="mt-2 text-success">
+                          Selected: {selectedVariant.selectedSize}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Footer Buttons */}
+                    <div className="col-md-12 mb-4">
+                      <div className="row">
+                        <div className="col-md-6 mb-2">
+                          <button
+                            type="button"
+                            onClick={() => handleAddtoCart(product)}
+                            className="authbtns1"
+                            data-bs-dismiss="modal"
+                            disabled={isAddingToCart}
+                          >
+                            {isAddingToCart ? (
+                              <SmallLoader />
+                            ) : (
+                              "ADD TO CART"
+                            )}
+                          </button>
+                        </div>
+                        <div className="col-md-6">
+                          <button
+                            type="button"
+                            className="authbtns2"
+                            onClick={() => handleBuyNow(product)}
+                            data-bs-dismiss="modal"
+                            disabled={!hasVariants || isBuyNowLoading}
+                          >
+                            {isBuyNowLoading ? (
+                              <SmallLoader />
+                            ) : (
+                              "BUY NOW"
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {!hasVariants && (
+                      <div className="col-md-12 mb-3">
+                        <div className="alert alert-warning text-center">
+                          No variants available for this product
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="col-md-12 mb-2 text-center">
+                      <div className="needhelp">
+                        Need Help? <a className=""
+                          href="https://wa.me/96597698498?text=Hello%20there!%20I%20would%20like%20to%20know%20more%20about%20your%20services."
+                          target="_blank"
+                          rel="noreferrer">WhatsApp</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </>
     );
   };
 
-  // Parse bot message and render appropriate content
-  const renderBotMessage = (message) => {
-    if (!message) return null;
+  // Toggle chat window
+  const toggleChat = useCallback(() => {
+    setIsOpen(prev => !prev);
+  }, []);
 
-    try {
-      // Check if message contains product data
-      if (message.productIds && message.productIds.length > 0) {
-        return (
-          <div className="products-recommendation">
-            <p>{message.message || "Here are some products you might like:"}</p>
-            <div className="products-grid-evee">
-              {message.productIds.map((product, index) => (
-                <EveeProductCard key={product._id || index} product={product} />
-              ))}
-            </div>
-          </div>
-        );
-      }
-
-      // Check if message contains category data
-      if (message.categoryIds && message.categoryIds.length > 0) {
-        return (
-          <div className="categories-recommendation">
-            <p>{message.message || "Browse by category:"}</p>
-
-            {message.categoryIds.map((category, index) => (
-              // <div key={category._id || index} className="category-card">
-              //   <div className="category-image">
-              //     <img 
-              //       src={category.image} 
-              //       alt={category.name_en}
-              //       onError={(e) => {
-              //         e.target.src = '/assets/img/placeholder-category.jpg';
-              //       }}
-              //     />
-              //   </div>
-              //   <h4 className="category-name">{category.name_en}</h4>
-              // </div>
-              <div class="col-lg-4 col-md-6 mb-4 w-100">
-                <Link to={`/Category/${category.name_en}`} class="bannercategorybox">
-                  <img src={category.image}
-                    alt={category.name_en} />
-                  <div class="categoryname">
-                    {category.name_en}
-                  </div>
-                </Link>
-              </div>
-            ))}
-          </div>
-        );
-      }
-
-      // Check if message contains brand data
-      if (message.brandIds && message.brandIds.length > 0) {
-        return (
-          <div className="brands-recommendation">
-            <h4>{message.message || "Shop by brand:"}</h4>
-            <div className="brands-grid">
-              {message.brandIds.map((brand, index) => (
-                <div key={brand._id || index} className="brand-card">
-                  <div className="brand-logo">
-                    <img
-                      src={brand.logo}
-                      alt={brand.name_en}
-                      onError={(e) => {
-                        e.target.src = '/assets/img/placeholder-brand.jpg';
-                      }}
-                    />
-                  </div>
-                  <h4 className="brand-name">{brand.name_en}</h4>
-                </div>
-              ))}
-            </div>
-          </div>
-        );
-      }
-
-      // Regular text message
-      return <div className="message-text">{message.message}</div>;
-
-    } catch (error) {
-      console.error('Error rendering bot message:', error);
-      return <div className="message-text">{message.message || "I can't help you for this."}</div>;
+  // Scroll to bottom of chat
+  const scrollToBottom = useCallback(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  };
+  }, []);
 
-  // Add message to chat - FIXED VERSION
+  // Add message to chat
   const addMessage = useCallback((message, sender, data = null) => {
     setMessages(prev => {
       const newMessage = {
@@ -385,7 +724,7 @@ console.log(country)
         sender,
         data,
         timestamp: new Date().toISOString(),
-        id: Date.now() + Math.random() // Add unique ID
+        id: Date.now() + Math.random()
       };
 
       // Prevent duplicates
@@ -399,7 +738,7 @@ console.log(country)
     });
   }, []);
 
-  // Send message to bot - FIXED VERSION
+  // Send message to bot
   const sendMessage = useCallback(async () => {
     const message = inputValue.trim();
     if (!message || isTyping) return;
@@ -415,8 +754,7 @@ console.log(country)
       const payload = {
         chatId: profile || isChatId,
         message: message,
-        country:country
-        // sentBy: "User"
+        country: country
       };
 
       console.log('Sending message:', payload);
@@ -428,12 +766,11 @@ console.log(country)
       setIsLoading(false);
       addMessage("Sorry, I encountered an error. Please try again.", 'bot');
     } finally {
-      //  setIsTyping(false);
       setIsLoading(false);
     }
-  }, [inputValue, profile, addMessage, isTyping]);
+  }, [inputValue, profile, isChatId, country, addMessage, isTyping]);
 
-  // Handle socket messages - FIXED VERSION
+  // Handle socket messages
   useEffect(() => {
     let isMounted = true;
 
@@ -455,7 +792,7 @@ console.log(country)
 
       setIsTyping(false);
     };
-    console.log(isTyping)
+
     const handleMessageList = (messageList) => {
       if (!isMounted) return;
 
@@ -494,7 +831,7 @@ console.log(country)
     // Get message history when component mounts or profile changes
     if (profile) {
       console.log('Getting message list for profile:', profile);
-      socket.emit('getMessageList', { chatId: profile,country:country });
+      socket.emit('getMessageList', { chatId: profile, country: country });
     }
 
     // Cleanup function
@@ -505,7 +842,7 @@ console.log(country)
       socket.off('error', handleSocketError);
       socket.off('connect_error', handleSocketError);
     };
-  }, [profile, addMessage]);
+  }, [profile, country, addMessage]);
 
   // Auto-scroll when messages change
   useEffect(() => {
@@ -520,26 +857,97 @@ console.log(country)
     }
   };
 
+  // Parse bot message and render appropriate content
+  const renderBotMessage = (message) => {
+    if (!message) return null;
+
+    try {
+      // Check if message contains product data
+      if (message.productIds && message.productIds.length > 0) {
+        return (
+          <div className="products-recommendation">
+            <p>{message.message || "Here are some products you might like:"}</p>
+            <div className="products-grid-evee">
+              {message.productIds.map((product, index) => (
+                <EveeProductCard key={product._id || index} product={product} />
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      // Check if message contains category data
+      if (message.categoryIds && message.categoryIds.length > 0) {
+        return (
+          <div className="categories-recommendation">
+            <p>{message.message || "Browse by category:"}</p>
+            <div className="row">
+              {message.categoryIds.map((category, index) => (
+                <div className="col-lg-4 col-md-6 mb-4 w-100" key={category._id || index}>
+                  <Link to={`/Category/${category.name_en}`} className="bannercategorybox">
+                    <img src={category.image} alt={category.name_en} />
+                    <div className="categoryname">
+                      {category.name_en}
+                    </div>
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      // Check if message contains brand data
+      if (message.brandIds && message.brandIds.length > 0) {
+        return (
+          <div className="brands-recommendation">
+            <h4>{message.message || "Shop by brand:"}</h4>
+            <div className="brands-grid">
+              {message.brandIds.map((brand, index) => (
+                <div key={brand._id || index} className="brand-card">
+                  <div className="brand-logo">
+                    <img
+                      src={brand.logo}
+                      alt={brand.name_en}
+                      onError={(e) => {
+                        e.target.src = '/assets/img/placeholder-brand.jpg';
+                      }}
+                    />
+                  </div>
+                  <h4 className="brand-name">{brand.name_en}</h4>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      // Regular text message
+      return <div className="message-text">{message.message}</div>;
+
+    } catch (error) {
+      console.error('Error rendering bot message:', error);
+      return <div className="message-text">{message.message || "I can't help you for this."}</div>;
+    }
+  };
+
   // Quick suggestions
   const quickSuggestions = [
     'Show me dresses',
     'What are your best sellers?',
     'Show me accessories',
     'New arrivals',
-    // 'Evening wear',
-    // 'Casual collection'
   ];
 
   return (
     <div className="chatbot-container">
       {/* Chat Toggle Button */}
-      {
-        isOpen ? null : (
-          <button className={`chat-toggle ${isOpen ? 'active' : ''}`} onClick={toggleChat}>
-            <img src="/assets/img/chatbotIcon.png" alt="Chat with us" />
-            {messages.length > 0 && <span className="notification-dot"></span>}
-          </button>)
-      }
+      {!isOpen && (
+        <button className={`chat-toggle ${isOpen ? 'active' : ''}`} onClick={toggleChat}>
+          <img src="/assets/img/chatbotIcon.png" alt="Chat with us" />
+          {messages.length > 0 && <span className="notification-dot"></span>}
+        </button>
+      )}
 
       {/* Chat Window */}
       <div className={`chat-window ${isOpen ? 'active' : ''}`}>
@@ -561,7 +969,6 @@ console.log(country)
           <button className="close-chat" onClick={toggleChat} style={{
             borderRadius: '100%',
             marginLeft: '77px'
-
           }}>
             ×
           </button>
