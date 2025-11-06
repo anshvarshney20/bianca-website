@@ -1,18 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import Slider from 'react-slick';
+import React, { useEffect, useState } from "react";
+import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import { Link } from 'react-router-dom';
-import { t } from "i18next";
+import { useNavigate } from "react-router-dom";
 
 const Banners = ({ bannerData, loading }) => {
   const [isMobile, setIsMobile] = useState(false);
+  const navigate = useNavigate();
 
   // Detect screen size for responsive layout
   useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth <= 768); // You can adjust the breakpoint
-    };
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -34,7 +32,7 @@ const Banners = ({ bannerData, loading }) => {
     touchThreshold: 10,
     draggable: true,
     fade: false,
-    cssEase: 'cubic-bezier(0.645, 0.045, 0.355, 1)',
+    cssEase: "cubic-bezier(0.645, 0.045, 0.355, 1)",
     waitForAnimate: true,
     touchMove: true,
     focusOnSelect: false,
@@ -74,40 +72,36 @@ const Banners = ({ bannerData, loading }) => {
     (banner) => banner.isPromotional === false || !banner.isPromotional
   );
 
+  const handleBannerClick = (banner) => {
+    if (banner?.productId) {
+      navigate(`/Product/${banner.productId}`);
+    } else if (banner?.categoryId) {
+      navigate(`/Category/${banner.categoryId}`);
+    }
+  };
+
   return (
     <div className="banner-slider-container">
       <Slider {...settings}>
         {nonPromotionalBanners.map((banner) => (
-          <div key={banner?._id || Math.random()} className="banner-slide">
+          <div
+            key={banner?._id || Math.random()}
+            className="banner-slide"
+            onClick={() => handleBannerClick(banner)}
+            style={{
+              cursor:
+                banner?.productId || banner?.categoryId ? "pointer" : "default",
+            }}
+          >
             <div
               className={isMobile ? "bannersectionMobile" : "bannersection"}
               style={{
                 backgroundImage: `url(${banner?.image})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                backgroundRepeat: "no-repeat",
               }}
-            >
-              <div className="container">
-                <div className="row justify-content-end">
-                  <div className="col-md-6">
-                    <div className="bannercontent text-center">
-                      {/* Example: dynamic content */}
-                      {/* <h1 className="text-white">{banner?.title_en}</h1>
-                      <h2 className="text-white">{banner?.description_en}</h2> */}
-
-                      {/* CTA button */}
-                      {banner?.productId && (
-                        <Link
-                          to={`/Product/${banner.productId}`}
-                          className="banner-cta-btn"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {t('Shop Now')}
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            ></div>
           </div>
         ))}
       </Slider>

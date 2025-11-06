@@ -47,7 +47,7 @@ const TopDesigner = ({ fashionData, loading }) => {
                 className="col-lg-auto col-md-3 col-6 mb-lg-0 mb-md-3 mb-3"
               >
                 <Link
-                  to={`/Designer/${i?.full_name}`}
+                  to={`/Designer/${i?._id}`}
                   state={{ desginerData: i }}
                   className="topdesignerlogo"
                 >
@@ -62,7 +62,7 @@ const TopDesigner = ({ fashionData, loading }) => {
             {fashionData?.map((i, index) => (
               <div key={index} className="text-center">
                 <Link
-                  to={`/Designer/${i?.full_name}`}
+                  to={`/Designer/${i?._id}`}
                   state={{ desginerData: i }}
                   className="topdesignerlogo"
                 >

@@ -146,9 +146,10 @@ const Search = ({ setShowMenu, setShowProfile }) => {
     const handleSuggestionClick = (suggestion) => {
         // Check if suggestion is a category
         if (suggestion.type === "Category") {
-            // Navigate to category page
+            // Navigate to category page with _id
+            const categoryId = suggestion._id;
             const categoryName = suggestion.name_en || suggestion.name || suggestion.text || suggestion;
-            navigateToCategory(categoryName);
+            navigateToCategory(categoryId, categoryName);
             return;
         }
 
@@ -159,25 +160,29 @@ const Search = ({ setShowMenu, setShowProfile }) => {
         searchProduct(suggestionText);
     };
 
-    const navigateToCategory = (categoryName) => {
-        // Clean the category name for URL
-        const cleanCategoryName = categoryName
-            .toLowerCase()
-            .replace(/\s+/g, '-')
-            .replace(/[^a-z0-9-]/g, '');
-        
+    const navigateToCategory = (categoryId, categoryName) => {
         // Close search modal
         closeSearch();
+        console.log("Category ID:", categoryId, "Category Name:", categoryName);
         
-        // Navigate to category page
-        navigate(`/category/${cleanCategoryName}`);
+        // Navigate to category page with _id
+        // You can use either the ID or name in your route
+        navigate(`/category/${categoryId}`);
+        // OR if you prefer using the name in URL:
+        // const cleanCategoryName = categoryName
+        //     .toLowerCase()
+        //     .replace(/\s+/g, '-')
+        //     .replace(/[^a-z0-9-]/g, '');
+        // navigate(`/category/${cleanCategoryName}?id=${categoryId}`);
     };
 
     const handleProductClick = (item) => {
         // Check if item is a category
         if (item.type === "Category") {
-            const categoryName = item.name_en || item.name || item.title;
-            navigateToCategory(categoryName);
+            const categoryId = item._id;
+            const categoryName = item.name_en;
+            console.log("Category clicked - ID:", categoryId, "Name:", categoryName);
+            navigateToCategory(categoryId, categoryName);
         } else {
             // Regular product navigation
             setShowSuggestions(false);
@@ -234,12 +239,15 @@ const Search = ({ setShowMenu, setShowProfile }) => {
         getRecentSearchHistory();
     }, []);
 
-    // Enhanced suggestion item to show type
+    // Enhanced suggestion item to show type and include _id
     const renderSuggestionItem = (suggestion, index) => {
         const isCategory = suggestion.type === "Category";
         const suggestionText = typeof suggestion === 'string'
             ? suggestion
             : (suggestion.name_en || suggestion.text || suggestion.title || 'Unknown');
+        
+        // Get category ID if available
+        const categoryId = suggestion._id;
 
         return (
             <div
@@ -272,15 +280,24 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                     </span>
                 </div>
                 {isCategory && (
-                    <span style={{ 
-                        fontSize: '11px', 
-                        color: '#28a745', 
-                        backgroundColor: '#e8f5e8',
-                        padding: '2px 6px',
-                        borderRadius: '3px'
-                    }}>
-                        Category
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ 
+                            fontSize: '10px', 
+                            color: '#666',
+                            fontFamily: 'monospace'
+                        }}>
+                            ID: {categoryId?.substring(0, 8)}...
+                        </span>
+                        <span style={{ 
+                            fontSize: '11px', 
+                            color: '#28a745', 
+                            backgroundColor: '#e8f5e8',
+                            padding: '2px 6px',
+                            borderRadius: '3px'
+                        }}>
+                            Category
+                        </span>
+                    </div>
                 )}
             </div>
         );
@@ -450,14 +467,29 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                                                         </div>
                                                                         <div className="searchproductname">
                                                                             {item?.name_en}
-                                                                            <span style={{
-                                                                                display: 'block',
-                                                                                fontSize: '12px',
-                                                                                color: '#28a745',
+                                                                            <div style={{
+                                                                                display: 'flex',
+                                                                                justifyContent: 'space-between',
+                                                                                alignItems: 'center',
                                                                                 marginTop: '5px'
                                                                             }}>
-                                                                                Category
-                                                                            </span>
+                                                                                <span style={{
+                                                                                    fontSize: '12px',
+                                                                                    color: '#28a745',
+                                                                                    backgroundColor: '#e8f5e8',
+                                                                                    padding: '2px 6px',
+                                                                                    borderRadius: '3px'
+                                                                                }}>
+                                                                                    Category
+                                                                                </span>
+                                                                                <span style={{
+                                                                                    fontSize: '10px',
+                                                                                    color: '#666',
+                                                                                    fontFamily: 'monospace'
+                                                                                }}>
+                                                                                    ID: {item._id?.substring(0, 6)}...
+                                                                                </span>
+                                                                            </div>
                                                                         </div>
                                                                     </div>
                                                                 ) : (

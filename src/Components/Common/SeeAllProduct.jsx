@@ -9,13 +9,11 @@ import { t } from "i18next";
 const BASE_URL = process.env.REACT_APP_BASE_URL || "";
 
 const SeeAllProduct = () => {
-  const { name } = useParams();
+  const { id } = useParams();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   
-  // Get designerData from location.state or sessionStorage with proper error handling
   const [designerData, setDesignerData] = useState(() => {
-    // First try to get from location state (when navigating)
     if (location?.state?.desginerData) {
       try {
         sessionStorage.setItem('designerData', JSON.stringify(location.state.desginerData));
@@ -25,8 +23,7 @@ const SeeAllProduct = () => {
         return location.state.desginerData;
       }
     }
-    
-    // If no location state (after refresh), try to get from sessionStorage
+
     try {
       const storedData = sessionStorage.getItem('designerData');
       return storedData ? JSON.parse(storedData) : null;
@@ -44,9 +41,9 @@ const SeeAllProduct = () => {
   const [error, setError] = useState(null);
   const [expandedFilters, setExpandedFilters] = useState({});
   const [showFilterModal, setShowFilterModal] = useState(false);
+  const [categoryName, setCategoryName] = useState("Category");
   const isMobile = window.innerWidth <= 768;
 
-  // Clear storage when component unmounts
   useEffect(() => {
     return () => {
       try {
@@ -57,45 +54,28 @@ const SeeAllProduct = () => {
     };
   }, []);
 
-  // Get category name from pathname and find category ID
   const getCategoryInfo = () => {
     const pathname = location?.pathname || "";
     
-    if (pathname.startsWith('/category/')) {
-      const categorySlug = pathname.split('/')[2]; // Get the part after /category/
-      
-      // Map slugs to display names
-      const categoryMap = {
-        'accessories': 'Accessories',
-        'bridal': 'Bridal', 
-        'casual': 'CASUAL',
-        'evening': 'Evening',
-        'ready-to-wear': 'Ready To Wear',
-      };
-      
-      const displayName = categoryMap[categorySlug] || 
-                         categorySlug?.charAt(0)?.toUpperCase() + categorySlug?.slice(1) || "Category";
-      
+    if (pathname.startsWith('/category/') && id) {
       return {
-        displayName,
-        slug: categorySlug,
+        id: id,
+        displayName: categoryName,
         isCategoryPage: true
       };
     }
     
-    // If it's a designer page and we have designer data
     if (designerData) {
       return {
-        displayName: designerData.name || name || "Designer Products",
-        slug: null,
+          id: id,
+        displayName: designerData.name || "Designer Products",
         isCategoryPage: false,
         isDesignerPage: true
       };
     }
     
     return {
-      displayName: name || "All Products",
-      slug: null,
+      displayName: "All Products",
       isCategoryPage: false,
       isDesignerPage: false
     };
@@ -103,18 +83,14 @@ const SeeAllProduct = () => {
 
   const categoryInfo = getCategoryInfo();
 
-  // Find category ID from attribute values
-  const getCategoryId = () => {
-    if (!categoryInfo.slug || !attributeValues.Category) return null;
-    
-    const category = attributeValues.Category.find(
-      cat => cat.name_en?.toLowerCase() === categoryInfo.displayName?.toLowerCase()
-    );
-    
-    return category?._id || null;
-  };
-
-  const categoryId = getCategoryId();
+  useEffect(() => {
+    if (id && attributeValues.Category) {
+      const category = attributeValues.Category.find(cat => cat._id === id);
+      if (category) {
+        setCategoryName(category.name_en || category.name || "Category");
+      }
+    }
+  }, [id, attributeValues.Category]);
 
   const SORT_BY_OPTIONS = [
     { id: 1, name: "New Arrivals" },
@@ -137,23 +113,51 @@ const SeeAllProduct = () => {
     return params;
   });
 
-  // Auto-select category filter when on category page (only once on mount)
   useEffect(() => {
-    if (categoryId && categoryInfo.isCategoryPage) {
-      // Check if category is already selected
-      const isCategorySelected = selectedFilters.some(
-        filter => filter.attributeId === "Category" && filter.valueId === categoryId
-      );
+    const newParams = new URLSearchParams();
+    const filtersByAttr = {};
 
-      if (!isCategorySelected) {
-        // Remove any existing category filters and add the current one
-        const otherFilters = selectedFilters.filter(
-          filter => filter.attributeId !== "Category"
+    selectedFilters.forEach((filter) => {
+      if (!filtersByAttr[filter.attributeId]) filtersByAttr[filter.attributeId] = [];
+      filtersByAttr[filter.attributeId].push(filter.valueId);
+    });
+
+    Object.entries(filtersByAttr).forEach(([id, values]) => {
+      newParams.set(`filter_${id}`, values.join(","));
+    });
+
+    const currentParamsString = searchParams.toString();
+    const newParamsString = newParams.toString();
+    
+    if (currentParamsString !== newParamsString) {
+      setSearchParams(newParams, { replace: true });
+    }
+  }, [selectedFilters, setSearchParams, searchParams]);
+
+  useEffect(() => {
+    if (id && attributeValues.Category) {
+      const categoryExists = attributeValues.Category.some(cat => cat._id === id);
+      
+      if (categoryExists) {
+        const isCategorySelected = selectedFilters.some(
+          filter => filter.attributeId === "Category" && filter.valueId === id
         );
-        setSelectedFilters([...otherFilters, { attributeId: "Category", valueId: categoryId }]);
+
+        if (!isCategorySelected) {
+          const otherFilters = selectedFilters.filter(
+            filter => filter.attributeId !== "Category"
+          );
+          
+          const newFilters = [
+            ...otherFilters, 
+            { attributeId: "Category", valueId: id }
+          ];
+          
+          setSelectedFilters(newFilters);
+        }
       }
     }
-  }, [categoryId, categoryInfo.isCategoryPage]); // Removed selectedFilters from dependencies
+  }, [id, attributeValues.Category]);
 
   const toggleFilter = (attributeId) => {
     setExpandedFilters((prev) => ({
@@ -172,26 +176,6 @@ const SeeAllProduct = () => {
     }
   }, [attributesData]);
 
-useEffect(() => {
-  const newParams = new URLSearchParams();
-  const filtersByAttr = {};
-
-  selectedFilters.forEach((filter) => {
-    if (!filtersByAttr[filter.attributeId]) filtersByAttr[filter.attributeId] = [];
-    filtersByAttr[filter.attributeId].push(filter.valueId);
-  });
-
-  Object.entries(filtersByAttr).forEach(([id, values]) => {
-    newParams.set(`filter_${id}`, values.join(","));
-  });
-
-  // If no filters are selected, clear the search params entirely
-  if (selectedFilters.length === 0) {
-    setSearchParams({}, { replace: true });
-  } else {
-    setSearchParams(newParams, { replace: true });
-  }
-}, [selectedFilters, setSearchParams]);
   const handleFilterChange = (attributeId, valueId, isChecked) => {
     setSelectedFilters((prev) =>
       isChecked
@@ -207,7 +191,7 @@ useEffect(() => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const response = await callMiddleWare({
         method: "PATCH",
         endpoint: "products/getProducts",
@@ -235,8 +219,7 @@ useEffect(() => {
       });
       const attrs = response?.results?.attributes || [];
       setAttributesData(attrs);
-      
-      // Get values for all attributes including Category
+
       attrs.forEach((attr) => getValues(attr._id));
     } catch (err) {
       console.error(err?.message);
@@ -267,21 +250,13 @@ useEffect(() => {
     getSeeAllProducts();
   }, [getSeeAllProducts]);
 
-  // Clear all filters function
   const clearAllFilters = () => {
-    if (categoryInfo.isCategoryPage && categoryId) {
-      // If on category page, keep only the category filter
-      setSelectedFilters([{ attributeId: "Category", valueId: categoryId }]);
-    } else {
-      // If not on category page, clear all filters
-      setSelectedFilters([]);
-    }
+    setSelectedFilters([]);
   };
 
-  // Reset to category-only filters
   const resetToCategoryOnly = () => {
-    if (categoryInfo.isCategoryPage && categoryId) {
-      setSelectedFilters([{ attributeId: "Category", valueId: categoryId }]);
+    if (id) {
+      setSelectedFilters([{ attributeId: "Category", valueId: id }]);
     }
   };
 
@@ -324,7 +299,6 @@ useEffect(() => {
       <div className="productpage padding pt-md-4 pt-0">
         <div className="container">
           <div className="row">
-            {/* Top Bar */}
             <div className="col-md-12 mb-4">
               <div className="row align-items-center productpagetop">
                 <div className="col-md-12 mb-4">
@@ -333,8 +307,7 @@ useEffect(() => {
                       <h2>{categoryInfo.displayName}</h2>
                       <span>{products?.length || 0} Items</span>
                     </div>
-                    {/* Optional: Uncomment if you want to show filter controls */}
-                    {/* <div>
+                    <div>
                       {selectedFilters.length > 0 && (
                         <>
                           <button 
@@ -343,7 +316,7 @@ useEffect(() => {
                           >
                             Clear All Filters
                           </button>
-                          {categoryInfo.isCategoryPage && categoryId && (
+                          {id && selectedFilters.length > 1 && (
                             <button 
                               className="btn btn-outline-primary btn-sm"
                               onClick={resetToCategoryOnly}
@@ -353,18 +326,17 @@ useEffect(() => {
                           )}
                         </>
                       )}
-                    </div> */}
+                    </div>
                   </div>
                 </div>
                 {
                   isMobile ? (
-                   null
-                  ):(
+                    null
+                  ) : (
                     <>
-                    <div className="col-md-6 col-3"> <div className="filtermainhead">Filter</div> </div>
+                      <div className="col-md-6 col-3"> <div className="filtermainhead">Filter</div> </div>
                     </>
                   )}
-                {/* Mobile filter trigger */}
                 <div className="col-6 d-md-none">
                   <button
                     className="btn btn-outline-dark w-100"
@@ -395,10 +367,8 @@ useEffect(() => {
               </div>
             </div>
 
-            {/* Filters + Products */}
             <div className="col-md-12 px-md-0">
               <div className="row">
-                {/* Sidebar Filters (visible on desktop) */}
                 <div className="col-md-3 d-none d-md-block filtercol">
                   <div className="filterpart">
                     {attributesData?.map((attr) => (
@@ -447,7 +417,6 @@ useEffect(() => {
                   </div>
                 </div>
 
-                {/* Products */}
                 <div className="col-md-9 productcol">
                   <div className="row">
                     <Products products={products} loading={loading} classType={"col-small"} />
@@ -459,20 +428,19 @@ useEffect(() => {
         </div>
       </div>
 
-      {/* Mobile Filter Modal */}
       {showFilterModal && (
         <div className="mobile-filter-overlay">
           <div className="mobile-filter-content">
             <div className="mobile-filter-header d-flex justify-content-between align-items-center mb-3">
               <h5>Filters</h5>
-              <button 
-                className="btn-close position-relative" 
-                style={{top:'0px'}} 
+              <button
+                className="btn-close position-relative"
+                style={{ top: '0px' }}
                 onClick={() => setShowFilterModal(false)}
                 aria-label="Close"
               ></button>
             </div>
-          
+
             <div className="mobile-filter-body">
               {attributesData?.map((attr) => (
                 <div key={attr._id} className="mb-3">
@@ -506,7 +474,6 @@ useEffect(() => {
 
       <Footer />
 
-      {/* Inline Styles for Modal */}
       <style>{`
         .mobile-filter-overlay {
           position: fixed;

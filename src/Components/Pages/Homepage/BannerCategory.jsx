@@ -45,7 +45,7 @@ const BannerCategory = ({ category = [], loading }) => {
                   style={isMobile ? { width: "70%", scrollSnapAlign: "start" } : {}}
                 >
                   <Link
-                    to={`/category/${cat.name_en}`}
+                    to={`/category/${cat._id}`}
                     className="bannercategorybox text-center d-block"
                   >
                     <img

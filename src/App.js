@@ -64,6 +64,7 @@ function App() {
             <Route path="/" element={<Homepage />} />
             <Route path="/Authentication" element={<Authentication />} />
             <Route path="/Product/All/:name" element={<SeeAll />} />
+            
             <Route path="/Product" element={<SeeAll />} />
             <Route path="/Product/:id" element={<ProductDetails />} />
             <Route path="/Content/:name" element={<ContentManagement />} />
@@ -77,13 +78,13 @@ function App() {
             <Route path="/OrderDetails/:productId/:orderId" element={<OrderDetails />} />
             <Route path="/Career/:id" element={<CareerDetails />} />
             <Route path="/MyLoyaltyPoints" element={<MyLoyaltyPoints />} />
-            <Route path="/Category/:name" element={<SeeAll />} />
+            <Route path="/Category/:id" element={<SeeAll />} />
             <Route path="/MyOrders" element={<MyOrders />} />
             <Route path="/SavedAddress" element={<SavedAddress />} />
             <Route path="/Payment/Success" element={<OrderConfirm />} />
             <Route path="/Payment/Failed" element={<OrderFailed />} />
             <Route path="/Product/TryOn/:id" element={<TryOnModel />} />
-            <Route path="/Designer/:name" element={<SeeAll />} />
+            <Route path="/Designer/:id" element={<SeeAll />} />
           </Routes>
           <ScrollToTop />
         </>
