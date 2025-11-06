@@ -972,7 +972,8 @@ textarea::-webkit-scrollbar {
 
 .topdesignerlogo img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  border: 1px solid;
   border-radius: 10px;
 }
 

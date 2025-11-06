@@ -369,12 +369,12 @@ console.log()
                 <div className="row">
                     <div className="col-md-6 colleft">
                         <div className="productshow">
-                            <div className="productmainimg">
+                            <div className="productmaindetailimg">
                                 <img
                                     id="mainProductImage"
                                     src={mainImage}
                                     alt={product?.name_en || "Product Image"}
-                                    style={{ width: '100%', height: '717px', objectFit: 'cover' }}
+                                    style={{ width: '100%', height: '775px', objectFit: 'cover !important' }}
                                 />
                                 <button
                                     className="favicon"

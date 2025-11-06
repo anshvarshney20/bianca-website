@@ -308,7 +308,7 @@ const SeeAllProduct = () => {
                       <span>{products?.length || 0} Items</span>
                     </div>
                     <div>
-                      {selectedFilters.length > 0 && (
+                      {/* {selectedFilters.length > 0 && (
                         <>
                           <button 
                             className="btn btn-outline-secondary btn-sm me-2"
@@ -325,7 +325,7 @@ const SeeAllProduct = () => {
                             </button>
                           )}
                         </>
-                      )}
+                      )} */}
                     </div>
                   </div>
                 </div>
