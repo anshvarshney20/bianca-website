@@ -3009,8 +3009,8 @@ right: 12px;
     }
     .ai_recommdation_row{ 
         border-radius: 10px;
-        padding: 20px 10px;
-        margin: 0;
+        padding: 20px 0px;
+        /* margin: 0; */
     }
     .topdesignerlogo img {
         max-width: 100%;
