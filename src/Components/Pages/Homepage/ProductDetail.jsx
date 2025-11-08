@@ -592,7 +592,22 @@ console.log(productUrl)
                             </div>
                             <hr />
                             <div className="productdetbottom">
-                                <img src="/assets/img/Frame.png" alt="" />
+                                {/* <img src="/assets/img/Frame.png" alt="" /> */}
+                               <div className="row justify-content-center text-center mt-3">
+  <div className="col-auto d-flex align-items-center mx-3">
+    <img src="/assets/img/delivery.png" alt="Delivery" className="me-2" />
+    <span><>Delivery in 2-5 Days</></span>
+  </div>
+  <div className="col-auto d-flex align-items-center mx-3">
+    <img src="/assets/img/lockk.png" alt="Safe Payments" className="me-2" />
+    <span><>Safe Payments</></span>
+  </div>
+  <div className="col-auto d-flex align-items-center mx-3">
+    <img src="/assets/img/box.png" alt="Free Shipping" className="me-2" />
+    <span><>Free Shipping</></span>
+  </div>
+</div>
+
                                 <div className="accordion my-3" id="accordionExample">
                                     <div className="accordion-item mb-3">
                                         <h2 className="accordion-header" id="headingOne">
