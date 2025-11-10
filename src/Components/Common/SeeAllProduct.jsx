@@ -411,7 +411,7 @@ const SeeAllProduct = () => {
               <img
                 src={designerData?.logo}
                 alt="Logo"
-                style={{ borderRadius: "50%" }}
+                style={{ borderRadius: "50%",width:'140px',height:'140px' }}
                 onError={(e) => {
                   e.target.src = "/images/default-logo.png";
                 }}

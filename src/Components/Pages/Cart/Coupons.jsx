@@ -165,30 +165,10 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
     }
   };
 
-  // Function to apply default coupon
-  const applyDefaultCoupon = async () => {
-    if (couponDefault && couponDefault._id && !couponApplication) {
-      console.log("Applying default coupon:", couponDefault);
-      const success = await validateAndApplyCoupon(couponDefault);
-      if (success) {
-        console.log("Default coupon applied successfully");
-      } else {
-        console.log("Failed to apply default coupon");
-      }
-    }
-  };
-
   // lifecycle
   useEffect(() => {
     getAllCoupons();
   }, []);
-
-  // Apply default coupon when component mounts or couponDefault changes
-  useEffect(() => {
-    if (couponDefault && couponDefault._id) {
-      applyDefaultCoupon();
-    }
-  }, [couponDefault]);
 
   return (
     <>
@@ -457,9 +437,9 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                                 <div className="col ps-0">
                                   <div className="coupontitle">
                                     {coupon.name}
-                                    {isDefaultCoupon && (
+                                    {/* {isDefaultCoupon && (
                                       <span className="badge bg-info ms-2">Default</span>
-                                    )}
+                                    )} */}
                                   </div>
                                   <div className="coupon-code">
                                     <small className="text-muted">
