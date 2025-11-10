@@ -193,9 +193,9 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                     <div>
                       <strong>{t('Applied Coupon')}: </strong>
                       {couponApplication?.name}
-                      {couponDefault?._id === couponApplication?._id && (
+                      {/* {couponDefault?._id === couponApplication?._id && (
                         <span className="badge bg-info ms-2">Default</span>
-                      )}
+                      )} */}
                       <br />
                       <small className="text-success">
                         {getDiscountDisplay(couponApplication)}
