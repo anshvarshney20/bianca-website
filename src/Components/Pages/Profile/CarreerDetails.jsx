@@ -335,28 +335,20 @@ const CarreerDetails = () => {
                         <div className="careersbox position-relative d-block px-4 py-4">
                             <div className="carreerpost">{job.profile_en}</div>
                             <div className="location">Location: <span>{job.location}</span></div>
-                            <div className="jobpara mt-1 border-bottom pb-2">
+                            {/* <div className="jobpara mt-1 border-bottom pb-2">
                                 We are looking for a talented {job.profile_en} to join our team in {job.location}.
                                 The ideal candidate will have experience in {job.jobRequirements_en} and be ready to contribute to our dynamic work environment.
-                            </div>
+                            </div> */}
                             <div className="jobdescription border-bottom py-3">
                                 <span>Job Description</span>
                                 <div className="jobpara mt-1">
-                                    We are seeking a highly motivated and dedicated {job.profile_en} to join our team and contribute to the growth and success of our organization.
-                                    The ideal candidate will be responsible for handling daily tasks, managing projects efficiently, and collaborating with cross-functional teams to achieve company goals.
-                                    This role requires excellent problem-solving abilities, strong communication skills, and a proactive approach to challenges.
-                                    The candidate will also be expected to maintain high levels of accuracy, meet deadlines, and ensure quality in every aspect of their work.
-                                    By joining our team, you will have the opportunity to enhance your skills, take on new challenges, and grow within a supportive and dynamic environment where your contributions will make a real impact on our success.
+                                   {job.jobDescription_en}
                                 </div>
                             </div>
                             <div className="jobdescription border-bottom py-3">
                                 <span>Requirements</span>
                                 <div className="jobpara mt-1">
-                                    - {job.yearsOfExperience[0]}-{job.yearsOfExperience[1]} years of experience in {job.jobRequirements_en}<br />
-                                    - Strong knowledge of fashion trends and market analysis<br />
-                                    - Excellent negotiation and communication skills<br />
-                                    - Ability to work in a {job.mode} work environment<br />
-                                    - {job.availability === "immediate" ? "Immediate" : "Notice period"} availability
+                                    {job.jobRequirements_en}
                                 </div>
                             </div>
                             <div className="row pt-3">
@@ -378,12 +370,12 @@ const CarreerDetails = () => {
                                         <div className="jobpara mt-1">{job.mode.charAt(0).toUpperCase() + job.mode.slice(1)}</div>
                                     </div>
                                 </div>
-                                <div className="col-md-6 mb-3">
+                                {/* <div className="col-md-6 mb-3">
                                     <div className="jobdescription">
                                         <span>Salary</span>
                                         <div className="jobpara mt-1">${job.salary}K/year</div>
                                     </div>
-                                </div>
+                                </div> */}
                             </div>
                         </div>
                     </div>
