@@ -14,6 +14,7 @@ import Search from "./Search";
 import { getDeviceId } from "../../httpServices/deviceId";
 import { persistor } from "../../app/store";
 import { t } from "i18next";
+import useHomeStore from "../../app/homeStore";
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -24,6 +25,19 @@ const Header = () => {
   const [userCurrency, setUserCurrency] = useState("SAR - Saudi Riyal");
   const [userCountry, setUserCountry] = useState("SA");
   const [userTimezone, setUserTimezone] = useState("");
+  const [activeTab, setActiveTab] = useState("nav-home"); // Track active tab
+  
+  const {
+    category,
+    products,
+    bestSellingData,
+    fetchHomeData,
+    trendingProduct
+  } = useHomeStore();
+
+  useEffect(() => {
+    fetchHomeData();
+  }, [fetchHomeData]);
 
   const { cart, profile, isUserLoggedIn, wishList } = useSelector((state) => ({
     cart: state?.commonSlice?.cartState,
@@ -32,10 +46,10 @@ const Header = () => {
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
     wishList: state?.commonSlice?.wishState?.wishList?.length || 0,
   }));
-  console.log(isUserLoggedIn)
+
   // Function to update timezone with country information
   const updateTimeZone = async (timezone, countryName) => {
-    const deviceId = getDeviceId(); // ✅ get deviceId automatically
+    const deviceId = getDeviceId();
     try {
       const response = await callMiddleWare({
         method: 'PUT',
@@ -44,10 +58,10 @@ const Header = () => {
           deviceId: deviceId,
           time_zone: timezone,
           deviceOS: 'web',
-          country: countryName, // ✅ Pass full country name
+          country: countryName,
         }
       });
-      localStorage.setItem("country",countryName)
+      localStorage.setItem("country", countryName)
 
       if (response?.data?.success) {
         console.log('Timezone updated successfully:', { timezone, countryName });
@@ -65,7 +79,7 @@ const Header = () => {
       return timezone;
     } catch (error) {
       console.error('Error getting timezone:', error);
-      return "Asia/Riyadh"; // Default fallback
+      return "Asia/Riyadh";
     }
   };
 
@@ -76,10 +90,10 @@ const Header = () => {
       const data = await response.json();
 
       const countryCode = data.country_code;
-      const countryName = data.country_name; // ✅ Full name
+      const countryName = data.country_name;
       const timezone = data.timezone;
 
-      setUserCountry(countryName); // ✅ store full name instead of code
+      setUserCountry(countryName);
 
       const currencyMap = {
         'Saudi Arabia': 'SAR - Saudi Riyal',
@@ -92,12 +106,11 @@ const Header = () => {
       setUserCurrency(detectedCurrency);
 
       localStorage.setItem('userCurrency', detectedCurrency);
-      localStorage.setItem('userCountry', countryName); // ✅ Save full name
+      localStorage.setItem('userCountry', countryName);
 
       const finalTimezone = timezone || getUserTimezone();
       setUserTimezone(finalTimezone);
 
-      // ✅ Pass full name here
       if (finalTimezone && countryName) {
         dispatch(setCurrency(countryName));
         await updateTimeZone(finalTimezone, countryName);
@@ -123,16 +136,11 @@ const Header = () => {
     }
   };
 
-
   // Function to handle currency change
   const handleCurrencyChange = (event) => {
     const newCurrency = event.target.value;
     setUserCurrency(newCurrency);
     localStorage.setItem('userCurrency', newCurrency);
-
-    // You can dispatch an action here to update currency in your Redux store
-    // dispatch(updateCurrency(newCurrency));
-
     toast.success(`Currency changed to ${newCurrency}`);
   };
 
@@ -143,20 +151,112 @@ const Header = () => {
       'USD - US Dollar',
       'AED - UAE Dirham',
       'QAR - Qatari Riyal',
-      // 'EUR - Euro',
-      // 'GBP - British Pound',
-      // 'CAD - Canadian Dollar',
-      // 'AUD - Australian Dollar',
-      // 'INR - Indian Rupee',
-      // 'JPY - Japanese Yen',
-      // 'CNY - Chinese Yuan',
-      // 'KRW - South Korean Won',
-      // 'SGD - Singapore Dollar',
-      // 'BHD - Bahraini Dinar',
-
       'KWD - Kuwaiti Dinar',
       'OMR - Omani Rial'
     ];
+  };
+
+  // Function to handle tab change
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId);
+  };
+
+  // Function to get products by category
+  const getProductsByCategory = (categoryId) => {
+    if (!products || !Array.isArray(products)) return [];
+    return products.filter(product => product.category_id === categoryId);
+  };
+
+  // Function to render products for a specific category
+  const renderCategoryProducts = (categoryId, limit = 8) => {
+    const categoryProducts = getProductsByCategory(categoryId);
+    const productsToShow = categoryProducts.slice(0, limit);
+
+    if (productsToShow.length === 0) {
+      return <p>{t('No products available in this category')}</p>;
+    }
+
+    return (
+      <div className="row menuproductflex justify-content-center">
+        {productsToShow.map((product) => (
+          <div key={product.id} className="col-md-3 mb-4">
+            <Link 
+              to={`/product/${product.id}`} 
+              className="searchproduct"
+              onClick={() => setShowMenu(false)}
+            >
+              <div className="searchproductimgg">
+                <img 
+                  src={product?.variant?.images?.[0]?.url || "/assets/img/placeholder.jpg"} 
+                  alt={product?.name_en} 
+                />
+              </div>
+              <div className="searchproductname">{product?.name_en}</div>
+            </Link>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  // Function to render all products
+  const renderAllProducts = (limit = 8) => {
+    if (!products || !Array.isArray(products)) {
+      return <p>{t('No products available')}</p>;
+    }
+
+    const productsToShow = products.slice(0, limit);
+console.log(productsToShow)
+    return (
+      <div className="row menuproductflex justify-content-center">
+        {trendingProduct.map((product) => (
+          <div key={product.id} className="col-md-3 mb-4">
+            <Link 
+              to={`/product/${product.id}`} 
+              className="searchproduct"
+              onClick={() => setShowMenu(false)}
+            >
+              <div className="searchproductimgg">
+                <img 
+                  src={product?.variant?.images?.[0]?.url || "/assets/img/placeholder.jpg"} 
+                  alt={product?.name_en} 
+                />
+              </div>
+              <div className="searchproductname">{product?.name_en}</div>
+            </Link>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  // Function to render categories
+  const renderCategories = () => {
+    if (!category || !Array.isArray(category)) {
+      return <p>{t('No categories available')}</p>;
+    }
+
+    return (
+      <div className="row menuproductflex justify-content-center">
+        {category.map((cat) => (
+          <div key={cat.id} className="col-md-3 mb-4">
+            <Link 
+              to={`/category/${cat.id}`} 
+              className="searchproduct"
+              onClick={() => setShowMenu(false)}
+            >
+              <div className="searchproductimgg">
+                <img 
+                  src={cat.image || "/assets/img/placeholder.jpg"} 
+                  alt={cat.name_en} 
+                />
+              </div>
+              <div className="searchproductname">{cat.name_en}</div>
+            </Link>
+          </div>
+        ))}
+      </div>
+    );
   };
 
   // Detect country and currency on component mount
@@ -167,14 +267,14 @@ const Header = () => {
   // Toggle functions
   const toggleProfile = () => {
     setShowProfile((prev) => {
-      if (!prev) setShowMenu(false); // close menu if opening profile
+      if (!prev) setShowMenu(false);
       return !prev;
     });
   };
 
   const toggleMenu = () => {
     setShowMenu((prev) => {
-      if (!prev) setShowProfile(false); // close profile if opening menu
+      if (!prev) setShowProfile(false);
       return !prev;
     });
   };
@@ -182,7 +282,6 @@ const Header = () => {
   const handleLogout = () => {
     setShowProfile(false);
     setShowMenu(false);
-
     dispatch(logoutProfile());
     persistor.purge();
     localStorage.clear();
@@ -257,11 +356,11 @@ const Header = () => {
                   <a
                     className="headericons"
                     href="#"
-                    onClick={(e) => { 
+                    onClick={(e) => {
                       e.preventDefault();
-                      if(isUserLoggedIn){
-                      handleProtectedNavigation("/MyWishlists");
-                      }else{
+                      if (isUserLoggedIn) {
+                        handleProtectedNavigation("/MyWishlists");
+                      } else {
                         navigate('/*')
                       }
                     }}
@@ -294,11 +393,7 @@ const Header = () => {
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
-                      // if (profile) {
                       toggleProfile();
-                      // } else {
-                      //   navigate('/Authentication');
-                      // }
                     }}
                   >
                     <img src="/assets/img/profile.png" alt="Profile" />
@@ -381,39 +476,94 @@ const Header = () => {
                     <div className="container d-lg-block d-md-none d-none">
                       <nav>
                         <div className="nav nav-tabs" id="nav-tab" role="tablist">
-                          <button className="nav-link active" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home" type="button" role="tab" aria-controls="nav-home" aria-selected="true">Best Sellers</button>
-                          <button className="nav-link" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-profile" type="button" role="tab" aria-controls="nav-profile" aria-selected="false">All Products</button>
-                          <button className="nav-link" id="nav-contact-tab" data-bs-toggle="tab" data-bs-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact" aria-selected="false">All Categories</button>
+                          <button 
+                            className={`nav-link ${activeTab === "nav-home" ? "active" : ""}`}
+                            id="nav-home-tab" 
+                            onClick={() => handleTabChange("nav-home")}
+                            type="button"
+                          >
+                            Best Sellers
+                          </button>
+                          <button 
+                            className={`nav-link ${activeTab === "nav-profile" ? "active" : ""}`}
+                            id="nav-profile-tab" 
+                            onClick={() => handleTabChange("nav-profile")}
+                            type="button"
+                          >
+                            All Products
+                          </button>
+                          <button 
+                            className={`nav-link ${activeTab === "nav-contact" ? "active" : ""}`}
+                            id="nav-contact-tab" 
+                            onClick={() => handleTabChange("nav-contact")}
+                            type="button"
+                          >
+                            All Categories
+                          </button>
                         </div>
                       </nav>
                       <div className="tab-content" id="nav-tabContent">
-                        {/* Tab panes content would go here */}
-                        <div className="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+                        {/* Best Sellers Tab */}
+                        <div className={`tab-pane fade ${activeTab === "nav-home" ? "show active" : ""}`} id="nav-home" role="tabpanel">
                           <div className="row pt-5 pb-4 px-2 justify-content-center">
+                            <div className="col-md-12">
+                              {bestSellingData && bestSellingData.length > 0 ? (
+                                <div className="row menuproductflex justify-content-center">
+                                  {bestSellingData.map((product) => (
+                                    <div key={product.id} className="col-md-3 mb-4">
+                                      <Link 
+                                        to={`/product/${product.id}`} 
+                                        className="searchproduct"
+                                        onClick={() => setShowMenu(false)}
+                                      >
+                                        <div className="searchproductimgg">
+                                          <img 
+                                            src={product?.variant?.images?.[0]?.url || "/assets/img/placeholder.jpg"} 
+                                            alt={product?.name_en} 
+                                          />
+                                        </div>
+                                        <div className="searchproductname">{product?.name_en}</div>
+                                      </Link>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <p>{t('No best selling products available')}</p>
+                              )}
+                            </div>
                             <div className="col-md-12 text-center">
-                              <p>{t('Best Sellers content would appear here')}</p>
+                              <Link className="viewall" to="/Product" onClick={() => setShowMenu(false)}>
+                                View All
+                              </Link>
                             </div>
                           </div>
                         </div>
-                        <div className="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
+
+                        {/* All Products Tab */}
+                        <div className={`tab-pane fade ${activeTab === "nav-profile" ? "show active" : ""}`} id="nav-profile" role="tabpanel">
                           <div className="row pt-5 pb-4 px-2 justify-content-center">
+                            <div className="col-md-12">
+                              {renderAllProducts()}
+                            </div>
                             <div className="col-md-12 text-center">
-                              <p>{t('All Products content would appear here')}</p>
+                              <Link className="viewall" to="/Product" onClick={() => setShowMenu(false)}>
+                                View All
+                              </Link>
                             </div>
                           </div>
                         </div>
-                        <div className="tab-pane fade" id="nav-contact" role="tabpanel" aria-labelledby="nav-contact-tab">
+
+                        {/* All Categories Tab */}
+                        <div className={`tab-pane fade ${activeTab === "nav-contact" ? "show active" : ""}`} id="nav-contact" role="tabpanel">
                           <div className="row pt-5 pb-4 px-2 justify-content-center">
-                            <div className="col-md-12 text-center">
-                              <p>{t('All Categories content would appear here')}</p>
+                            <div className="col-md-12">
+                              {renderCategories()}
                             </div>
-                          </div>
-                        </div>
-                        <div className="tab-pane fade" id="nav-Instagram" role="tabpanel" aria-labelledby="nav-Instagram-tab">
-                          <div className="row pt-5 pb-4 px-2 justify-content-center">
-                            <div className="col-md-12 text-center">
-                              <p>{t('Instagram Collection content would appear here')}</p>
-                            </div>
+                            {/* <div className="col-md-12 text-center">
+                              <Link className="viewall" to="/" onClick={() => setShowMenu(false)}>
+                                View All Categories
+                              </Link>
+                            </div> */}
                           </div>
                         </div>
                       </div>

@@ -177,6 +177,64 @@ const OrderDetails = () => {
                       : t(`Cancellation Approved`)
                   }</div>
                  )}
+
+                 
+                 {order?.products?.isReturned && (
+  <div
+    style={{
+      marginInline: 15,
+      borderRadius: 12,
+    }}
+  >
+    <p style={{ fontSize: "16px", fontWeight: "500" }}>
+      {order?.products?.returnStatus === "Pending"
+        ? t("Return Request Pending")
+        : order?.products?.returnStatus === "Rejected"
+        ? t("Return Rejected")
+        : t("Return Approved")}
+    </p>
+
+    {order?.products?.rejectReason && (
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          marginTop: 6,
+        }}
+      >
+        <p style={{ margin: 0 }}>{order?.products?.rejectReason}</p>
+      </div>
+    )}
+
+    {order?.products?.returnStatus === "Rejected" && (
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          marginTop: 10,
+        }}
+      >
+        <p style={{ fontFamily: "GothamBook, sans-serif", margin: 0 }}>
+          {t("Contact Support?")}
+        </p>
+        <button
+          // onClick={openWhatsApp}
+          style={{
+            background: "none",
+            border: "none",
+            color: "green",
+            cursor: "pointer",
+            fontFamily: "GothamBook, sans-serif",
+            marginInline: 4,
+          }}
+        >
+          {t("WhatsApp")}
+        </button>
+      </div>
+    )}
+  </div>
+)}
+
                     {/* Delivery Address */}
                     <div className="samedesignborder mb-3 mt-3">
                       <div className="ordersummary">

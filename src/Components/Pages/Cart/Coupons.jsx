@@ -420,7 +420,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                         return (
                           <div className="col-md-6 mb-3" key={coupon._id}>
                             <div
-                              className={`mycouponmain ${couponApplication?._id === coupon._id
+                              className={`mycouponmain h-100 ${couponApplication?._id === coupon._id
                                 ? "applied"
                                 : ""
                                 } ${!canApply ? "expired" : ""}`}
