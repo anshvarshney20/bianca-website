@@ -199,15 +199,15 @@ console.log(paymentAmount)
 
           localStorage.setItem("paymentData", JSON.stringify(payload));
 console.log(payload)
-          // if (paymentLink) {
-          //   // open in same tab as your original code did
-          //   window.open(paymentLink, "_self");
-          //   return;
-          // } else {
-          //   // fallback: navigate to a success/checkout page if available
-          //   toast.success("Payment initiated. Redirecting...");
-          //   // navigate("/payment/success"); // enable if you have a route
-          // }
+          if (paymentLink) {
+            // open in same tab as your original code did
+            window.open(paymentLink, "_self");
+            return;
+          } else {
+            // fallback: navigate to a success/checkout page if available
+            toast.success("Payment initiated. Redirecting...");
+            // navigate("/payment/success"); // enable if you have a route
+          }
         }
       } else {
         try {
