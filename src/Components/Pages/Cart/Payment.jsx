@@ -134,7 +134,7 @@ const Payment = ({ setCoupleApplicable }) => {
         products: getCartProducts().map((p) => ({
           name_en: p.name_en || "Product",
           quantity: p.quantity,
-          price: (p.price).toFixed(2), // unit price
+          price: (p.price).toFixed(2) * p.quantity, // unit price
         })),
         name: defaultAddress?.name || "Customer",
         email: defaultAddress?.email || "",
@@ -154,13 +154,14 @@ const Payment = ({ setCoupleApplicable }) => {
         // include coupon id if present so backend can reconcile (optional)
         appliedCouponId: couponApplication?._id ?? null,
       };
+      console.log(paymentData)
       const Newpayload = {
         products: getCartProducts(),
         giftCardId: "", // if you have gift card logic, include it
         addressId: addressId,
         address: paymentData.address,
         amount: subtotal.toFixed(2),
-        paidAmount: discounts.toFixed(2),
+        paidAmount: paymentAmount.toFixed(2),
         discount: discounts.toFixed(2),
         couponDiscount: couponDiscount,
         finalAmount: paymentAmount.toFixed(2),
@@ -172,7 +173,8 @@ const Payment = ({ setCoupleApplicable }) => {
         endpoint: "payment/payment",
         data: paymentData,
       });
-
+      console.log(paymentData)
+console.log(paymentAmount)
       if (paymentAmount > 0) {
         if (!response?.error) {
           // Extract payment link & invoice
@@ -186,7 +188,7 @@ const Payment = ({ setCoupleApplicable }) => {
             addressId: addressId,
             address: paymentData.address,
             amount: subtotal.toFixed(2),
-            paidAmount: discounts.toFixed(2),
+            paidAmount: paymentAmount.toFixed(2),
             discount: discounts.toFixed(2),
             couponDiscount: couponDiscount,
             finalAmount: paymentAmount.toFixed(2),
@@ -197,15 +199,15 @@ const Payment = ({ setCoupleApplicable }) => {
 
           localStorage.setItem("paymentData", JSON.stringify(payload));
 console.log(payload)
-          if (paymentLink) {
-            // open in same tab as your original code did
-            window.open(paymentLink, "_self");
-            return;
-          } else {
-            // fallback: navigate to a success/checkout page if available
-            toast.success("Payment initiated. Redirecting...");
-            // navigate("/payment/success"); // enable if you have a route
-          }
+          // if (paymentLink) {
+          //   // open in same tab as your original code did
+          //   window.open(paymentLink, "_self");
+          //   return;
+          // } else {
+          //   // fallback: navigate to a success/checkout page if available
+          //   toast.success("Payment initiated. Redirecting...");
+          //   // navigate("/payment/success"); // enable if you have a route
+          // }
         }
       } else {
         try {

@@ -91,9 +91,7 @@ const PaymentSuccess = ({ payment }) => {
         </div>
       </div>
     );
-  }
-
-  // Default (non-web) Payment Success
+  }else{
   return (
     <div className="paymentstatus padding">
       <div className="container py-md-5">
@@ -127,6 +125,10 @@ const PaymentSuccess = ({ payment }) => {
       </div>
     </div>
   );
+  }
+
+  // Default (non-web) Payment Success
+
 };
 
 export default PaymentSuccess;
