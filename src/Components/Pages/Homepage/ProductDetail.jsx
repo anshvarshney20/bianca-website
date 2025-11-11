@@ -24,7 +24,15 @@ const ProductDetail = () => {
         isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
         currency: state?.commonSlice?.currency,
     }));
-
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768); // You can adjust the breakpoint
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
     const getProductDetails = async () => {
         try {
             setLoading(true);
@@ -592,8 +600,13 @@ console.log(productUrl)
                             </div>
                             <hr />
                             <div className="productdetbottom">
-                                {/* <img src="/assets/img/Frame.png" alt="" /> */}
+                             
                                <div className="row justify-content-center text-center mt-3">
+                                  {
+                                    isMobile ? (
+                                         <img src="/assets/img/Frame.png" alt="" />
+                                    ):(
+                                        <>
   <div className="col-auto d-flex align-items-center mx-3">
     <img src="/assets/img/delivery.png" alt="Delivery" className="me-2" />
     <span><>Delivery in 2-5 Days</></span>
@@ -606,6 +619,10 @@ console.log(productUrl)
     <img src="/assets/img/box.png" alt="Free Shipping" className="me-2" />
     <span><>Free Shipping</></span>
   </div>
+  </>
+                                    )
+                                  }
+
 </div>
 
                                 <div className="accordion my-3" id="accordionExample">
