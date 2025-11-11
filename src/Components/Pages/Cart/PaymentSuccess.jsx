@@ -42,7 +42,7 @@ const PaymentSuccess = ({ payment }) => {
   const paymentId = queryParams.get("paymentId");
   const Id = queryParams.get("Id");
 const handleProceed = () => {
-  navigate('/MyOrders');
+
 };
   if (type === "web") {
     return (
@@ -73,10 +73,10 @@ const handleProceed = () => {
                             localStorage.clear();
                             sessionStorage.clear();
                             dispatch(setAppliedCoupon(null));
-                            navigate('/MyOrders')
+window.location.href = `/MyOrders`;
                           } else {
                             dispatch(setAppliedCoupon(null));
-                            navigate('/MyOrders')
+window.location.href = `/MyOrders`;
                           }
                         }
                         }
@@ -114,7 +114,7 @@ const handleProceed = () => {
 
               <div className="row mt-4 justify-content-center">
                 <div className="col-md-auto">
-                  <button className="authbtns1 px-5 w-auto successButton"onClick={handleProceed}>
+                  <button className="authbtns1 px-5 w-auto successButton">
                     {t('Proceed Now')}
                   </button>
                 </div>

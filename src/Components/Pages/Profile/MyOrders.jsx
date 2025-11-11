@@ -104,7 +104,7 @@ const MyOrders = () => {
       return {
         status: order?.statusMessage,
         class: "order_1",
-        icon: "delivered.png",
+        icon: "outoudelivery.png",
         text: `on ${formatDate(order.updatedAt)}`,
       };
     } else if (isProcessing) {
