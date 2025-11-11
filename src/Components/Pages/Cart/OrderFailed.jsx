@@ -25,7 +25,7 @@ const OrderFailed = () => {
                 </p>
 
                 <div className="row mt-4 justify-content-center">
-                  <div className="col-md-auto mb-md-0 mb-2">
+                  <div className="col-auto mb-md-0 mb-2">
                     <button
                       className="authbtns2 px-5 w-auto failureButton"
                       onClick={handleGoToCart}
