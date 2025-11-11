@@ -74,9 +74,9 @@ const Banners = ({ bannerData, loading }) => {
 
   const handleBannerClick = (banner) => {
     if (banner?.productId) {
-      navigate(`/Product/${banner.productId}`);
+      navigate(`/product/${banner.productId}`);
     } else if (banner?.categoryId) {
-      navigate(`/Category/${banner.categoryId}`);
+      navigate(`/category/${banner.categoryId}`);
     }
   };
 
