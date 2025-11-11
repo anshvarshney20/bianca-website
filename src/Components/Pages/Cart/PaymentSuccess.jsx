@@ -41,7 +41,9 @@ const PaymentSuccess = ({ payment }) => {
   const type = queryParams.get("type");
   const paymentId = queryParams.get("paymentId");
   const Id = queryParams.get("Id");
-
+const handleProceed = () => {
+  navigate('/MyOrders');
+};
   if (type === "web") {
     return (
       <div className="paymentstatus padding">
@@ -112,9 +114,7 @@ const PaymentSuccess = ({ payment }) => {
 
               <div className="row mt-4 justify-content-center">
                 <div className="col-md-auto">
-                  <button className="authbtns1 px-5 w-auto successButton" onClick={()=>{
-                    navigate('/MyOrders')
-                  }}>
+                  <button className="authbtns1 px-5 w-auto successButton"onClick={handleProceed}>
                     {t('Proceed Now')}
                   </button>
                 </div>

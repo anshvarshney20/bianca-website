@@ -22,9 +22,6 @@ const SavedAddress = () => {
     isLoading: state?.commonSlice?.isLoading,
   }));
 
-  const allowedCountries = [
-  
-  ];
 
   const {
     control,
@@ -62,9 +59,6 @@ const SavedAddress = () => {
           throw new Error(t("Invalid phone number format."));
         }
 
-        if (!allowedCountries.includes(parsedNumber.country.toLowerCase())) {
-          throw new Error(t("Phone number from this country is not allowed."));
-        }
 
         const addressData = {
           name: data.fullName.trim(),
@@ -109,7 +103,7 @@ const SavedAddress = () => {
         toast.error(error?.message || t("Failed to save address"));
       }
     },
-    [crud, reset, dispatch, allowedCountries]
+    [crud, reset, dispatch]
   );
 
   const removeAddress = async (id) => {
@@ -349,16 +343,13 @@ const SavedAddress = () => {
                               if (!parsed || !parsed.isValid()) {
                                 return t("Please enter a valid phone number");
                               }
-                              if (!allowedCountries.includes(parsed.country.toLowerCase())) {
-                                return t("Phone number from this country is not allowed");
-                              }
                               return true;
                             }
                           }}
                           render={({ field: { onChange, value } }) => (
                             <PhoneInput
                               country={'tr'}
-                              onlyCountries={allowedCountries}
+                              // onlyCountries={allowedCountries}
                               value={value}
                               onChange={(phone) => onChange(phone)}
                               inputStyle={{
@@ -607,16 +598,13 @@ const SavedAddress = () => {
                               if (!parsed || !parsed.isValid()) {
                                 return t("Please enter a valid phone number");
                               }
-                              if (!allowedCountries.includes(parsed.country.toLowerCase())) {
-                                return t("Phone number from this country is not allowed");
-                              }
+                            
                               return true;
                             }
                           }}
                           render={({ field: { onChange, value } }) => (
                             <PhoneInput
                               country={'tr'}
-                              onlyCountries={allowedCountries}
                               value={value}
                               onChange={(phone) => onChange(phone)}
                               inputStyle={{
