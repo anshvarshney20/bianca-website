@@ -86,7 +86,15 @@ const ProductDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768); // You can adjust the breakpoint
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   const [productData, setProductData] = useState(null); // normalized product object
   const [products, setNewProducts] = useState([]);
   const [similar, setSimilar] = useState([])
@@ -559,40 +567,82 @@ const ProductDetails = () => {
                 </div>
               ) : (
                 <div className="productshow">
-                  <div className="productmainimg">
-                    <img
-                      id="mainProductImage"
-                      src={mainImage || "/assets/img/placeholder-product.jpg"}
-                      alt={productData?.name_en || t("Product")}
-                    />
-                    <a
-                      className="favicon"
-                      onClick={() => addToWishlist(productData?._id, currentVariant)}
-                      style={{ cursor: "pointer" }}
-                    >
-                      <img
-                        src={
-                          currentVariant && wishlistStatus[currentVariant._id]
-                            ? "/assets/img/liked.png"
-                            : "/assets/img/heart.png"
-                        }
-                        alt="wishlist"
-                        style={{ cursor: "pointer" }}
-                      />
-                    </a>
 
-                    {productData?.categoryId?.[0]?.name_en === "Accessories" ? null : (
-                      <a
-                        className="tryonbtn"
-                        data-bs-toggle="modal"
-                        data-bs-target="#warning"
-                        href="#!"
-                      >
-                        <img src="/assets/img/tryon.png" alt="Try on" /> {t("Try on")}
-                      </a>
-                    )}
-                  </div>
+                  {
+                    isMobile ? (
+                      <div className="productmainimg">
+                        <img
+                          id="mainProductImage"
+                          src={mainImage || "/assets/img/placeholder-product.jpg"}
+                          alt={productData?.name_en || t("Product")}
+                        />
+                        <a
+                          className="favicon"
+                          onClick={() => addToWishlist(productData?._id, currentVariant)}
+                          style={{ cursor: "pointer" }}
+                        >
+                          <img
+                            src={
+                              currentVariant && wishlistStatus[currentVariant._id]
+                                ? "/assets/img/liked.png"
+                                : "/assets/img/heart.png"
+                            }
+                            alt="wishlist"
+                            style={{ cursor: "pointer" }}
+                          />
+                        </a>
 
+                        {productData?.categoryId?.[0]?.name_en === "Accessories" ? null : (
+                          <a
+                            className="tryonbtn"
+                            data-bs-toggle="modal"
+                            data-bs-target="#warning"
+                            href="#!"
+                          >
+                            <img src="/assets/img/tryon.png" alt="Try on" /> {t("Try on")}
+                          </a>
+                        )}
+                      </div>
+
+                    ) : (
+                      <div className="productmainimg">
+                        <div className="h-100 w-fit-content position-relative">
+                          <img
+                            id="mainProductImage"
+                            src={mainImage || "/assets/img/placeholder-product.jpg"}
+                            alt={productData?.name_en || t("Product")}
+                          />
+                          <a
+                            className="favicon"
+                            onClick={() => addToWishlist(productData?._id, currentVariant)}
+                            style={{ cursor: "pointer" }}
+                          >
+                            <img
+                              src={
+                                currentVariant && wishlistStatus[currentVariant._id]
+                                  ? "/assets/img/liked.png"
+                                  : "/assets/img/heart.png"
+                              }
+                              alt="wishlist"
+                              style={{ cursor: "pointer" }}
+                            />
+                          </a>
+
+                          {productData?.categoryId?.[0]?.name_en === "Accessories" ? null : (
+                            <a
+                              className="tryonbtn"
+                              data-bs-toggle="modal"
+                              data-bs-target="#warning"
+                              href="#!"
+                            >
+                              <img src="/assets/img/tryon.png" alt="Try on" /> {t("Try on")}
+                            </a>
+                          )}
+
+                        </div>
+                      </div>
+                    )
+                  }
                   {currentVariant?.images?.length > 1 && (
                     <div className="producthumbnail">
                       {currentVariant.images.map((image, index) => (
