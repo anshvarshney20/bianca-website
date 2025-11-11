@@ -168,19 +168,15 @@ const OrderDetails = () => {
                           </div>
                         )}
                     </div>
-                    {order?.status == "Delivered" &&
-                      order?.products?.isReturned == false && (
-                        <a
-                          className="cancelorderbtns mt-3"
-                          onClick={() => {
-                            setCancelOrder(true);
-                            dispatch(setOrderDetails(order));
-                          }}
-                          style={{ cursor: "pointer" }}
-                        >
-                          Cancel Order
-                        </a>
-                      )}
+                 {order?.products?.isCancelled && (
+                                          <div className="couponhead mb-2">{
+                    order?.products?.cancelStatus == 'Pending'
+                      ? t(`Cancellation Request Pending`)
+                      : order?.products?.cancelStatus == 'Rejected'
+                      ? t(`Cancellation Rejected`)
+                      : t(`Cancellation Approved`)
+                  }</div>
+                 )}
                     {/* Delivery Address */}
                     <div className="samedesignborder mb-3 mt-3">
                       <div className="ordersummary">

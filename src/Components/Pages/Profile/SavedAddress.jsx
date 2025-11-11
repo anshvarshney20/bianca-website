@@ -249,7 +249,6 @@ const SavedAddress = () => {
                               <div className="col-6">
                                 <a 
                                   className="d-flex me-0" 
-                                  href="javascript:;"
                                   onClick={() => removeAddress(item._id)}
                                 >
                                   {t("Delete")}

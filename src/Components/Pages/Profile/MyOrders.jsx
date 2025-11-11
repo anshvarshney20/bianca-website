@@ -97,7 +97,7 @@ const MyOrders = () => {
       return {
         status: order?.statusMessage,
         class: "order_3",
-        icon: "pending.png",
+        icon: "ordericon.png",
         text: t("Waiting for approval"),
       };
     } else if (isDelivered) {
