@@ -921,41 +921,41 @@ const ProductDetails = () => {
       {/* Recommended lists */}
       {
         products?.length > 0 && (
-                <div className="similarproduct pt-5 pb-lg-4">
-        <div className="container pb-4">
-          <div className="row">
-            <div className="col-md-12 mb-4">
-              <div className="similarproducthead">{t('Recommended Accessories')}</div>
-            </div>
-            <div className="col-md-12">
+          <div className="similarproduct pt-5 pb-lg-4">
+            <div className="container pb-4">
               <div className="row">
-                <Products products={products} loading={loading} classType={"col-medium"} />
+                <div className="col-md-12 mb-4">
+                  <div className="similarproducthead">{t('Recommended Accessories')}</div>
+                </div>
+                <div className="col-md-12">
+                  <div className="row">
+                    <Products products={products} loading={loading} classType={"col-medium"} />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
         )
       }
-{
-  similar?.length > 0 && (
-      <div className="similarproduct py-5">
-        <div className="container pb-4">
-          <div className="row">
-            <div className="col-md-12 mb-4">
-              <div className="similarproducthead">{t('Customer Also Viewed')}</div>
-            </div>
-            <div className="col-md-12">
+      {
+        similar?.length > 0 && (
+          <div className="similarproduct py-5">
+            <div className="container pb-4">
               <div className="row">
-                <Products products={similar} loading={loading} classType={"col-medium"} />
+                <div className="col-md-12 mb-4">
+                  <div className="similarproducthead">{t('Customer Also Viewed')}</div>
+                </div>
+                <div className="col-md-12">
+                  <div className="row">
+                    <Products products={similar} loading={loading} classType={"col-medium"} />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-  )
-}
+        )
+      }
 
       {/* Size guide modal (unchanged) */}
       <div className="modal fade sizeguidemodal addtocartmodal" id="sizeguide" tabIndex={-1} aria-labelledby="exampleModalLabel" aria-hidden="true">
