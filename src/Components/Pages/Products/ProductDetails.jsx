@@ -919,7 +919,9 @@ const ProductDetails = () => {
       </div>
 
       {/* Recommended lists */}
-      <div className="similarproduct pt-5 pb-lg-4">
+      {
+        products?.length > 0 && (
+                <div className="similarproduct pt-5 pb-lg-4">
         <div className="container pb-4">
           <div className="row">
             <div className="col-md-12 mb-4">
@@ -934,6 +936,10 @@ const ProductDetails = () => {
         </div>
       </div>
 
+        )
+      }
+{
+  similar?.length > 0 && (
       <div className="similarproduct py-5">
         <div className="container pb-4">
           <div className="row">
@@ -948,6 +954,8 @@ const ProductDetails = () => {
           </div>
         </div>
       </div>
+  )
+}
 
       {/* Size guide modal (unchanged) */}
       <div className="modal fade sizeguidemodal addtocartmodal" id="sizeguide" tabIndex={-1} aria-labelledby="exampleModalLabel" aria-hidden="true">
