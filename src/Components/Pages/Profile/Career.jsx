@@ -141,7 +141,7 @@ const Career = () => {
           <div className="carreerpost">{job.profile_en || t("Position")}</div>
           <div className="location">{t("Location")}: <span>{job.location || t("Not specified")}</span></div>
           <div className="d-flex mt-3">
-            <div className="jobtype">{t("Full time")}</div>
+            {/* <div className="jobtype">{t("Full time")}</div> */}
             <div className="jobtype">{getJobTypeClass(job.mode)}</div>
           </div>
           {

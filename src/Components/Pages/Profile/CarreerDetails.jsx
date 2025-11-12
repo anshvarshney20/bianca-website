@@ -22,19 +22,34 @@ const CarreerDetails = () => {
         email: '',
         nationality: '',
         address: '',
-        image: null
+        resume: null // Changed from 'image' to 'resume'
     })
 
     // Validation errors state
     const [formErrors, setFormErrors] = useState({})
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const [imagePreview, setImagePreview] = useState(null)
+    const [filePreview, setFilePreview] = useState(null) // Changed from imagePreview
+    const [fileName, setFileName] = useState('') // Added for file name display
 
     // Regex patterns for validation
     const validationPatterns = {
         email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
         name: /^[a-zA-Z\s]{2,50}$/,
         address: /^.{10,200}$/
+    }
+
+    // Supported file types
+    const supportedFileTypes = {
+        images: ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'],
+        documents: ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+    }
+
+    const getAllowedFileTypes = () => {
+        return [...supportedFileTypes.images, ...supportedFileTypes.documents];
+    }
+
+    const getFileTypeDescription = () => {
+        return "Supported formats: PDF, DOC, DOCX, JPG, PNG, GIF (Max size: 5MB)";
     }
 
     const getJobDetails = async (id) => {
@@ -60,7 +75,6 @@ const CarreerDetails = () => {
         }
     }, [id])
 
-    // Form validation function
     // Form validation function
     const validateForm = () => {
         const errors = {}
@@ -98,14 +112,13 @@ const CarreerDetails = () => {
             errors.address = 'Address should be 10-200 characters long'
         }
 
-        // Image validation (✅ make it mandatory)
-        if (!formData.image) {
-            errors.image = 'Image is required'
+        // Resume validation (mandatory)
+        if (!formData.resume) {
+            errors.resume = 'Resume/CV is required'
         }
 
         return errors
     }
-
 
     // Handle input changes
     const handleInputChange = (e) => {
@@ -124,7 +137,6 @@ const CarreerDetails = () => {
         }
     }
 
-    // Handle phone number change
     // Handle phone number change with country code
     const handlePhoneChange = (value, country) => {
         setFormData(prev => ({
@@ -141,17 +153,17 @@ const CarreerDetails = () => {
         }
     }
 
-    // Handle file upload
+    // Handle file upload - now supports both images and documents
     const handleFileUpload = (e) => {
         const file = e.target.files[0]
 
         if (file) {
             // Validate file type
-            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
+            const allowedTypes = getAllowedFileTypes();
             if (!allowedTypes.includes(file.type)) {
                 setFormErrors(prev => ({
                     ...prev,
-                    image: 'Please upload only JPG, PNG, or GIF images'
+                    resume: 'Please upload only PDF, DOC, DOCX, JPG, PNG, or GIF files'
                 }))
                 return
             }
@@ -160,40 +172,57 @@ const CarreerDetails = () => {
             if (file.size > 5 * 1024 * 1024) {
                 setFormErrors(prev => ({
                     ...prev,
-                    image: 'File size should be less than 5MB'
+                    resume: 'File size should be less than 5MB'
                 }))
                 return
             }
 
-            // Clear image error
+            // Clear resume error
             setFormErrors(prev => ({
                 ...prev,
-                image: ''
+                resume: ''
             }))
 
-            // Set file and create preview
+            // Set file
             setFormData(prev => ({
                 ...prev,
-                image: file
+                resume: file
             }))
 
-            // Create image preview
-            const reader = new FileReader()
-            reader.onload = (e) => {
-                setImagePreview(e.target.result)
+            // Set file name for display
+            setFileName(file.name)
+
+            // Create preview for images only
+            if (supportedFileTypes.images.includes(file.type)) {
+                const reader = new FileReader()
+                reader.onload = (e) => {
+                    setFilePreview(e.target.result)
+                }
+                reader.readAsDataURL(file)
+            } else {
+                // For documents, show a document icon preview
+                setFilePreview('/assets/img/document-icon.png') // You can add a document icon
             }
-            reader.readAsDataURL(file)
         }
     }
 
-    // Remove uploaded image
-    const removeImage = () => {
+    // Remove uploaded file
+    const removeFile = () => {
         setFormData(prev => ({
             ...prev,
-            image: null
+            resume: null
         }))
-        setImagePreview(null)
+        setFilePreview(null)
+        setFileName('')
         document.getElementById('uploadfile').value = ''
+    }
+
+    // Get file icon based on type
+    const getFileIcon = (fileType) => {
+        if (supportedFileTypes.documents.includes(fileType)) {
+            return '/assets/img/pdf-icon.png'; // Add PDF/document icon
+        }
+        return '/assets/img/image-icon.png'; // Add image icon
     }
 
     // Handle form submission
@@ -209,14 +238,14 @@ const CarreerDetails = () => {
                 const submitData = new FormData()
                 submitData.append('name', formData.fullName.trim())
                 submitData.append('phone_number', formData.phoneNumber)
-                submitData.append('country_code', formData.countryCode) // ✅ added
+                submitData.append('country_code', formData.countryCode)
                 submitData.append('email', formData.email.trim())
                 submitData.append('country', formData.nationality)
                 submitData.append('address', formData.address.trim())
                 submitData.append('jobId', id)
 
-                if (formData.image) {
-                    submitData.append('image', formData.image)
+                if (formData.resume) {
+                    submitData.append('resume', formData.resume) // Changed from 'image' to 'resume'
                 }
 
                 const response = await callMiddleWare({
@@ -229,12 +258,22 @@ const CarreerDetails = () => {
                     toast.success(response?.message)
                     getJobDetails(id)
                     document.getElementById('ccnnl').click()
-                    // success toast / modal close logic
+                    // Reset form after successful submission
+                    setFormData({
+                        fullName: '',
+                        phoneNumber: '',
+                        email: '',
+                        nationality: '',
+                        address: '',
+                        resume: null
+                    })
+                    setFilePreview(null)
+                    setFileName('')
                 }
 
             } catch (error) {
                 console.error('Error submitting application:', error)
-                alert('Failed to submit application. Please try again.')
+                toast.error('Failed to submit application. Please try again.')
             } finally {
                 setIsSubmitting(false)
             }
@@ -335,10 +374,6 @@ const CarreerDetails = () => {
                         <div className="careersbox position-relative d-block px-4 py-4">
                             <div className="carreerpost">{job.profile_en}</div>
                             <div className="location">Location: <span>{job.location}</span></div>
-                            {/* <div className="jobpara mt-1 border-bottom pb-2">
-                                We are looking for a talented {job.profile_en} to join our team in {job.location}.
-                                The ideal candidate will have experience in {job.jobRequirements_en} and be ready to contribute to our dynamic work environment.
-                            </div> */}
                             <div className="jobdescription border-bottom py-3">
                                 <span>Job Description</span>
                                 <div className="jobpara mt-1">
@@ -370,12 +405,6 @@ const CarreerDetails = () => {
                                         <div className="jobpara mt-1">{job.mode.charAt(0).toUpperCase() + job.mode.slice(1)}</div>
                                     </div>
                                 </div>
-                                {/* <div className="col-md-6 mb-3">
-                                    <div className="jobdescription">
-                                        <span>Salary</span>
-                                        <div className="jobpara mt-1">${job.salary}K/year</div>
-                                    </div>
-                                </div> */}
                             </div>
                         </div>
                     </div>
@@ -470,24 +499,39 @@ const CarreerDetails = () => {
                     border-color: #dc3545;
                 }
 
-                .image-preview-container {
+                .file-preview-container {
                     position: relative;
-                    display: inline-block;
+                    display: flex;
+                    align-items: center;
                     margin-top: 1rem;
-                }
-
-                .image-preview {
-                    width: 150px;
-                    height: 150px;
-                    object-fit: cover;
+                    padding: 1rem;
+                    background: #f8f9fa;
                     border-radius: 8px;
-                    border: 2px solid #dee2e6;
+                    border: 2px dashed #dee2e6;
                 }
 
-                .remove-image-btn {
-                    position: absolute;
-                    top: -8px;
-                    right: -8px;
+                .file-preview {
+                    width: 60px;
+                    height: 60px;
+                    object-fit: contain;
+                    margin-right: 1rem;
+                }
+
+                .file-info {
+                    flex: 1;
+                }
+
+                .file-name {
+                    font-weight: 600;
+                    margin-bottom: 0.25rem;
+                }
+
+                .file-size {
+                    font-size: 0.8rem;
+                    color: #6c757d;
+                }
+
+                .remove-file-btn {
                     background: #dc3545;
                     color: white;
                     border: none;
@@ -501,7 +545,7 @@ const CarreerDetails = () => {
                     justify-content: center;
                 }
 
-                .remove-image-btn:hover {
+                .remove-file-btn:hover {
                     background: #c82333;
                 }
 
@@ -541,7 +585,7 @@ const CarreerDetails = () => {
                 }
             `}</style>
 
-            {/* Enhanced Modal with Validation */}
+            {/* Enhanced Modal with File Upload Support */}
             <div className="modal fade addtocartmodal needhelpmodal" id="applyjob" tabIndex={-1} aria-labelledby="exampleModalLabel" aria-hidden="true">
                 <div className="modal-dialog modal-dialog-centered">
                     <div className="modal-content">
@@ -702,40 +746,53 @@ const CarreerDetails = () => {
                                             </div>
                                         </div>
 
-                                        {/* Upload Image with Preview */}
+                                        {/* Upload Resume/CV with Preview */}
                                         <div className="col-md-12 form-group mb-4">
-                                            <label className="labelinput">Upload Image</label>
+                                            <label className="labelinput">Upload Resume/CV*</label>
                                             <div className="uploadboxmain">
                                                 <input
                                                     type="file"
                                                     className="d-none"
                                                     id="uploadfile"
-                                                    accept="image/*"
+                                                    accept=".pdf,.doc,.docx,image/*"
                                                     onChange={handleFileUpload}
                                                 />
                                                 <label htmlFor="uploadfile">
                                                     <div className="text-center">
                                                         <img src="/assets/img/upload1.png" alt="Upload" />
-                                                        <span>Upload Your Image</span>
+                                                        <span>Upload Your Resume/CV</span>
                                                     </div>
                                                 </label>
                                             </div>
                                             <div className="upload-info">
-                                                Supported formats: JPG, PNG, GIF (Max size: 5MB)
+                                                {getFileTypeDescription()}
                                             </div>
-                                            {formErrors.image && (
-                                                <div className="form-error">{formErrors.image}</div>
+                                            {formErrors.resume && (
+                                                <div className="form-error">{formErrors.resume}</div>
                                             )}
 
-                                            {/* Image Preview */}
-                                            {imagePreview && (
-                                                <div className="image-preview-container">
-                                                    <img src={imagePreview} alt="Preview" className="image-preview" />
+                                            {/* File Preview */}
+                                            {formData.resume && (
+                                                <div className="file-preview-container">
+                                                    <img 
+                                                        src={filePreview} 
+                                                        alt="Preview" 
+                                                        className="file-preview" 
+                                                        onError={(e) => {
+                                                            e.target.src = '/assets/img/pdf.png'
+                                                        }}
+                                                    />
+                                                    <div className="file-info">
+                                                        <div className="file-name">{fileName}</div>
+                                                        <div className="file-size">
+                                                            {(formData.resume.size / 1024 / 1024).toFixed(2)} MB
+                                                        </div>
+                                                    </div>
                                                     <button
                                                         type="button"
-                                                        className="remove-image-btn"
-                                                        onClick={removeImage}
-                                                        title="Remove image"
+                                                        className="remove-file-btn"
+                                                        onClick={removeFile}
+                                                        title="Remove file"
                                                     >
                                                         ×
                                                     </button>
@@ -775,7 +832,6 @@ const CarreerDetails = () => {
                     </div>
                 </div>
             </div>
-
         </>
     )
 }
