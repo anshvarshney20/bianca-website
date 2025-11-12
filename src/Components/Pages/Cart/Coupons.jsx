@@ -348,6 +348,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
           <div className="mt-4">
             <a
               className="authbtns2 w-100"
+              style={{cursor:'pointer'}}
               onClick={() => {
                 dispatch(setScreenState("Address"))
                 window.scrollTo(0, 0);
@@ -361,6 +362,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
         {selectedAddress && (
           <div className="mt-4">
             <a
+             style={{cursor:'pointer'}}
               className="authbtns2 w-100"
               onClick={() => makeDefaultAddress(selectedAddress._id)}
             >

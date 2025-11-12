@@ -166,7 +166,7 @@ const Payment = ({ setCoupleApplicable }) => {
         couponDiscount: couponDiscount,
         finalAmount: paymentAmount.toFixed(2),
         paymentMethod: selectedPaymentMethod,
-        appliedCouponId: couponApplication?._id ?? null,
+        couponId: couponApplication?._id ?? null,
       };
       const response = await callMiddleWare({
         method: "POST",
@@ -193,7 +193,7 @@ console.log(paymentAmount)
             couponDiscount: couponDiscount,
             finalAmount: paymentAmount.toFixed(2),
             paymentMethod: selectedPaymentMethod,
-            appliedCouponId: couponApplication?._id ?? null,
+            couponId: couponApplication?._id ?? null,
             invoiceId,
           };
 
