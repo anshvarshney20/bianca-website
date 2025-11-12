@@ -90,14 +90,14 @@ const MyOrders = () => {
       return {
         status: order?.statusMessage,
         class: "order_2",
-        icon: "ordericon.png",
+        icon: "outoudelivery.png",
         text: `on ${formatDate(order.updatedAt)}`,
       };
     } else if (hasPendingCancellation) {
       return {
         status: order?.statusMessage,
         class: "order_3",
-        icon: "ordericon.png",
+        icon: "outoudelivery.png",
         text: t("Waiting for approval"),
       };
     } else if (isDelivered) {
@@ -485,7 +485,7 @@ const MyOrders = () => {
                       className="form-control"
                       value={appState.searchItem}
                       onChange={(e) => updateState({ searchItem: e.target.value })}
-                      placeholder={t("Search for products, brands and more")}
+                      placeholder={t("Search for Orders")}
                     />
                   </div>
                 </div>

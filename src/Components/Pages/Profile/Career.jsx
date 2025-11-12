@@ -133,18 +133,29 @@ const Career = () => {
   )
 
   // Job item component
-  const JobItem = ({ job }) => (
-    <div className="col-md-6 mb-3">
-      <Link to={`/Career/${job._id}`} className="careersbox position-relative d-block">
-        <div className="carreerpost">{job.profile_en || t("Position")}</div>
-        <div className="location">{t("Location")}: <span>{job.location || t("Not specified")}</span></div>
-        <div className="d-flex mt-3">
-          <div className="jobtype">{t("Full time")}</div>
-          <div className="jobtype">{getJobTypeClass(job.mode)}</div>
-        </div>
-      </Link>
-    </div>
-  )
+  const JobItem = ({ job }) => {
+    console.log(job)
+    return (
+      <div className="col-md-6 mb-3">
+        <Link to={`/Career/${job._id}`} className="careersbox position-relative d-block">
+          <div className="carreerpost">{job.profile_en || t("Position")}</div>
+          <div className="location">{t("Location")}: <span>{job.location || t("Not specified")}</span></div>
+          <div className="d-flex mt-3">
+            <div className="jobtype">{t("Full time")}</div>
+            <div className="jobtype">{getJobTypeClass(job.mode)}</div>
+          </div>
+          {
+            job?.isApplied ? (
+              <span class="badge bg-success text-dark position-absolute"> Applied</span>
+
+            ) : (
+              null
+            )
+          }
+        </Link>
+      </div>
+    )
+  }
 
   // Job request item component
   const JobRequestItem = ({ request }) => (

@@ -334,16 +334,16 @@ const SavedAddress = () => {
                           control={control}
                           rules={{ 
                             required: t("Phone number is required"),
-                            validate: (value) => {
-                              if (!value || value.length < 10) {
-                                return t("Please enter a valid phone number");
-                              }
-                              const parsed = parsePhoneNumberFromString(`+${value}`);
-                              if (!parsed || !parsed.isValid()) {
-                                return t("Please enter a valid phone number");
-                              }
-                              return true;
-                            }
+                            // validate: (value) => {
+                            //   if (!value || value.length < 10) {
+                            //     return t("Please enter a valid phone number");
+                            //   }
+                            //   const parsed = parsePhoneNumberFromString(`+${value}`);
+                            //   if (!parsed || !parsed.isValid()) {
+                            //     return t("Please enter a valid phone number");
+                            //   }
+                            //   return true;
+                            // }
                           }}
                           render={({ field: { onChange, value } }) => (
                             <PhoneInput
@@ -589,17 +589,17 @@ const SavedAddress = () => {
                           control={control}
                           rules={{ 
                             required: t("Phone number is required"),
-                            validate: (value) => {
-                              if (!value || value.length < 10) {
-                                return t("Please enter a valid phone number");
-                              }
-                              const parsed = parsePhoneNumberFromString(`+${value}`);
-                              if (!parsed || !parsed.isValid()) {
-                                return t("Please enter a valid phone number");
-                              }
+                            // validate: (value) => {
+                            //   if (!value || value.length < 10) {
+                            //     return t("Please enter a valid phone number");
+                            //   }
+                            //   const parsed = parsePhoneNumberFromString(`+${value}`);
+                            //   if (!parsed || !parsed.isValid()) {
+                            //     return t("Please enter a valid phone number");
+                            //   }
                             
-                              return true;
-                            }
+                            //   return true;
+                            // }
                           }}
                           render={({ field: { onChange, value } }) => (
                             <PhoneInput

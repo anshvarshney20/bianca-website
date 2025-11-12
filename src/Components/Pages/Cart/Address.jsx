@@ -185,33 +185,61 @@ const Address = ({ setCoupleApplicable }) => {
       if (!response?.error) {
         dispatch(getAddress());
         toast.success(response?.message || "Address deleted");
+        
+        // If we're deleting the currently selected address, update selection
+        if (selectedAddress?._id === id) {
+          const remainingAddresses = address?.addresses?.filter(addr => addr._id !== id);
+          if (remainingAddresses?.length > 0) {
+            setSelectedAddress(remainingAddresses[0]);
+          } else {
+            setSelectedAddress(null);
+          }
+        }
       }
     } catch (error) {
       toast.error("Failed to delete address");
     }
   };
 
+  // Fixed makeDefaultAddress function
   const makeDefaultAddress = async (id) => {
     try {
-      if (isUserLoggedIn) {
+      // Always make the API call to set default address
+      const response = await callMiddleWare({
+        method: "get", // Changed to POST as it's more standard for this operation
+        endpoint: "user/setDefaultAddress",
+        id
+        // data: { addressId: id }, // Send as data instead of ID parameter
+      });
+
+      if (!response?.error) {
+        toast.success("Default address set successfully!");
+        
+        // Refresh addresses to get updated default status
         dispatch(getAddress());
+        
+        // Update the selected address
+        const updatedAddress = address?.addresses?.find(addr => addr._id === id);
+        if (updatedAddress) {
+          setSelectedAddress(updatedAddress);
+        }
+        
+        // Move to payment screen
         dispatch(setScreenState("Payment"));
       } else {
-        const response = await callMiddleWare({
-          method: "get",
-          endpoint: "user/setDefaultAddress",
-          id,
-        });
-
-        if (!response?.error) {
-          toast.success("Default address set successfully!");
-          dispatch(getAddress());
-          dispatch(setScreenState("Payment"));
-        }
+        throw new Error(response?.error?.message || "Failed to set default address");
       }
     } catch (error) {
-      toast.error("Failed to set default address");
+      console.error("Set default address error:", error);
+      toast.error(error?.message || "Failed to set default address");
     }
+  };
+
+  // Handle address selection
+  const handleAddressSelect = (item) => {
+    setSelectedAddress(item);
+    // Optionally set as default immediately when selected
+    // makeDefaultAddress(item._id);
   };
 
   const handleEditAddress = (item) => {
@@ -280,7 +308,7 @@ const Address = ({ setCoupleApplicable }) => {
                             name="address"
                             className="d-none"
                             checked={selectedAddress?._id === item._id}
-                            onChange={() => setSelectedAddress(item)}
+                            onChange={() => handleAddressSelect(item)}
                           />
                           <label htmlFor={item._id}>{item.type}</label>
                         </div>
@@ -298,6 +326,11 @@ const Address = ({ setCoupleApplicable }) => {
                           {item.email && (
                             <div className="addressemail">
                               Email: {item.email}
+                            </div>
+                          )}
+                          {item.isDefault && (
+                            <div className="default-badge text-success small mt-1">
+                              ✓ Default Address
                             </div>
                           )}
                         </div>
@@ -322,9 +355,16 @@ const Address = ({ setCoupleApplicable }) => {
                           >
                             Delete
                           </a>
+                      
                         </div>
                       </div>
                     ))
+                  )}
+
+                  {!isLoading && (!address?.addresses || address.addresses.length === 0) && (
+                    <div className="text-center py-4">
+                      <p>No addresses found. Please add a new address.</p>
+                    </div>
                   )}
 
                   <a
@@ -341,7 +381,10 @@ const Address = ({ setCoupleApplicable }) => {
               </div>
             </div>
 
-            <Coupons selectedAddress={selectedAddress} makeDefaultAddress={makeDefaultAddress} />
+            <Coupons 
+              selectedAddress={selectedAddress} 
+              makeDefaultAddress={makeDefaultAddress} 
+            />
           </div>
         </div>
       </div>
@@ -444,12 +487,12 @@ const Address = ({ setCoupleApplicable }) => {
                           control={control}
                           rules={{
                             required: "Phone number is required",
-                            validate: (value) => {
-                              if (!value || value.length < 10) {
-                                return "Please enter a valid phone number";
-                              }
-                              return true;
-                            }
+                            // validate: (value) => {
+                            //   if (!value || value.length < 10) {
+                            //     return "Please enter a valid phone number";
+                            //   }
+                            //   return true;
+                            // }
                           }}
                           render={({ field: { onChange, value } }) => (
                             <PhoneInput
