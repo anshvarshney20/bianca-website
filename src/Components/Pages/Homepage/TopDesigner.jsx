@@ -23,7 +23,7 @@ const TopDesigner = ({ fashionData, loading }) => {
     dots: false,
     infinite: true,
     speed: 600,
-    slidesToShow: 1,
+    slidesToShow: 2,
     slidesToScroll: 1,
     arrows: false,
     autoplay: true,

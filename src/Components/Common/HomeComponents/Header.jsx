@@ -387,7 +387,7 @@ console.log(productsToShow)
                 </div>
 
                 {/* Profile - Desktop */}
-                <div className="col-auto pe-0 d-lg-block d-md-none d-none">
+                <div className="col-auto pe-0">
                   <a
                     className="headericons profiletoggle"
                     href="#"
@@ -462,18 +462,16 @@ console.log(productsToShow)
                 <div className="col-auto">
                   <a className="headericons barsbtn" onClick={(e) => {
                     e.preventDefault();
-                    if (profile) {
+                   
                       toggleMenu();
-                    } else {
-                      navigate('/Authentication');
-                    }
+                   
                   }} href="#" style={{ cursor: 'pointer' }}>
                     <img src="/assets/img/barss.png" alt="Menu" />
                   </a>
 
                   <div className={`mainmenu ${showMenu ? "active" : ""}`}>
                     {/* Desktop Menu */}
-                    <div className="container d-lg-block d-md-none d-none">
+                    <div className="container">
                       <nav>
                         <div className="nav nav-tabs" id="nav-tab" role="tablist">
                           <button 
