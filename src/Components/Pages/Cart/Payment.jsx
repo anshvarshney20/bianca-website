@@ -153,7 +153,6 @@ const Payment = ({ setCoupleApplicable }) => {
             `${defaultAddress?.address ?? ""}${defaultAddress?.city ? ", " + defaultAddress.city : ""}${defaultAddress?.zipCode ? ", " + defaultAddress.zipCode : ""}`,
         },
         type: "web",
-        // include coupon id if present so backend can reconcile (optional)
         appliedCouponId: couponApplication?._id ?? null,
       };
       console.log(paymentData)
