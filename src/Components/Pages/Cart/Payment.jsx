@@ -146,6 +146,8 @@ const Payment = ({ setCoupleApplicable }) => {
           name: defaultAddress?.name || "Customer",
           email: defaultAddress?.email || "",
           phoneNumber: defaultAddress?.phoneNumber || "",
+          city: defaultAddress?.city || "",
+          zipCode: defaultAddress?.zipCode || "",
           countryCode: defaultAddress?.countryCode || "",
           address:
             `${defaultAddress?.address ?? ""}${defaultAddress?.city ? ", " + defaultAddress.city : ""}${defaultAddress?.zipCode ? ", " + defaultAddress.zipCode : ""}`,

@@ -598,10 +598,10 @@ console.log(productUrl)
                                     </div>
                                 </div>
                             </div>
-                            <hr />
+                            {/* <hr /> */}
                             <div className="productdetbottom">
                              
-                               <div className="row justify-content-center text-center mt-3">
+                               {/* <div className="row justify-content-center text-center mt-3">
                                   {
                                     isMobile ? (
                                          <img src="/assets/img/Frame.png" alt="" />
@@ -623,7 +623,7 @@ console.log(productUrl)
                                     )
                                   }
 
-</div>
+</div> */}
 
                                 <div className="accordion my-3" id="accordionExample">
                                     <div className="accordion-item mb-3">
