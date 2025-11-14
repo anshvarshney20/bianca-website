@@ -24,15 +24,15 @@ const ProductDetail = () => {
         isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
         currency: state?.commonSlice?.currency,
     }));
-  const [isMobile, setIsMobile] = useState(false);
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth <= 768); // You can adjust the breakpoint
-    };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+    const [isMobile, setIsMobile] = useState(false);
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth <= 768); // You can adjust the breakpoint
+        };
+        handleResize();
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+    }, []);
     const getProductDetails = async () => {
         try {
             setLoading(true);
@@ -369,239 +369,239 @@ const ProductDetail = () => {
     const images = product?.images || [];
     console.log(productDetails?.variants?.[0]?.images?.[0]?.url)
     const mainImage = productDetails?.productId?.variants?.[0]?.images?.[0]?.url;
-console.log()
+    console.log()
     return (
-       mainImage && (
-         <div className="productdetailspage pt-lg-4 pb-lg-5">
-            <div className="container">
-                <div className="row">
-                    <div className="col-md-6 colleft">
-                        <div className="productshow">
-                            <div className="productmaindetailimg">
-                                <img
-                                    id="mainProductImage"
-                                    src={mainImage}
-                                    alt={product?.name_en || "Product Image"}
-                                    style={{ width: '100%', height: '775px', objectFit: 'cover !important' }}
-                                />
-                                <button
-                                    className="favicon"
-                                    onClick={addToWishlist}
-                                    style={{
-                                        background: 'none',
-                                        border: 'none',
-                                        cursor: 'pointer',
-                                        position: 'absolute',
-                                        top: '10px',
-                                        right: '10px'
-                                    }}
-                                >
+        mainImage && (
+            <div className="productdetailspage pt-lg-4 pb-lg-5">
+                <div className="container">
+                    <div className="row">
+                        <div className="col-md-6 colleft">
+                            <div className="productshow">
+                                <div className={isMobile ? "productmaindetailimgmobile" : "productmaindetailimg"}>
                                     <img
-                                        src={
-                                            wishlistStatus[selectedVariant?._id]
-                                                ? "/assets/img/liked.png"
-                                                : "/assets/img/heart.png"
-                                        }
-                                        alt="Add to favorites"
+                                        id="mainProductImage"
+                                        src={mainImage}
+                                        alt={product?.name_en || "Product Image"}
+                                        style={{ width: '100%', height: isMobile ? '550px' : '750px', objectFit: 'cover !important' }}
                                     />
-                                </button>
-                            </div>
-                            {images.length > 0 && (
-                                <div className="producthumbnail">
-                                    {images.map((image, index) => (
-                                        <div key={index} className="thumbnailbox">
-                                            <img
-                                                src={image.url}
-                                                alt={`Thumbnail ${index + 1}`}
-                                                onClick={() => changeImage(index)}
-                                                style={{
-                                                    // width: '80px',
-                                                    // height: '80px',
-                                                    objectFit: 'cover',
-                                                    cursor: 'pointer',
-                                                    border: selectedImageIndex === index ? '2px solid #007bff' : '1px solid #ddd'
-                                                }}
-                                            />
-                                        </div>
-                                    ))}
+                                    <button
+                                        className="favicon"
+                                        onClick={addToWishlist}
+                                        style={{
+                                            background: 'none',
+                                            border: 'none',
+                                            cursor: 'pointer',
+                                            position: 'absolute',
+                                            top: '10px',
+                                            right: '10px'
+                                        }}
+                                    >
+                                        <img
+                                            src={
+                                                wishlistStatus[selectedVariant?._id]
+                                                    ? "/assets/img/liked.png"
+                                                    : "/assets/img/heart.png"
+                                            }
+                                            alt="Add to favorites"
+                                        />
+                                    </button>
                                 </div>
-                            )}
+                                {images.length > 0 && (
+                                    <div className="producthumbnail">
+                                        {images.map((image, index) => (
+                                            <div key={index} className="thumbnailbox">
+                                                <img
+                                                    src={image.url}
+                                                    alt={`Thumbnail ${index + 1}`}
+                                                    onClick={() => changeImage(index)}
+                                                    style={{
+                                                        // width: '80px',
+                                                        // height: '80px',
+                                                        objectFit: 'cover',
+                                                        cursor: 'pointer',
+                                                        border: selectedImageIndex === index ? '2px solid #007bff' : '1px solid #ddd'
+                                                    }}
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                    <div className="col-md-6 colright">
-                        <div className="productright">
-                            <div className="productdetilstop">
-                                <div className="row align-items-center">
-                                    <div className="col">
-                                        <div className="sku mb-1">
-                                            SKU#: {product?.productId || "N/A"}
+                        <div className="col-md-6 colright">
+                            <div className="productright">
+                                <div className="productdetilstop">
+                                    <div className="row align-items-center">
+                                        <div className="col">
+                                            <div className="sku mb-1">
+                                                SKU#: {product?.productId || "N/A"}
+                                            </div>
+                                            <div className="prdtnamee mb-1">
+                                                {product?.name_en || "Product Name"}
+                                            </div>
+                                            <div className="prdtpriceee">
+                                                {currency === 'Saudi Arabia'
+                                                    ? 'SAR'
+                                                    : currency === 'Qatar'
+                                                        ? 'QAR'
+                                                        : currency === 'United Arab Emirates'
+                                                            ? 'AED'
+                                                            : currency === 'United States'
+                                                                ? '$'
+                                                                : '$'}{selectedVariant?.price || product?.price || "0.00"}
+                                            </div>
                                         </div>
-                                        <div className="prdtnamee mb-1">
-                                            {product?.name_en || "Product Name"}
-                                        </div>
-                                        <div className="prdtpriceee">
-                                            {currency === 'Saudi Arabia'
-                                                ? 'SAR'
-                                                : currency === 'Qatar'
-                                                    ? 'QAR'
-                                                    : currency === 'United Arab Emirates'
-                                                        ? 'AED'
-                                                        : currency === 'United States'
-                                                            ? '$'
-                                                            : '$'}{selectedVariant?.price || product?.price || "0.00"}
-                                        </div>
-                                    </div>
-                                    <div className="col-auto">
-                                     <button
-  style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-  onClick={async () => {
-    try {
-      // Build product-specific URL safely
-      const productUrl = `${window.location.origin}`;
-console.log(productUrl)
-      if (navigator.share) {
-        await navigator.share({
-          title: product?.name_en || 'Product',
-          text: product?.description_en || '',
-          url: productUrl,
-        });
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(productUrl);
-        toast.success('Link copied to clipboard!');
-      } else {
-        // Fallback method for older browsers
-        const textArea = document.createElement('textarea');
-        textArea.value = productUrl;
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textArea);
-        toast.success('Link copied to clipboard!');
-      }
-    } catch (err) {
-      console.error('Share error:', err);
-      toast.error('Unable to share link. Please copy manually.');
-    }
-  }}
->
-  <img src="/assets/img/upload.png" alt="Share" />
-</button>
-
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="productdetilmid mb-4">
-                                <div className="row mb-4">
-                                    <div className="col-md-12 mb-0">
-                                        <div className="row addtocartmodalmain">
-                                            {/* Color Selection */}
-                                            {availableColors.length > 0 && (
-                                                <div className="col-md-12 mb-3 border-bottom pb-3">
-                                                    <div className="row">
-                                                        <div className="col-md-12 mb-2">
-                                                            <div className="cartoptionhead">
-                                                                Select Color
-                                                            </div>
-                                                        </div>
-                                                        <div className="col-md-12">
-                                                            <div className="row flex-nowrap px-2">
-                                                                {availableColors.map((color, index) => (
-                                                                    <div key={color.id} className="col-auto px-1">
-                                                                        <button
-                                                                            className={`cartcolor ${getColorClass(color.value, index)} ${selectedColor?.id === color.id ? 'active' : ''}`}
-                                                                            onClick={() => handleColorSelect(color)}
-                                                                            title={color.name}
-
-                                                                            style={{
-                                                                                border: 'none', cursor: 'pointer',
-                                                                                width: '35px',
-                                                                                height: '35px',
-                                                                                borderRadius: '50%',
-                                                                            }}
-                                                                        />
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {/* Size Selection */}
-                                            {availableSizes.length > 0 && (
-                                                <div className="col-md-12 mb-3">
-                                                    <div className="row">
-                                                        <div className="col-md-12 mb-2 d-flex align-items-center justify-content-between">
-                                                            <div className="cartoptionhead">
-                                                                Select Size
-                                                            </div>
-                                                            <button
-                                                                className="sizeguide"
-                                                                href="javascript:void(0);"
-                                                                data-bs-toggle="modal"
-                                                                data-bs-target="#sizeguide"
-                                                                style={{ background: 'none', border: 'none', textDecoration: 'underline', cursor: 'pointer' }}
-                                                            >
-                                                                Size Guide
-                                                            </button>
-                                                        </div>
-                                                        <div className="col-md-12">
-                                                            <div className="row flex-nowrap px-2">
-                                                                {availableSizes.map((size) => (
-                                                                    <div key={size.id} className="col-auto px-1">
-                                                                        <button
-                                                                            className={`selectsizee ${selectedSize?.id === size.id ? 'active' : ''}`}
-                                                                            onClick={() => handleSizeSelect(size)}
-                                                                            style={{ background: selectedSize?.id === size.id ? '' : 'white', border: '1px solid #ddd', cursor: 'pointer' }}
-                                                                        >
-                                                                            {size.name}
-                                                                        </button>
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="row">
-                                    <div className="col-md-12 mb-md-0 mb-3 py-2">
-                                        {product?.categoryId?.[0]?.name_en === 'Accessories' ? (
-                                            null
-                                        ) : (
-                                            <button className="authbtns1" style={{ width: '100%' }} data-bs-toggle="modal"
-                                                data-bs-target="#warning">
-                                                <img src="/assets/img/tryon.png" alt="Try on" /> Try On
+                                        <div className="col-auto">
+                                            <button
+                                                style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+                                                onClick={async () => {
+                                                    try {
+                                                        // Build product-specific URL safely
+                                                        const productUrl = `${window.location.origin}`;
+                                                        console.log(productUrl)
+                                                        if (navigator.share) {
+                                                            await navigator.share({
+                                                                title: product?.name_en || 'Product',
+                                                                text: product?.description_en || '',
+                                                                url: productUrl,
+                                                            });
+                                                        } else if (navigator.clipboard) {
+                                                            await navigator.clipboard.writeText(productUrl);
+                                                            toast.success('Link copied to clipboard!');
+                                                        } else {
+                                                            // Fallback method for older browsers
+                                                            const textArea = document.createElement('textarea');
+                                                            textArea.value = productUrl;
+                                                            document.body.appendChild(textArea);
+                                                            textArea.select();
+                                                            document.execCommand('copy');
+                                                            document.body.removeChild(textArea);
+                                                            toast.success('Link copied to clipboard!');
+                                                        }
+                                                    } catch (err) {
+                                                        console.error('Share error:', err);
+                                                        toast.error('Unable to share link. Please copy manually.');
+                                                    }
+                                                }}
+                                            >
+                                                <img src="/assets/img/upload.png" alt="Share" />
                                             </button>
-                                        )}
 
-                                    </div>
-                                    <div className="col-md-6 mb-md-0 mb-3">
-                                        <button
-                                            className="authbtns1"
-                                            style={{ width: '100%' }}
-                                            onClick={handleBuyNow}
-                                        >
-                                            BUY NOW
-                                        </button>
-                                    </div>
-                                    <div className="col-md-6">
-                                        <button
-                                            className="authbtns2"
-                                            style={{ width: '100%' }}
-                                            onClick={handleAddtoCart}
-                                        >
-                                            ADD TO CART
-                                        </button>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            {/* <hr /> */}
-                            <div className="productdetbottom">
-                             
-                               {/* <div className="row justify-content-center text-center mt-3">
+                                <div className="productdetilmid mb-4">
+                                    <div className="row mb-4">
+                                        <div className="col-md-12 mb-0">
+                                            <div className="row addtocartmodalmain">
+                                                {/* Color Selection */}
+                                                {availableColors.length > 0 && (
+                                                    <div className="col-md-12 mb-3 border-bottom pb-3">
+                                                        <div className="row">
+                                                            <div className="col-md-12 mb-2">
+                                                                <div className="cartoptionhead">
+                                                                    Select Color
+                                                                </div>
+                                                            </div>
+                                                            <div className="col-md-12">
+                                                                <div className="row flex-nowrap px-2">
+                                                                    {availableColors.map((color, index) => (
+                                                                        <div key={color.id} className="col-auto px-1">
+                                                                            <button
+                                                                                className={`cartcolor ${getColorClass(color.value, index)} ${selectedColor?.id === color.id ? 'active' : ''}`}
+                                                                                onClick={() => handleColorSelect(color)}
+                                                                                title={color.name}
+
+                                                                                style={{
+                                                                                    border: 'none', cursor: 'pointer',
+                                                                                    width: '35px',
+                                                                                    height: '35px',
+                                                                                    borderRadius: '50%',
+                                                                                }}
+                                                                            />
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {/* Size Selection */}
+                                                {availableSizes.length > 0 && (
+                                                    <div className="col-md-12 mb-3">
+                                                        <div className="row">
+                                                            <div className="col-md-12 mb-2 d-flex align-items-center justify-content-between">
+                                                                <div className="cartoptionhead">
+                                                                    Select Size
+                                                                </div>
+                                                                <button
+                                                                    className="sizeguide"
+                                                                    href="javascript:void(0);"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#sizeguide"
+                                                                    style={{ background: 'none', border: 'none', textDecoration: 'underline', cursor: 'pointer' }}
+                                                                >
+                                                                    Size Guide
+                                                                </button>
+                                                            </div>
+                                                            <div className="col-md-12">
+                                                                <div className="row flex-nowrap px-2">
+                                                                    {availableSizes.map((size) => (
+                                                                        <div key={size.id} className="col-auto px-1">
+                                                                            <button
+                                                                                className={`selectsizee ${selectedSize?.id === size.id ? 'active' : ''}`}
+                                                                                onClick={() => handleSizeSelect(size)}
+                                                                                style={{ background: selectedSize?.id === size.id ? '' : 'white', border: '1px solid #ddd', cursor: 'pointer' }}
+                                                                            >
+                                                                                {size.name}
+                                                                            </button>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="row">
+                                        <div className="col-md-12 mb-md-0 mb-3 py-2">
+                                            {product?.categoryId?.[0]?.name_en === 'Accessories' ? (
+                                                null
+                                            ) : (
+                                                <button className="authbtns1" style={{ width: '100%' }} data-bs-toggle="modal"
+                                                    data-bs-target="#warning">
+                                                    <img src="/assets/img/tryon.png" alt="Try on" /> Try On
+                                                </button>
+                                            )}
+
+                                        </div>
+                                        <div className="col-md-6 mb-md-0 mb-3">
+                                            <button
+                                                className="authbtns1"
+                                                style={{ width: '100%' }}
+                                                onClick={handleBuyNow}
+                                            >
+                                                BUY NOW
+                                            </button>
+                                        </div>
+                                        <div className="col-md-6">
+                                            <button
+                                                className="authbtns2"
+                                                style={{ width: '100%' }}
+                                                onClick={handleAddtoCart}
+                                            >
+                                                ADD TO CART
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                {/* <hr /> */}
+                                <div className="productdetbottom">
+
+                                    {/* <div className="row justify-content-center text-center mt-3">
                                   {
                                     isMobile ? (
                                          <img src="/assets/img/Frame.png" alt="" />
@@ -625,57 +625,58 @@ console.log(productUrl)
 
 </div> */}
 
-                                <div className="accordion my-3" id="accordionExample">
-                                    <div className="accordion-item mb-3">
-                                        <h2 className="accordion-header" id="headingOne">
-                                            <button className="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
-                                                Product Details
-                                            </button>
-                                        </h2>
-                                        <div id="collapseOne" className="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
-                                            <div className="accordion-body">
-                                                <div className="d-flex justify-content-between pb-2">
-                                                    <span>Category</span>
-                                                    <span>{product?.categoryId?.[0]?.name_en || "Dress"}</span>
-                                                </div>
-                                                <div className="d-flex justify-content-between pb-2">
-                                                    <span>Brand</span>
-                                                    <span>{product?.brandId?.name_en || "General"}</span>
-                                                </div>
-                                                <div className="d-flex justify-content-between pb-0">
-                                                    <span>Designer</span>
-                                                    <span>{product?.brandId?.name_en || "bn_collection"}</span>
+                                    <div className="accordion my-3" id="accordionExample">
+                                        <div className="accordion-item mb-3">
+                                            <h2 className="accordion-header" id="headingOne">
+                                                <button className="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                                                    Product Details
+                                                </button>
+                                            </h2>
+                                            <div id="collapseOne" className="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                                <div className="accordion-body">
+                                                    <div className="d-flex justify-content-between pb-2">
+                                                        <span>Category</span>
+                                                        <span>{product?.categoryId?.[0]?.name_en || "Dress"}</span>
+                                                    </div>
+                                                    <div className="d-flex justify-content-between pb-2">
+                                                        <span>Brand</span>
+                                                        <span>{product?.brandId?.name_en || "General"}</span>
+                                                    </div>
+                                                    <div className="d-flex justify-content-between pb-0">
+                                                        <span>Designer</span>
+                                                        <span>{product?.brandId?.name_en || "bn_collection"}</span>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div className="accordion-item mb-3">
-                                        <h2 className="accordion-header" id="headingTwo">
-                                            <button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                                Description
-                                            </button>
-                                        </h2>
-                                        <div id="collapseTwo" className="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-                                            <div className="accordion-body">
-                                                <p>{product?.description_en || "No description available."}</p>
+                                        <div className="accordion-item mb-3">
+                                            <h2 className="accordion-header" id="headingTwo">
+                                                <button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                                    Description
+                                                </button>
+                                            </h2>
+                                            <div id="collapseTwo" className="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                                                <div className="accordion-body">
+                                                    <p>{product?.description_en || "No description available."}</p>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div className="accordion-item mb-3">
-                                        <h2 className="accordion-header" id="headingThree">
-                                            <button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-                                                Delivery & Return Timeline
-                                            </button>
-                                        </h2>
-                                        <div id="collapseThree" className="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-                                            <div className="accordion-body">
-                                                <div className="d-flex justify-content-between pb-2">
-                                                    <span>Delivery Time</span>
-                                                    <span>5-10 business days</span>
-                                                </div>
-                                                <div className="d-flex justify-content-between pb-0">
-                                                    <span>Return Policy</span>
-                                                    <span>Returnable within 7 days</span>
+                                        <div className="accordion-item mb-3">
+                                            <h2 className="accordion-header" id="headingThree">
+                                                <button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                                    Delivery & Return Timeline
+                                                </button>
+                                            </h2>
+                                            <div id="collapseThree" className="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                                                <div className="accordion-body">
+                                                    <div className="d-flex justify-content-between pb-2">
+                                                        <span>Delivery Time</span>
+                                                        <span>5-10 business days</span>
+                                                    </div>
+                                                    <div className="d-flex justify-content-between pb-0">
+                                                        <span>Return Policy</span>
+                                                        <span>Returnable within 7 days</span>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -685,149 +686,149 @@ console.log(productUrl)
                         </div>
                     </div>
                 </div>
-            </div>
-            <div
-                className="modal fade sizeguidemodal addtocartmodal"
-                id="sizeguide"
-                tabIndex={-1}
-                aria-labelledby="exampleModalLabel"
-                aria-hidden="true"
-            >
-                <div className="modal-dialog modal-dialog-centered">
-                    <div className="modal-content">
-                        <div className="modal-body position-relative">
-                            <button
-                                type="button"
-                                className="btn-close"
-                                data-bs-dismiss="modal"
-                                aria-label="Close"
-                            />
-                            <div className="row pt-3">
-                                <div className="col-md-6">
-                                    <div className="tryontable">
-                                        <div className="table-responsive">
-                                            <table className="table">
-                                                <thead>
-                                                    <tr>
-                                                        <th>STANDARD</th>
-                                                        <th>US SIZE</th>
-                                                        <th>EU SIZE</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr>
-                                                        <td>XXS</td>
-                                                        <td>4</td>
-                                                        <td>34</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>XS</td>
-                                                        <td>6</td>
-                                                        <td>36</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>S</td>
-                                                        <td>8</td>
-                                                        <td>38</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>M</td>
-                                                        <td>10</td>
-                                                        <td>40</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>L</td>
-                                                        <td>12</td>
-                                                        <td>42</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>XL</td>
-                                                        <td>14</td>
-                                                        <td>44</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>XXL</td>
-                                                        <td>16</td>
-                                                        <td>46</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>3XL</td>
-                                                        <td>18</td>
-                                                        <td>48</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>4XL</td>
-                                                        <td>16</td>
-                                                        <td>46</td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
+                <div
+                    className="modal fade sizeguidemodal addtocartmodal"
+                    id="sizeguide"
+                    tabIndex={-1}
+                    aria-labelledby="exampleModalLabel"
+                    aria-hidden="true"
+                >
+                    <div className="modal-dialog modal-dialog-centered">
+                        <div className="modal-content">
+                            <div className="modal-body position-relative">
+                                <button
+                                    type="button"
+                                    className="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close"
+                                />
+                                <div className="row pt-3">
+                                    <div className="col-md-6">
+                                        <div className="tryontable">
+                                            <div className="table-responsive">
+                                                <table className="table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>STANDARD</th>
+                                                            <th>US SIZE</th>
+                                                            <th>EU SIZE</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>XXS</td>
+                                                            <td>4</td>
+                                                            <td>34</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>XS</td>
+                                                            <td>6</td>
+                                                            <td>36</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>S</td>
+                                                            <td>8</td>
+                                                            <td>38</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>M</td>
+                                                            <td>10</td>
+                                                            <td>40</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>L</td>
+                                                            <td>12</td>
+                                                            <td>42</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>XL</td>
+                                                            <td>14</td>
+                                                            <td>44</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>XXL</td>
+                                                            <td>16</td>
+                                                            <td>46</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>3XL</td>
+                                                            <td>18</td>
+                                                            <td>48</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>4XL</td>
+                                                            <td>16</td>
+                                                            <td>46</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div className="col-md-6">
-                                    <div className="tryonimg">
-                                        <img src="/assets/img/tryonimg.png" alt />
+                                    <div className="col-md-6">
+                                        <div className="tryonimg">
+                                            <img src="/assets/img/tryonimg.png" alt />
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="col-md-12 mb-2 text-center">
-                                    <div className="noteee">
-                                        *Please note the measurements may vary according to
-                                        different brands and style.
+                                    <div className="col-md-12 mb-2 text-center">
+                                        <div className="noteee">
+                                            *Please note the measurements may vary according to
+                                            different brands and style.
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div
-                className="modal fade commanmodal"
-                id="warning"
-                tabIndex={-1}
-                aria-labelledby="exampleModalLabel"
-                aria-hidden="true"
-            >
-                <div className="modal-dialog modal-dialog-centered">
-                    <div className="modal-content">
-                        <div className="modal-body position-relative">
-                            <div className="row">
-                                <div className="col-md-12">
-                                    <div className="commanmodaltop">
-                                        <img src="/assets/img/warnning.png" alt />
-                                        <h2>Warning</h2>
-                                        <button type="button" class="close d-none" id="ccncl" data-dismiss="modal" aria-label="Close">
-                                            <span aria-hidden="true">&times;</span>
-                                        </button>
-                                        <p>
-                                            This feature lets you preview clothes on a virtual model
-                                            for a better shopping experience.
-                                        </p>
+                <div
+                    className="modal fade commanmodal"
+                    id="warning"
+                    tabIndex={-1}
+                    aria-labelledby="exampleModalLabel"
+                    aria-hidden="true"
+                >
+                    <div className="modal-dialog modal-dialog-centered">
+                        <div className="modal-content">
+                            <div className="modal-body position-relative">
+                                <div className="row">
+                                    <div className="col-md-12">
+                                        <div className="commanmodaltop">
+                                            <img src="/assets/img/warnning.png" alt />
+                                            <h2>Warning</h2>
+                                            <button type="button" class="close d-none" id="ccncl" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                            <p>
+                                                This feature lets you preview clothes on a virtual model
+                                                for a better shopping experience.
+                                            </p>
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="col-md-12 mt-4">
-                                    <div className="row">
-                                        <div className="col-md-12">
+                                    <div className="col-md-12 mt-4">
+                                        <div className="row">
+                                            <div className="col-md-12">
 
-                                            <a className="authbtns1"
-                                                style={{
-                                                    cursor: 'pointer'
-                                                }}
-                                                onClick={() => {
-                                                    document.getElementById('ccncl').click()
-                                                    document
-                                                        .querySelector(".modal")
-                                                        .classList.remove("show");
-                                                    document
-                                                        .querySelector(
-                                                            ".modal-backdrop"
-                                                        )
-                                                        .remove();
-                                                    navigate(`/Product/TryOn/${productDetails?.productId?._id}`)
-                                                }}>
-                                                OKAY
-                                            </a>
+                                                <a className="authbtns1"
+                                                    style={{
+                                                        cursor: 'pointer'
+                                                    }}
+                                                    onClick={() => {
+                                                        document.getElementById('ccncl').click()
+                                                        document
+                                                            .querySelector(".modal")
+                                                            .classList.remove("show");
+                                                        document
+                                                            .querySelector(
+                                                                ".modal-backdrop"
+                                                            )
+                                                            .remove();
+                                                        navigate(`/Product/TryOn/${productDetails?.productId?._id}`)
+                                                    }}>
+                                                    OKAY
+                                                </a>
 
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -835,8 +836,7 @@ console.log(productUrl)
                         </div>
                     </div>
                 </div>
-            </div>
-            <style jsx>  {`
+                <style jsx>  {`
                     .skeleton-box {
                         width: 100%;
                     }
@@ -966,8 +966,8 @@ console.log(productUrl)
                         color: #fff;
                     }
                 `}</style>
-        </div>
-       )
+            </div>
+        )
     )
 }
 

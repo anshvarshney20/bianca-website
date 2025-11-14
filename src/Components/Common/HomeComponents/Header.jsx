@@ -510,7 +510,7 @@ console.log(productsToShow)
                                   {bestSellingData.map((product) => (
                                     <div key={product.id} className="col-md-3 mb-4">
                                       <Link 
-                                        to={`/product/${product.id}`} 
+                                        to={`/product/${product._id}`} 
                                         className="searchproduct"
                                         onClick={() => setShowMenu(false)}
                                       >
