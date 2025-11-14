@@ -508,7 +508,7 @@ console.log(productsToShow)
                               {bestSellingData && bestSellingData.length > 0 ? (
                                 <div className="row menuproductflex justify-content-center">
                                   {bestSellingData.map((product) => (
-                                    <div key={product.id} className="col-md-3 mb-4">
+                                    <div key={product.id} className="col-md-3 col-6 mb-4">
                                       <Link 
                                         to={`/product/${product._id}`} 
                                         className="searchproduct"
@@ -568,7 +568,7 @@ console.log(productsToShow)
                     </div>
 
                     {/* Mobile Menu */}
-                    <div className="container px-3 d-lg-none d-md-block d-block">
+                    {/* <div className="container px-3 d-lg-none d-md-block d-block">
                       <div className="profilemenuinner">
                         <Link to="/MyProfile" className="profilemenubox" onClick={() => setShowMenu(false)}>
                           <span><img src="/assets/img/profileicon1.png" alt="Profile" /></span>
@@ -608,7 +608,7 @@ console.log(productsToShow)
                           Logout
                         </a>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>
