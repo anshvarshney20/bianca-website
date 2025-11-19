@@ -10,12 +10,16 @@ import { useDispatch } from "react-redux";
 import {
   getCart,
   getProfile,
+  setUserAuthentication,
+  sociaLogin,
   userLogin,
   wishCart,
   wishListCart,
 } from "../../app/serviceSlices/commonSlice";
 import Swal from "sweetalert2";
 import { t } from "i18next";
+import { signInWithPopup } from "firebase/auth";
+import { auth, googleProvider } from "../../../firebase";
 
 const Login = ({ navigateTo }) => {
   const [loading, setLoading] = useState(false);
@@ -407,6 +411,70 @@ const Login = ({ navigateTo }) => {
     return phoneDigits.length >= 7 && phoneDigits.length <= 15;
   };
 
+const handleGoogleLogin = async () => {
+  setLoading(true);
+
+  try {
+    const result = await signInWithPopup(auth, googleProvider);
+    const user = result.user;
+
+    // Google data (use "" if missing)
+    const fullName = user.displayName || "";
+    const email = user.email || "";
+    const socialId = user.uid || "";
+    const photoURL = user.photoURL || "";
+
+    // Create final payload EXACTLY as backend expects
+    const payload = {
+      fullName: fullName,
+      email: email,
+      dob: "",                         // Google does not provide DOB
+      userType: "User",                // Static
+      language: "English",             // Static
+      deviceId: "",                    // Web = ""
+      deviceOS: "web",                 // Static
+      fcmToken: "",                    // Web = ""
+      buildNumber: "",
+      OSVersion: "",
+      deviceName: "",
+      socialId: socialId,
+      googleSignup: true,              // Because this is Google login
+      appleSignup: false,              // Not Apple login
+      appleId: "",
+      location: "",
+      country: "",
+      profilePic: photoURL || ""
+    };
+
+    // Call your social login API
+    const resultAction = await dispatch(sociaLogin({ data: payload }));
+
+    if (sociaLogin.fulfilled.match(resultAction)) {
+      const res = resultAction.payload;
+
+      localStorage.setItem("bianca_web_token", res.results?.token || "");
+
+      dispatch(getProfile());
+      dispatch(getCart());
+      dispatch(wishListCart());
+      dispatch(setUserAuthentication(true));
+
+      // Redirect logic
+      if (getNavigation === "wishlist") navigate("/MyWishlists");
+      else if (getNavigation === "cartProfile") navigate("/Cart");
+      else navigate("/");
+    } else {
+      console.log(resultAction);
+      showToast("error", "Google login failed");
+    }
+  } catch (error) {
+    console.log(error);
+    showToast("error", error.message || "Google login failed");
+  } finally {
+    setLoading(false);
+  }
+};
+
   const onSubmit = async (data) => {
     setLoading(true);
     try {
@@ -768,7 +836,8 @@ const Login = ({ navigateTo }) => {
                     <div className="col-md-12 form-group mb-3">
                       <div className="row">
                         <div className="col-6">
-                          <a className="otherbtns" href="#">
+                          <a className="otherbtns"  onClick={handleGoogleLogin}
+  disabled={loading}>
                             <img src="/assets/img/google.png" alt="Google" />{" "}
                             Google
                           </a>

@@ -3371,7 +3371,6 @@ right: 12px;
     /* .orderdetailsmain{
         flex-wrap: wrap;
     } */
-     /* // */
     .orderdetailsright {
         width: 100%;
         margin-top: 12px;
@@ -3454,8 +3453,8 @@ right: 12px;
         margin-bottom: -2px;
     }
     .menuproductflex .col-md-3 {
-        width: 50%;
-        padding: 0 10px;
+        width: 100%;
+        padding: 0;
     }
     .mainmenu , .profilemenuss{
          top: 102px;

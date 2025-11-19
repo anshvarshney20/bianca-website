@@ -26,7 +26,7 @@ const Header = () => {
   const [userCountry, setUserCountry] = useState("SA");
   const [userTimezone, setUserTimezone] = useState("");
   const [activeTab, setActiveTab] = useState("nav-home"); // Track active tab
-  
+
   const {
     category,
     products,
@@ -86,7 +86,7 @@ const Header = () => {
   // Function to get user's country and set appropriate currency
   const detectUserCountryAndCurrency = async () => {
     try {
-      const response = await fetch('https://ipapi.co/json/');
+      const response = await fetch("https://ipapi.co/json/");
       const data = await response.json();
 
       const countryCode = data.country_code;
@@ -95,42 +95,54 @@ const Header = () => {
 
       setUserCountry(countryName);
 
+      // Allowed countries ONLY
       const currencyMap = {
-        'Saudi Arabia': 'SAR - Saudi Riyal',
-        'United States': 'USD - US Dollar',
-        'United Arab Emirates': 'AED - UAE Dirham',
-        'Qatar': 'QAR - Qatari Riyal',
+        "Saudi Arabia": "SAR - Saudi Riyal",
+        "United States": "USD - US Dollar",
+        "United Arab Emirates": "AED - UAE Dirham",
+        "Qatar": "QAR - Qatari Riyal",
       };
 
-      const detectedCurrency = currencyMap[countryName] || 'USD - US Dollar';
-      setUserCurrency(detectedCurrency);
+      // If country not in map → default to US
+      const detectedCurrency =
+        currencyMap[countryName] || "USD - US Dollar";
 
-      localStorage.setItem('userCurrency', detectedCurrency);
-      localStorage.setItem('userCountry', countryName);
+      const detectedCountry =
+        currencyMap[countryName] ? countryName : "United States";
+
+      setUserCurrency(detectedCurrency);
+      setUserCountry(detectedCountry);
+
+      localStorage.setItem("userCurrency", detectedCurrency);
+      localStorage.setItem("userCountry", detectedCountry);
 
       const finalTimezone = timezone || getUserTimezone();
       setUserTimezone(finalTimezone);
 
-      if (finalTimezone && countryName) {
-        dispatch(setCurrency(countryName));
-        await updateTimeZone(finalTimezone, countryName);
+      // Only dispatch mapped country or US fallback
+      if (finalTimezone && detectedCountry) {
+        dispatch(setCurrency(detectedCountry));
+        await updateTimeZone(finalTimezone, detectedCountry);
       }
 
-      return { countryName, timezone: finalTimezone };
+      return { countryName: detectedCountry, timezone: finalTimezone };
 
     } catch (error) {
-      console.error('Error detecting country:', error);
-      const savedCurrency = localStorage.getItem('userCurrency') || 'SAR - Saudi Riyal';
-      const savedCountry = localStorage.getItem('userCountry') || 'Saudi Arabia';
+      console.error("Error detecting country:", error);
+
+      const savedCurrency =
+        localStorage.getItem("userCurrency") || "USD - US Dollar";
+
+      const savedCountry =
+        localStorage.getItem("userCountry") || "United States";
+
       const fallbackTimezone = getUserTimezone();
 
       setUserCurrency(savedCurrency);
       setUserCountry(savedCountry);
       setUserTimezone(fallbackTimezone);
 
-      if (fallbackTimezone && savedCountry) {
-        await updateTimeZone(fallbackTimezone, savedCountry);
-      }
+      await updateTimeZone(fallbackTimezone, savedCountry);
 
       return { countryName: savedCountry, timezone: fallbackTimezone };
     }
@@ -180,15 +192,15 @@ const Header = () => {
       <div className="row menuproductflex justify-content-center">
         {productsToShow.map((product) => (
           <div key={product.id} className="col-md-3 mb-4">
-            <Link 
-              to={`/product/${product.id}`} 
+            <Link
+              to={`/product/${product.id}`}
               className="searchproduct"
               onClick={() => setShowMenu(false)}
             >
               <div className="searchproductimgg">
-                <img 
-                  src={product?.variant?.images?.[0]?.url || "/assets/img/placeholder.jpg"} 
-                  alt={product?.name_en} 
+                <img
+                  src={product?.variant?.images?.[0]?.url || "/assets/img/placeholder.jpg"}
+                  alt={product?.name_en}
                 />
               </div>
               <div className="searchproductname">{product?.name_en}</div>
@@ -206,20 +218,20 @@ const Header = () => {
     }
 
     const productsToShow = products.slice(0, limit);
-console.log(productsToShow)
+    console.log(productsToShow)
     return (
       <div className="row menuproductflex justify-content-center">
         {trendingProduct.map((product) => (
           <div key={product.id} className="col-md-3 mb-4">
-            <Link 
-              to={`/product/${product.id}`} 
+            <Link
+              to={`/product/${product.id}`}
               className="searchproduct"
               onClick={() => setShowMenu(false)}
             >
               <div className="searchproductimgg">
-                <img 
-                  src={product?.variant?.images?.[0]?.url || "/assets/img/placeholder.jpg"} 
-                  alt={product?.name_en} 
+                <img
+                  src={product?.variant?.images?.[0]?.url || "/assets/img/placeholder.jpg"}
+                  alt={product?.name_en}
                 />
               </div>
               <div className="searchproductname">{product?.name_en}</div>
@@ -240,15 +252,15 @@ console.log(productsToShow)
       <div className="row menuproductflex justify-content-center">
         {category.map((cat) => (
           <div key={cat.id} className="col-md-3 mb-4">
-            <Link 
-              to={`/category/${cat.id}`} 
+            <Link
+              to={`/category/${cat.id}`}
               className="searchproduct"
               onClick={() => setShowMenu(false)}
             >
               <div className="searchproductimgg">
-                <img 
-                  src={cat.image || "/assets/img/placeholder.jpg"} 
-                  alt={cat.name_en} 
+                <img
+                  src={cat.image || "/assets/img/placeholder.jpg"}
+                  alt={cat.name_en}
                 />
               </div>
               <div className="searchproductname">{cat.name_en}</div>
@@ -413,9 +425,9 @@ console.log(productsToShow)
                                 <span><img src="/assets/img/profileicon3.png" alt="Coupons" /></span>
                                 {t('My Coupons')}
                               </Link>
-                              <Link className="profilemenubox" to="/MyLoyaltyPoints" onClick={() => setShowProfile(false)}>
-                                <span><img src="/assets/img/profileicon4.png" alt="Loyalty Points" /></span>
-                                {t('My Loyalty Points')}
+                              <Link className="profilemenubox" to="/MyWallet" onClick={() => setShowProfile(false)}>
+                                <span><img src="/assets/img/walleticon.png" alt="Loyalty Points" style={{width:'40px',height:'40px'}}/></span>
+                                {t('My Wallet')}
                               </Link>
                               <Link className="profilemenubox" to="/SavedAddress" onClick={() => setShowProfile(false)}>
                                 <span><img src="/assets/img/profileicon5.png" alt="Address" /></span>
@@ -462,9 +474,9 @@ console.log(productsToShow)
                 <div className="col-auto">
                   <a className="headericons barsbtn" onClick={(e) => {
                     e.preventDefault();
-                   
-                      toggleMenu();
-                   
+
+                    toggleMenu();
+
                   }} href="#" style={{ cursor: 'pointer' }}>
                     <img src="/assets/img/barss.png" alt="Menu" />
                   </a>
@@ -474,25 +486,25 @@ console.log(productsToShow)
                     <div className="container">
                       <nav>
                         <div className="nav nav-tabs" id="nav-tab" role="tablist">
-                          <button 
+                          <button
                             className={`nav-link ${activeTab === "nav-home" ? "active" : ""}`}
-                            id="nav-home-tab" 
+                            id="nav-home-tab"
                             onClick={() => handleTabChange("nav-home")}
                             type="button"
                           >
                             Best Sellers
                           </button>
-                          <button 
+                          <button
                             className={`nav-link ${activeTab === "nav-profile" ? "active" : ""}`}
-                            id="nav-profile-tab" 
+                            id="nav-profile-tab"
                             onClick={() => handleTabChange("nav-profile")}
                             type="button"
                           >
                             All Products
                           </button>
-                          <button 
+                          <button
                             className={`nav-link ${activeTab === "nav-contact" ? "active" : ""}`}
-                            id="nav-contact-tab" 
+                            id="nav-contact-tab"
                             onClick={() => handleTabChange("nav-contact")}
                             type="button"
                           >
@@ -508,16 +520,16 @@ console.log(productsToShow)
                               {bestSellingData && bestSellingData.length > 0 ? (
                                 <div className="row menuproductflex justify-content-center">
                                   {bestSellingData.map((product) => (
-                                    <div key={product.id} className="col-md-3 col-6 mb-4">
-                                      <Link 
-                                        to={`/product/${product._id}`} 
+                                    <div key={product.id} className="col-md-3 mb-4">
+                                      <Link
+                                        to={`/product/${product._id}`}
                                         className="searchproduct"
                                         onClick={() => setShowMenu(false)}
                                       >
                                         <div className="searchproductimgg">
-                                          <img 
-                                            src={product?.variant?.images?.[0]?.url || "/assets/img/placeholder.jpg"} 
-                                            alt={product?.name_en} 
+                                          <img
+                                            src={product?.variant?.images?.[0]?.url || "/assets/img/placeholder.jpg"}
+                                            alt={product?.name_en}
                                           />
                                         </div>
                                         <div className="searchproductname">{product?.name_en}</div>
@@ -568,7 +580,7 @@ console.log(productsToShow)
                     </div>
 
                     {/* Mobile Menu */}
-                    {/* <div className="container px-3 d-lg-none d-md-block d-block">
+                    <div className="container px-3 d-lg-none d-md-block d-block">
                       <div className="profilemenuinner">
                         <Link to="/MyProfile" className="profilemenubox" onClick={() => setShowMenu(false)}>
                           <span><img src="/assets/img/profileicon1.png" alt="Profile" /></span>
@@ -582,9 +594,9 @@ console.log(productsToShow)
                           <span><img src="/assets/img/profileicon3.png" alt="Coupons" /></span>
                           My Coupons
                         </Link>
-                        <Link to="/MyLoyaltyPoints" className="profilemenubox" onClick={() => setShowMenu(false)}>
-                          <span><img src="/assets/img/profileicon4.png" alt="Loyalty Points" /></span>
-                          My Loyalty Points
+                        <Link to="/MyWallet" className="profilemenubox" onClick={() => setShowMenu(false)}>
+                          <span><img src="/assets/img/walleticon.png" alt="Loyalty Points" /></span>
+                          My Wallet
                         </Link>
                         <Link to="/SavedAddress" className="profilemenubox" onClick={() => setShowMenu(false)}>
                           <span><img src="/assets/img/profileicon5.png" alt="Address" /></span>
@@ -608,7 +620,7 @@ console.log(productsToShow)
                           Logout
                         </a>
                       </div>
-                    </div> */}
+                    </div>
                   </div>
                 </div>
               </div>

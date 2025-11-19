@@ -74,7 +74,31 @@ export const userLogin = createAsyncThunk(
     }
   }
 );
+export const sociaLogin = createAsyncThunk(
+  "auth/SSOLogin",
+  async ({ data }, { rejectWithValue }) => {
+    try {
+      const res = await callMiddleWare({
+        method: "PUT",
+        endpoint: "auth/SSOLogin",
+        data,
+      });
 
+      if (res?.error) {
+        const errorMsg = res?.message || "Login failed";
+        toast.error(errorMsg);
+        return rejectWithValue(errorMsg);
+      }
+
+      toast.success("Login successful!");
+      return res;
+    } catch (error) {
+      const errorMsg = error.response?.message || error.message || "Login error";
+      toast.error(errorMsg);
+      return rejectWithValue(errorMsg);
+    }
+  }
+);
 export const wishCart = createAsyncThunk("common/wishCart", async (data, thunkAPI) => {
   try {
     const response = await callMiddleWare({
@@ -182,6 +206,7 @@ const commonSlice = createSlice({
       state.screenState = 'Cart';
       state.appliedCoupon = null;
       state.currency = 'USD';
+      state.walletUsed = 0;
     },
     setScreenState: (state, action) => {
       state.screenState = action.payload;
@@ -197,6 +222,9 @@ const commonSlice = createSlice({
     },
     setUserAuthentication: (state, action) => {
       state.isUserLoggedIn = action.payload;
+    },
+    setWalletUsed: (state, action) => {
+      state.walletUsed = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -219,5 +247,5 @@ const commonSlice = createSlice({
 
 // ─── EXPORTS ───────────────────────────────────────────────
 
-export const { logoutProfile, setScreenState, setAppliedCoupon, setOrderDetails, setUserAuthentication,setCurrency } = commonSlice.actions;
+export const { logoutProfile, setScreenState, setAppliedCoupon, setOrderDetails, setUserAuthentication, setCurrency,setWalletUsed } = commonSlice.actions;
 export default commonSlice.reducer;

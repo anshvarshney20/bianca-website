@@ -988,3 +988,35 @@ body::-webkit-scrollbar {
   /* Hides the scrollbar */
 }
 
+.wallet-box {
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #eee;
+}
+
+.wallet-balance {
+  border-radius: 12px;
+  background: #fafafa;
+}
+
+.wallet-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.wallet-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #444;
+}
+
+.wallet-amount {
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.wallet-use {
+  font-size: 13px;
+  color: #666;
+}

@@ -43,11 +43,11 @@ const ProfileSidebar = () => {
             My Coupons
           </NavLink>
 
-          <NavLink to="/MyLoyaltyPoints">
+          <NavLink to="/MyWallet">
             <span>
-              <img src="/assets/img/sidebaricon4.png" alt="loyalty" />
+              <img src="/assets/img/walleticon.png" alt="loyalty" />
             </span>
-            My Loyalty Points
+            My Wallet
           </NavLink>
 
           <NavLink to="/SavedAddress">
