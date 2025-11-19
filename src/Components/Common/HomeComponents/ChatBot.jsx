@@ -756,7 +756,7 @@ const Chatbot = () => {
         chatId: profile || isChatId,
         message: message,
         country: country,
-        sessionId: generateNewSession()
+        sessionID: generateNewSession()
       };
 
       console.log('Sending message:', payload);
