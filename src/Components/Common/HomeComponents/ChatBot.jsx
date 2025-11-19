@@ -6,6 +6,7 @@ import { addCart, getCart, wishCart, wishListCart } from '../../app/serviceSlice
 import toast from 'react-hot-toast';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import { t } from "i18next";
+import { generateNewSession } from '../../httpServices/sessionId';
 
 const Chatbot = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -754,7 +755,8 @@ const Chatbot = () => {
       const payload = {
         chatId: profile || isChatId,
         message: message,
-        country: country
+        country: country,
+        sessionId: generateNewSession()
       };
 
       console.log('Sending message:', payload);
