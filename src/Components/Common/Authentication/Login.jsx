@@ -17,12 +17,15 @@ import {
   wishListCart,
 } from "../../app/serviceSlices/commonSlice";
 import Swal from "sweetalert2";
-import { t } from "i18next";
-import { signInWithPopup } from "firebase/auth";
+import { t } from "i18next";  
 import { auth, googleProvider } from "../../../firebase";
+
+// Import Apple authentication
+import { getAuth, signInWithPopup, OAuthProvider } from "firebase/auth";
 
 const Login = ({ navigateTo }) => {
   const [loading, setLoading] = useState(false);
+  const [appleLoading, setAppleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loginMethod, setLoginMethod] = useState("email"); // 'phone' or 'email'
   const [userCountry, setUserCountry] = useState("sa"); // Default to Saudi Arabia
@@ -32,6 +35,13 @@ const Login = ({ navigateTo }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { pathname } = useLocation();
+
+  // Create Apple provider
+  const appleProvider = new OAuthProvider('apple.com');
+
+  // Configure Apple provider
+  appleProvider.addScope('email');
+  appleProvider.addScope('name');
 
   // Detect user's country based on IP
   useEffect(() => {
@@ -411,69 +421,151 @@ const Login = ({ navigateTo }) => {
     return phoneDigits.length >= 7 && phoneDigits.length <= 15;
   };
 
-const handleGoogleLogin = async () => {
-  setLoading(true);
+  const handleGoogleLogin = async () => {
+    setLoading(true);
 
-  try {
-    const result = await signInWithPopup(auth, googleProvider);
-    const user = result.user;
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const user = result.user;
 
-    // Google data (use "" if missing)
-    const fullName = user.displayName || "";
-    const email = user.email || "";
-    const socialId = user.uid || "";
-    const photoURL = user.photoURL || "";
+      // Google data (use "" if missing)
+      const fullName = user.displayName || "";
+      const email = user.email || "";
+      const socialId = user.uid || "";
+      const photoURL = user.photoURL || "";
 
-    // Create final payload EXACTLY as backend expects
-    const payload = {
-      fullName: fullName,
-      email: email,
-      dob: "",                         // Google does not provide DOB
-      userType: "User",                // Static
-      language: "English",             // Static
-      deviceId: "",                    // Web = ""
-      deviceOS: "web",                 // Static
-      fcmToken: "",                    // Web = ""
-      buildNumber: "",
-      OSVersion: "",
-      deviceName: "",
-      socialId: socialId,
-      googleSignup: true,              // Because this is Google login
-      appleSignup: false,              // Not Apple login
-      appleId: "",
-      location: "",
-      country: "",
-      profilePic: photoURL || ""
-    };
+      // Create final payload EXACTLY as backend expects
+      const payload = {
+        fullName: fullName,
+        email: email,
+        dob: "",                         // Google does not provide DOB
+        userType: "User",                // Static
+        language: "English",             // Static
+        deviceId: "",                    // Web = ""
+        deviceOS: "web",                 // Static
+        fcmToken: "",                    // Web = ""
+        buildNumber: "",
+        OSVersion: "",
+        deviceName: "",
+        socialId: socialId,
+        googleSignup: true,              // Because this is Google login
+        appleSignup: false,              // Not Apple login
+        appleId: "",
+        location: "",
+        country: "",
+        profilePic: photoURL || ""
+      };
 
-    // Call your social login API
-    const resultAction = await dispatch(sociaLogin({ data: payload }));
+      // Call your social login API
+      const resultAction = await dispatch(sociaLogin({ data: payload }));
 
-    if (sociaLogin.fulfilled.match(resultAction)) {
-      const res = resultAction.payload;
+      if (sociaLogin.fulfilled.match(resultAction)) {
+        const res = resultAction.payload;
 
-      localStorage.setItem("bianca_web_token", res.results?.token || "");
+        localStorage.setItem("bianca_web_token", res.results?.token || "");
 
-      dispatch(getProfile());
-      dispatch(getCart());
-      dispatch(wishListCart());
-      dispatch(setUserAuthentication(true));
+        dispatch(getProfile());
+        dispatch(getCart());
+        dispatch(wishListCart());
+        dispatch(setUserAuthentication(true));
 
-      // Redirect logic
-      if (getNavigation === "wishlist") navigate("/MyWishlists");
-      else if (getNavigation === "cartProfile") navigate("/Cart");
-      else navigate("/");
-    } else {
-      console.log(resultAction);
-      showToast("error", "Google login failed");
+        // Redirect logic
+        if (getNavigation === "wishlist") navigate("/MyWishlists");
+        else if (getNavigation === "cartProfile") navigate("/Cart");
+        else navigate("/");
+      } else {
+        console.log(resultAction);
+        showToast("error", "Google login failed");
+      }
+    } catch (error) {
+      console.log(error);
+      showToast("error", error.message || "Google login failed");
+    } finally {
+      setLoading(false);
     }
-  } catch (error) {
-    console.log(error);
-    showToast("error", error.message || "Google login failed");
-  } finally {
-    setLoading(false);
-  }
-};
+  };
+
+  const handleAppleLogin = async () => {
+    setAppleLoading(true);
+    
+    try {
+      // Sign in with Apple
+      const result = await signInWithPopup(auth, appleProvider);
+      const user = result.user;
+      
+      // Extract user information from Apple
+      const fullName = user.displayName || "";
+      const email = user.email || "";
+      const socialId = user.uid || "";
+      const photoURL = user.photoURL || "";
+
+      // Apple might not provide email in some cases due to privacy
+      // You might need to handle this case differently
+      if (!email) {
+        showToast("warning", "Apple didn't provide an email address. Please try another login method.");
+        return;
+      }
+
+      // Create payload for Apple login - similar to Google but with appleSignup: true
+      const payload = {
+        fullName: fullName,
+        email: email,
+        dob: "",
+        userType: "User",
+        language: "English",
+        deviceId: "",
+        deviceOS: "web",
+        fcmToken: "",
+        buildNumber: "",
+        OSVersion: "",
+        deviceName: "",
+        socialId: socialId,
+        googleSignup: false,              // Not Google login
+        appleSignup: true,                // This is Apple login
+        appleId: socialId,                // Use socialId as appleId
+        location: "",
+        country: "",
+        profilePic: photoURL || ""
+      };
+
+      // Call your social login API
+      const resultAction = await dispatch(sociaLogin({ data: payload }));
+
+      if (sociaLogin.fulfilled.match(resultAction)) {
+        const res = resultAction.payload;
+
+        localStorage.setItem("bianca_web_token", res.results?.token || "");
+
+        dispatch(getProfile());
+        dispatch(getCart());
+        dispatch(wishListCart());
+        dispatch(setUserAuthentication(true));
+
+        // Redirect logic
+        if (getNavigation === "wishlist") navigate("/MyWishlists");
+        else if (getNavigation === "cartProfile") navigate("/Cart");
+        else navigate("/");
+        
+        showToast("success", "Apple login successful!");
+      } else {
+        console.log(resultAction);
+        showToast("error", "Apple login failed");
+      }
+    } catch (error) {
+      console.error("Apple login error:", error);
+      
+      // Handle specific Apple login errors
+      if (error.code === 'auth/popup-closed-by-user') {
+        showToast("info", "Apple login was cancelled");
+      } else if (error.code === 'auth/unauthorized-domain') {
+        showToast("error", "This domain is not authorized for Apple login");
+      } else {
+        showToast("error", error.message || "Apple login failed");
+      }
+    } finally {
+      setAppleLoading(false);
+    }
+  };
 
   const onSubmit = async (data) => {
     setLoading(true);
@@ -836,16 +928,25 @@ const handleGoogleLogin = async () => {
                     <div className="col-md-12 form-group mb-3">
                       <div className="row">
                         <div className="col-6">
-                          <a className="otherbtns"  onClick={handleGoogleLogin}
-  disabled={loading}>
+                          <a 
+                            className="otherbtns" 
+                            onClick={handleGoogleLogin}
+                            disabled={loading || appleLoading}
+                            style={{ cursor: (loading || appleLoading) ? 'not-allowed' : 'pointer', opacity: (loading || appleLoading) ? 0.6 : 1 }}
+                          >
                             <img src="/assets/img/google.png" alt="Google" />{" "}
                             Google
                           </a>
                         </div>
                         <div className="col-6">
-                          <a className="otherbtns" href="#">
+                          <a 
+                            className="otherbtns" 
+                            onClick={handleAppleLogin}
+                            disabled={loading || appleLoading}
+                            style={{ cursor: (loading || appleLoading) ? 'not-allowed' : 'pointer', opacity: (loading || appleLoading) ? 0.6 : 1 }}
+                          >
                             <img src="/assets/img/apple.png" alt="Apple" />{" "}
-                            Apple
+                            {appleLoading ? "Loading..." : "Apple"}
                           </a>
                         </div>
                       </div>
