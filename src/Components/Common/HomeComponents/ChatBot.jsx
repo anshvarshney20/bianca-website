@@ -886,7 +886,7 @@ const Chatbot = () => {
             <div className="row">
               {message.categoryIds.map((category, index) => (
                 <div className="col-lg-4 col-md-6 mb-4 w-100" key={category._id || index}>
-                  <Link to={`/Category/${category.name_en}`} className="bannercategorybox">
+                  <Link to={`/category/${category._id}`} className="bannercategorybox">
                     <img src={category.image} alt={category.name_en} />
                     <div className="categoryname">
                       {category.name_en}
@@ -903,20 +903,21 @@ const Chatbot = () => {
       if (message.brandIds && message.brandIds.length > 0) {
         return (
           <div className="brands-recommendation">
-            <h4>{message.message || "Shop by brand:"}</h4>
-            <div className="brands-grid">
+            <p>{message.message || "Shop by brand:"}</p>
+            <div className="brands-grid row g-4">
               {message.brandIds.map((brand, index) => (
-                <div key={brand._id || index} className="brand-card">
+                <div key={brand._id || index} className="brand-card col-6">
                   <div className="brand-logo">
                     <img
                       src={brand.logo}
+                      className='w-100 object-fit-contain h-100'
                       alt={brand.name_en}
                       onError={(e) => {
                         e.target.src = '/assets/img/placeholder-brand.jpg';
                       }}
                     />
                   </div>
-                  <h4 className="brand-name">{brand.name_en}</h4>
+                  <p className="brand-name">{brand.name_en}</p>
                 </div>
               ))}
             </div>
@@ -940,7 +941,32 @@ const Chatbot = () => {
     'Show me accessories',
     'New arrivals',
   ];
+useEffect(() => {
+    const handleMessage = msgs => {
+      console.log('msgs', msgs);
+      if (msgs) {
+        const msg = msgs?.message
+         const formattedMessages = {
 
+          text: msg.message,
+          sender: msg.sentBy.toLowerCase(),
+          data: {
+            productIds: msg.productIds,
+            categoryIds: msg.categoryIds,
+            brandIds: msg.brandIds
+          },
+          timestamp: msg.createdAt,
+          id: msg._id || Date.now() + Math.random()
+        }
+        setMessages(prev => [...prev, formattedMessages]);
+      setIsTyping(false)
+      }
+    };
+    socket.on('messageResponse', handleMessage);
+    return () => {
+      socket.off('messageResponse', handleMessage);
+    };
+  }, []);
   return (
     <div className="chatbot-container">
       {/* Chat Toggle Button */}
