@@ -33,7 +33,7 @@ const Payment = ({ setCoupleApplicable }) => {
   // Local state for wallet
   const [useWallet, setUseWallet] = useState(false);
   const [walletAmountToUse, setWalletAmountToUse] = useState(0);
-
+console.log(walletAmountToUse)
   // Normalize inner cart object (your store used cartState.carts)
   const carts = cartState?.carts ?? {};
   const cartProducts = Array.isArray(carts?.products) ? carts.products : [];
@@ -232,7 +232,7 @@ const Payment = ({ setCoupleApplicable }) => {
         type: "web",
         appliedCouponId: couponApplication?._id ?? null,
        
-        // walletAmount: walletAmountToUse, // Add wallet amount used
+        walletAmount: walletAmountToUse, // Add wallet amount used
       };
 
       const Newpayload = {
@@ -249,7 +249,7 @@ const Payment = ({ setCoupleApplicable }) => {
         paymentMethod: selectedPaymentMethod,
         couponId: couponApplication?._id ?? null,
         useWallet: useWallet, // Add wallet usage flag
-        walletAmountUsed: walletAmountToUse, // Add wallet amount used
+        walletAmount: walletAmountToUse, // Add wallet amount used
       };
 
       console.log("Payment Data:", paymentData);
@@ -283,7 +283,7 @@ const Payment = ({ setCoupleApplicable }) => {
             couponId: couponApplication?._id ?? null,
             invoiceId,
             useWallet: useWallet, // Add wallet usage flag
-            walletAmountUsed: walletAmountToUse, // Add wallet amount used
+            walletAmount: walletAmountToUse, // Add wallet amount used
           };
 
           localStorage.setItem("paymentData", JSON.stringify(payload));
