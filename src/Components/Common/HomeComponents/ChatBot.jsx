@@ -906,19 +906,22 @@ const Chatbot = () => {
             <p>{message.message || "Shop by brand:"}</p>
             <div className="brands-grid row g-4">
               {message.brandIds.map((brand, index) => (
-                <div key={brand._id || index} className="brand-card col-6">
+               
+                <Link  to={`/Designer/${brand?._id}`} key={brand._id || index} className="brand-card col-6">
                   <div className="brand-logo">
                     <img
                       src={brand.logo}
                       className='w-100 object-fit-contain h-100'
                       alt={brand.name_en}
+                   
                       onError={(e) => {
                         e.target.src = '/assets/img/placeholder-brand.jpg';
                       }}
                     />
                   </div>
-                  <p className="brand-name">{brand.name_en}</p>
-                </div>
+                  <p className="brand-name text-white mt-2" style={{fontSize:'10px'}}>{brand.name_en}</p>
+                </Link>
+                
               ))}
             </div>
           </div>
@@ -1089,7 +1092,7 @@ useEffect(() => {
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-              </svg>
+              </svg>  
             </button>
           </div>
         </div>
