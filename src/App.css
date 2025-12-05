@@ -1020,3 +1020,130 @@ body::-webkit-scrollbar {
   font-size: 13px;
   color: #666;
 }
+/* RTL Support */
+.rtl {
+  direction: rtl;
+  text-align: right;
+}
+
+/* RTL Grid */
+.rtl-grid {
+  direction: rtl;
+}
+
+.rtl-grid .col-md-3 {
+  float: right;
+}
+
+/* RTL Menu */
+.rtl-menu {
+  right: 0;
+  left: auto;
+  text-align: right;
+}
+
+.rtl-menu .nav-tabs .nav-link {
+  text-align: right;
+}
+
+.rtl-menu .profilemenuinner {
+  text-align: right;
+}
+
+.rtl-menu .searchproduct {
+  text-align: right;
+}
+
+.rtl-menu .searchproductname {
+  text-align: right;
+}
+
+/* Adjust padding for RTL */
+.rtl .pe-0 {
+  padding-left: 0 !important;
+  padding-right: var(--bs-gutter-x) !important;
+}
+
+.rtl .ps-0 {
+  padding-right: 0 !important;
+  padding-left: var(--bs-gutter-x) !important;
+}
+
+.rtl .me-auto {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
+
+.rtl .ms-auto {
+  margin-right: auto !important;
+  margin-left: 0 !important;
+}
+
+/* RTL text alignment */
+.rtl .text-end {
+  text-align: left !important;
+}
+
+.rtl .text-start {
+  text-align: right !important;
+}
+
+/* Custom select for RTL */
+.rtl .custom-select {
+  text-align: right;
+  padding-right: 0.75rem;
+  padding-left: 2rem;
+}
+
+/* Flexbox RTL adjustments */
+.rtl .flex-row-reverse {
+  flex-direction: row-reverse;
+}
+
+.rtl .justify-content-end {
+  justify-content: flex-start !important;
+}
+
+/* Menu item alignment */
+.rtl-menu .profilemenubox {
+  text-align: right;
+  justify-content: flex-end;
+}
+
+.rtl-menu .profilemenubox span {
+  margin-right: 0;
+  margin-left: 15px;
+}
+
+/* Responsive adjustments for RTL */
+@media (max-width: 768px) {
+  .rtl .col-md-6.text-end {
+    text-align: left !important;
+  }
+  
+  .rtl-menu .container {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+}
+
+/* Tab content alignment */
+.rtl-menu .tab-content {
+  text-align: right;
+}
+
+.rtl-menu .viewall {
+  text-align: center;
+  display: inline-block;
+  margin: 0 auto;
+}
+
+/* Modal RTL support */
+.rtl .modal-body {
+  text-align: right;
+}
+
+.rtl .commanmodaltop h2,
+.rtl .commanmodaltop p {
+  text-align: right;
+}

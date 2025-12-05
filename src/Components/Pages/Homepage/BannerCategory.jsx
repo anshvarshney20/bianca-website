@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
-import { t } from "i18next";
+import i18next, { t } from "i18next";
 
 const BannerCategory = ({ category = [], loading }) => {
   const isMobile = window.innerWidth <= 768;
@@ -59,7 +59,7 @@ const BannerCategory = ({ category = [], loading }) => {
                         height: "180px",
                       }}
                     />
-                    <div className="categoryname mt-2">{cat.name_en}</div>
+                    <div className="categoryname mt-2">{i18next.language == "en" ? cat?.name_en : cat?.name_ar}</div>
                   </Link>
                 </div>
               ))}

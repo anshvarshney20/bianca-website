@@ -5,13 +5,13 @@ import { getAuth, GoogleAuthProvider, FacebookAuthProvider, OAuthProvider } from
 
 // ✅ Your Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyCACKKBOoecFOTZKJErYxJvVbYCbx-Yewc",
-  authDomain: "ploom-vendor.firebaseapp.com",
-  projectId: "ploom-vendor",
-  storageBucket: "ploom-vendor.appspot.com",
-  messagingSenderId: "240937859038",
-  appId: "1:240937859038:web:742d952d4850deaa884f4f",
-  measurementId: "G-B2WXKEV9FZ",
+  apiKey: "AIzaSyBsuSZe6UMU3HjJtcvOfayXrLH66ihM1qU",
+  authDomain: "biancanera-website-a6426.firebaseapp.com",
+  projectId: "biancanera-website-a6426",
+  storageBucket: "biancanera-website-a6426.firebasestorage.app",
+  messagingSenderId: "510573654010",
+  appId: "1:510573654010:web:99885004eab8c673eefe43",
+  measurementId: "G-WSJ8DG4BM6"
 };
 
 // ✅ Initialize Firebase safely (avoid duplicate app errors)

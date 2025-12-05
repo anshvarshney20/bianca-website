@@ -9,7 +9,7 @@ import {
   wishCart,
   wishListCart,
 } from "../../app/serviceSlices/commonSlice";
-import { t } from "i18next";
+import i18next, { t } from "i18next";
 import { COLOUR_MAP } from "./color";
 
 const Products = ({ classType, products, loading }) => {
@@ -34,7 +34,7 @@ const Products = ({ classType, products, loading }) => {
     // For wishlist items, use product.variant (singular)
     // For regular products, use product.variants (plural)
     const variants = product?.variant ? [product.variant] : product?.variants;
-    
+
     if (!variants || variants.length === 0) return [];
 
     const colors = variants.map(variant => {
@@ -56,7 +56,7 @@ const Products = ({ classType, products, loading }) => {
     // For wishlist items, use product.variant (singular)
     // For regular products, use product.variants (plural)
     const variants = product?.variant ? [product.variant] : product?.variants;
-    
+
     if (!variants || variants.length === 0) return [];
 
     if (!selectedColor) {
@@ -105,7 +105,7 @@ const Products = ({ classType, products, loading }) => {
     // For wishlist items, use product.variant (singular)
     // For regular products, use product.variants (plural)
     const variants = product?.variant ? [product.variant] : product?.variants;
-    
+
     if (!variants || variants.length === 0) return null;
 
     // If both color and size are selected, find exact match
@@ -181,7 +181,7 @@ const Products = ({ classType, products, loading }) => {
   const handleAddtoCart = async (product, variant = null) => {
     // For wishlist items, we need to extract the correct IDs
     const isWishlistPage = location?.pathname.startsWith("/MyWishlists");
-    
+
     let productId, finalVariant, actualProduct;
 
     if (isWishlistPage) {
@@ -194,7 +194,7 @@ const Products = ({ classType, products, loading }) => {
       productId = product?._id;
       const selectedVariant = selectedVariants[productId];
       finalVariant = variant || selectedVariant?.selectedVariant;
-      
+
       // If no variant selected, try to get first available variant
       if (!finalVariant && product?.variants && product.variants.length > 0) {
         finalVariant = product.variants[0];
@@ -214,15 +214,15 @@ const Products = ({ classType, products, loading }) => {
 
       const cartItem = isWishlistPage
         ? {
-            productId: product?.productId?._id,
-            variantId: finalVariant._id,
-            quantity: 1
-          }
+          productId: product?.productId?._id,
+          variantId: finalVariant._id,
+          quantity: 1
+        }
         : {
-            productId: productId,
-            variantId: finalVariant._id,
-            quantity: 1
-          };
+          productId: productId,
+          variantId: finalVariant._id,
+          quantity: 1
+        };
 
       await dispatch(addCart(cartItem));
       dispatch(setScreenState("Cart"));
@@ -266,24 +266,24 @@ const Products = ({ classType, products, loading }) => {
 
       const cartItem = location?.pathname.startsWith("/MyWishlists")
         ? {
-            productId: product?.productId?._id,
-            variantId: finalVariant._id,
-            quantity: 1
-          }
+          productId: product?.productId?._id,
+          variantId: finalVariant._id,
+          quantity: 1
+        }
         : {
-            productId: productId,
-            variantId: finalVariant._id,
-            quantity: 1
-          };
+          productId: productId,
+          variantId: finalVariant._id,
+          quantity: 1
+        };
 
       // Add to cart first
       await dispatch(addCart(cartItem));
       dispatch(setScreenState("Cart"));
       dispatch(getCart());
-      
+
       // Then navigate to cart page
       navigate("/Cart");
-      
+
       // If on wishlist page, remove from wishlist after adding to cart
       if (location?.pathname.startsWith("/MyWishlists")) {
         await handleRemoveWishlist(product, finalVariant);
@@ -300,8 +300,8 @@ const Products = ({ classType, products, loading }) => {
   const hasAvailableVariants = (product) => {
     // For wishlist items, check product.variant (singular)
     // For regular products, check product.variants (plural)
-    return (product?.variant && Object.keys(product.variant).length > 0) || 
-           (product?.variants && product.variants.length > 0);
+    return (product?.variant && Object.keys(product.variant).length > 0) ||
+      (product?.variants && product.variants.length > 0);
   };
 
   const getProductData = (item) => {
@@ -478,20 +478,20 @@ const Products = ({ classType, products, loading }) => {
           const hasVariants = hasAvailableVariants(item);
 
           return (
-        <div
-  className={
-    classType === "col-medium"
-      ? "col-6 col-sm-4 col-md-3 col-lg-2 py-3"
-      : classType === "col-large"
-        ? "col-6 col-sm-4 col-md-3 col-lg-2 mb-4" // This gives 6 cards on lg screens (12/2=6)
-        : classType === "col-small"
-          ? "col-6 col-md-4 col-lg-3 mb-4"
-          : "col-6 col-md-4 col-lg-2 mb-4"
-  }
-  key={productId}
->
+            <div
+              className={
+                classType === "col-medium"
+                  ? "col-6 col-sm-4 col-md-3 col-lg-2 py-3"
+                  : classType === "col-large"
+                    ? "col-6 col-sm-4 col-md-3 col-lg-2 mb-4" // This gives 6 cards on lg screens (12/2=6)
+                    : classType === "col-small"
+                      ? "col-6 col-md-4 col-lg-3 mb-4"
+                      : "col-6 col-md-4 col-lg-2 mb-4"
+              }
+              key={productId}
+            >
               <div className="productcomman">
-                 <div className="productcommanimg mb-2">
+                <div className="productcommanimg mb-2">
                   <img src={imageUrl} alt={product?.name_en || item?.name_en} />
                   {location?.pathname.startsWith("/MyWishlists") ? (
                     <a className="favicon">
@@ -549,10 +549,10 @@ const Products = ({ classType, products, loading }) => {
 
                   <Link to={`/Product/${productId}`}>
                     <div className="productname">
-                      {product?.name_en || item?.name_en
-                        ? (product?.name_en || item?.name_en).length > 23
-                          ? (product?.name_en || item?.name_en).slice(0, 23) + "..."
-                          : product?.name_en || item?.name_en
+                      {i18next.language == "en" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar
+                        ? (i18next.language == "en" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar).length > 23
+                          ? (i18next.language == "en" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar).slice(0, 23) + "..."
+                          : i18next.language == "en" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar
                         : ""}
                     </div>
                   </Link>
@@ -682,7 +682,7 @@ const Products = ({ classType, products, loading }) => {
                                 ))}
                               </>
                             ) : (
-                             null
+                              null
                             )}
                           </div>
                           {selectedVariant.selectedColor && (
@@ -740,7 +740,7 @@ const Products = ({ classType, products, loading }) => {
                                 onClick={() => handleAddtoCart(item)}
                                 className="authbtns1"
                                 data-bs-dismiss="modal"
-                                // disabled={!hasVariants || loadingCartItems[selectedVariant.selectedVariant?._id] || loadingCartItems[item.variants[0]?._id]}
+                              // disabled={!hasVariants || loadingCartItems[selectedVariant.selectedVariant?._id] || loadingCartItems[item.variants[0]?._id]}
                               >
                                 {loadingCartItems[selectedVariant.selectedVariant?._id] || loadingCartItems[item.variants?.[0]?._id] ? (
                                   <SmallLoader />

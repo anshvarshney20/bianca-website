@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { t } from "i18next";
+import i18next, { t } from "i18next";
 
 export default function PromotionalBanner({ bannerData, loading }) {
     const navigate = useNavigate();
@@ -26,7 +26,7 @@ export default function PromotionalBanner({ bannerData, loading }) {
               </div>
 
               <img src="${banner.image}" 
-                   alt="${banner.title_en || 'Promotional Banner'}" 
+                   alt="${i18next.language == "en" ? banner?.name_en : banner?.name_ar || 'Promotional Banner'}" 
                    style="width: 100%; height: 280px; border-radius: 12px; margin: 20px auto; box-shadow: 0 8px 20px rgba(0,0,0,0.15); display: block;">
             </div>
             `,
