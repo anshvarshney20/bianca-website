@@ -17,7 +17,8 @@ import {
   wishListCart,
 } from "../../app/serviceSlices/commonSlice";
 import Swal from "sweetalert2";
-import { t } from "i18next";  
+import { t } from "i18next";
+import i18n from "../../../i18n";  
 import { auth, googleProvider } from "../../../firebase";
 
 // Import Apple authentication
@@ -463,6 +464,11 @@ const Login = ({ navigateTo }) => {
         const res = resultAction.payload;
 
         localStorage.setItem("bianca_web_token", res.results?.token || "");
+        localStorage.setItem("bianca_web_language", "English");
+        localStorage.setItem("i18nextLng", "en");
+
+        // Set language to English after successful login
+        await i18n.changeLanguage("en");
 
         dispatch(getProfile());
         dispatch(getCart());
@@ -535,6 +541,11 @@ const Login = ({ navigateTo }) => {
         const res = resultAction.payload;
 
         localStorage.setItem("bianca_web_token", res.results?.token || "");
+        localStorage.setItem("bianca_web_language", "English");
+        localStorage.setItem("i18nextLng", "en");
+
+        // Set language to English after successful login
+        await i18n.changeLanguage("en");
 
         dispatch(getProfile());
         dispatch(getCart());
@@ -609,6 +620,11 @@ const Login = ({ navigateTo }) => {
 
         localStorage.setItem("bianca_web_token", res.results?.token || "");
         localStorage.setItem("bianca_web_language", "English");
+        localStorage.setItem("i18nextLng", "en");
+
+        // Set language to English after successful login
+        await i18n.changeLanguage("en");
+
         // toast.success("Login successful");
         dispatch(getProfile());
         dispatch(getCart());

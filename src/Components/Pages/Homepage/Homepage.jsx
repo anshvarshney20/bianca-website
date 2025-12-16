@@ -15,6 +15,7 @@ import ChatBot from "../../Common/HomeComponents/ChatBot";
 import Loader from "../../Common/Loader";
 import useHomeStore from "../../app/homeStore";
 import { t } from "i18next";
+import i18n from "../../../i18n";
 const Homepage = () => {
   const {
     category,
@@ -32,6 +33,23 @@ const Homepage = () => {
   useEffect(() => {
     fetchHomeData();
   }, [fetchHomeData]);
+
+  // Ensure homepage defaults to English only if no language is explicitly selected
+  useEffect(() => {
+    const setDefaultLanguage = async () => {
+      const savedLanguage = localStorage.getItem("i18nextLng");
+
+      // Only default to English if no language has been explicitly saved/selected
+      if (!savedLanguage || savedLanguage === "") {
+        await i18n.changeLanguage("en");
+        localStorage.setItem("i18nextLng", "en");
+        localStorage.setItem("bianca_web_language", "English");
+      }
+      // If a language is already saved, keep it (don't force English)
+    };
+
+    setDefaultLanguage();
+  }, []);
 
   if (loading) {
     return (
