@@ -549,10 +549,10 @@ const Products = ({ classType, products, loading }) => {
 
                   <Link to={`/Product/${productId}`}>
                     <div className="productname">
-                      {i18next.language == "en" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar
-                        ? (i18next.language == "en" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar).length > 23
-                          ? (i18next.language == "en" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar).slice(0, 23) + "..."
-                          : i18next.language == "en" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar
+                      {i18next.language == "en-US" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar
+                        ? (i18next.language == "en-US" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar).length > 23
+                          ? (i18next.language == "en-US" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar).slice(0, 23) + "..."
+                          : i18next.language == "en-US" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar
                         : ""}
                     </div>
                   </Link>
