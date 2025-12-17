@@ -15,7 +15,7 @@ import {
 } from "../../app/serviceSlices/commonSlice";
 import Products from "./Products";
 
-const COLOUR_MAP = {
+const color_MAP = {
   Red: "#FF0000",
   Green: "#008000",
   Blue: "#0000FF",
@@ -170,7 +170,7 @@ const ProductDetails = () => {
 
       // Try to derive initial color and size from attributes if present
       const colorAttr = normalized.attributes.find(
-        (a) => a.name_en?.toLowerCase() === "colour" || a.name_en?.toLowerCase() === "color"
+        (a) => a.name_en?.toLowerCase() === "color" || a.name_en?.toLowerCase() === "color"
       );
       const sizeAttr = normalized.attributes.find(
         (a) => a.name_en?.toLowerCase() === "size"
@@ -183,7 +183,7 @@ const ProductDetails = () => {
         // fallback: try to pick color from first variant combination
         const v = normalized.variants[initialVariantIndex];
         const c = v?.combination?.find((comb) =>
-          comb?.attributeId?.name_en?.toLowerCase().includes("colour")
+          comb?.attributeId?.name_en?.toLowerCase().includes("color")
         );
         if (c?.valueId?._id) setSelectedColor(c.valueId._id);
       }
@@ -267,7 +267,7 @@ const ProductDetails = () => {
   const colorOptions = useMemo(() => {
     if (!productData) return [];
     const attrColor = productData.attributes?.find((a) =>
-      ["colour", "color"].includes(a.name_en?.toLowerCase())
+      ["color", "color"].includes(a.name_en?.toLowerCase())
     );
     if (attrColor?.values?.length) return attrColor.values;
 
@@ -275,7 +275,7 @@ const ProductDetails = () => {
     const seen = new Map();
     (productData.variants || []).forEach((v) => {
       v?.combination?.forEach((c) => {
-        if (c?.attributeId?.name_en?.toLowerCase().includes("colour") && c?.valueId) {
+        if (c?.attributeId?.name_en?.toLowerCase().includes("color") && c?.valueId) {
           seen.set(c.valueId._id, c.valueId);
         }
       });
@@ -314,7 +314,7 @@ const ProductDetails = () => {
       const idx = productData.variants.findIndex((variant) => {
         const hasColor = variant.combination?.some(
           (comb) =>
-            comb?.attributeId?.name_en?.toLowerCase().includes("colour") &&
+            comb?.attributeId?.name_en?.toLowerCase().includes("color") &&
             comb?.valueId?._id === colorId
         );
         const hasSize = variant.combination?.some(
@@ -331,7 +331,7 @@ const ProductDetails = () => {
       const idx = productData.variants.findIndex((variant) =>
         variant.combination?.some(
           (comb) =>
-            comb?.attributeId?.name_en?.toLowerCase().includes("colour") &&
+            comb?.attributeId?.name_en?.toLowerCase().includes("color") &&
             comb?.valueId?._id === colorId
         )
       );
@@ -747,7 +747,7 @@ const ProductDetails = () => {
                                 <div className="col-md-12">
                                   <div className="row flex-nowrap px-2" style={{ overflowX: "inherit" }}>
                                     {colorOptions.map((color) => {
-                                      const bgColor = COLOUR_MAP[color.name_en] || null;
+                                      const bgColor = color_MAP[color.name_en] || null;
                                       const colorImage = color.image?.url;
                                       return (
                                         <div key={color._id} className="col-auto px-1">
