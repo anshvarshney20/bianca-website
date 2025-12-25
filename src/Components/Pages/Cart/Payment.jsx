@@ -12,7 +12,6 @@ const Payment = ({ setCoupleApplicable }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // Redux selectors (safe access)
   const cartState = useSelector(
     (state) => state?.commonSlice?.cartState ?? {}
   );
@@ -30,39 +29,32 @@ const Payment = ({ setCoupleApplicable }) => {
   const wallet = useSelector((state) => state?.commonSlice?.profile?.wallet);
   const walletUsed = useSelector((state) => state?.commonSlice?.walletUsed ?? 0);
 
-  // Local state for wallet
   const [useWallet, setUseWallet] = useState(false);
   const [walletAmountToUse, setWalletAmountToUse] = useState(0);
-console.log(walletAmountToUse)
-  // Normalize inner cart object (your store used cartState.carts)
+
   const carts = cartState?.carts ?? {};
   const cartProducts = Array.isArray(carts?.products) ? carts.products : [];
 
-  // Cart numeric values (safe fallback to 0)
   const subtotal = Number(carts?.price ?? 0);
   const discounts = Number(carts?.discountPrice ?? 0);
   const tax = Number(carts?.taxPrice ?? 0);
-  // Default address
+
   const defaultAddress =
     Array.isArray(addressList) && addressList.length > 0
       ? addressList.find((addr) => addr.isDefault) || addressList[0]
       : null;
   const addressId = defaultAddress?._id ?? null;
 
-  // Local state
   const [orderDetails, setOrderDetails] = useState({});
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("card");
   const [error, setError] = useState("");
 
-  // Helpers
   const formatPrice = (n) => (Number(n) ? Number(n).toFixed(2) : "0.00");
 
-  // Coupon discount computation (same logic as Coupons component)
   function getDiscountValue(coupon) {
     if (!coupon) return 0;
     if (coupon.type === "Percentage") {
-      // percent applied to (subtotal - discounts)
       return ((subtotal - discounts) * (coupon.percentage ?? 0)) / 100;
     }
     if (coupon.type === "Fixed") {
@@ -73,7 +65,6 @@ console.log(walletAmountToUse)
 
   const couponDiscount = couponApplication ? getDiscountValue(couponApplication) : 0;
 
-  // Wallet functions
   const getMaxWalletAmount = () => {
     const walletBalance = wallet?.amount || 0;
     const totalBeforeWallet = subtotal - discounts - couponDiscount + tax;
@@ -99,49 +90,40 @@ console.log(walletAmountToUse)
     dispatch(setWalletUsed(finalAmount));
   };
 
-  // Calculate grand total with wallet discount
   const calculateGrandTotal = () => {
     let total = subtotal;
     
-    // Apply product discounts
     if (discounts > 0) {
       total -= discounts;
     }
     
-    // Apply coupon discount
     if (couponDiscount > 0) {
       total -= couponDiscount;
     }
     
-    // Add tax
     if (tax > 0) {
       total += tax;
     }
     
-    // Apply wallet discount (this should be the last step)
     if (useWallet && walletAmountToUse > 0) {
       total -= walletAmountToUse;
     }
     
-    // Ensure total doesn't go below 0
     return Math.max(0, total);
   };
 
   const grandTotal = calculateGrandTotal();
   const walletDiscount = useWallet ? walletAmountToUse : 0;
 
-  // Memoized cart products mapping for backend
   const getCartProducts = useCallback(() => {
     return cartProducts.map((item) => {
       const productId = item?.productId?._id ?? item?.productId ?? null;
       const variant = item?.variantId ?? {};
       const quantity = Number(item?.quantity ?? 1);
 
-      // price and discount for variant (safe)
       const variantPrice = Number(variant?.price ?? 0);
       const variantDiscountPrice = Number(variant?.discountPrice ?? 0);
 
-      // price after variant discount
       const unitPrice = variantPrice - variantDiscountPrice;
 
       return {
@@ -149,7 +131,6 @@ console.log(walletAmountToUse)
         variantId: variant?._id ?? null,
         vendorId: item?.productId?.userId?._id ?? null,
         quantity,
-        // unitPrice - price per single item (after variant discount)
         price: Number(unitPrice ?? 0),
         cartId: item?._id ?? null,
         discountPrice: variantDiscountPrice,
@@ -157,20 +138,18 @@ console.log(walletAmountToUse)
         tax: variant?.tax ?? 0,
         taxPrice: carts?.taxPrice ?? 0,
         totalPrice: Number((unitPrice * quantity) ?? 0),
-        name_en: item?.productId?.name_en ?? item?.productId?.name ?? "Product",
+        name_en: item?.productId?.name_en ?? item?.productId?.name ?? t("Product"),
       };
     });
   }, [cartProducts, carts?.taxPrice]);
 
-  // Validation
   const validateOrder = useCallback(() => {
-    if (!addressId) return "Please select a delivery address.";
-    if (!cartProducts.length) return "Your cart is empty.";
-    if (Number(subtotal) <= 0) return "Invalid order amount.";
+    if (!addressId) return t("Please select a delivery address.");
+    if (!cartProducts.length) return t("Your cart is empty.");
+    if (Number(subtotal) <= 0) return t("Invalid order amount.");
     return null;
   }, [addressId, cartProducts.length, subtotal]);
 
-  // Sync wallet state on mount
   useEffect(() => {
     if (walletUsed > 0) {
       setUseWallet(true);
@@ -178,7 +157,6 @@ console.log(walletAmountToUse)
     }
   }, [walletUsed]);
 
-  // Reset wallet usage when cart changes
   useEffect(() => {
     if (useWallet) {
       const maxAmount = getMaxWalletAmount();
@@ -189,7 +167,6 @@ console.log(walletAmountToUse)
     }
   }, [subtotal, discounts, couponDiscount, tax]);
 
-  // Payment submit
   const handlePaymentSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -203,24 +180,22 @@ console.log(walletAmountToUse)
         return;
       }
 
-      // Build payment data — use grandTotal (amount payable) & include applied coupon id
       const paymentAmount = Number(grandTotal >= 0 ? grandTotal : 0);
 
       const paymentData = {
         amount: paymentAmount.toFixed(2),
         products: getCartProducts().map((p) => ({
-          name_en: p.name_en || "Product",
+          name_en: p.name_en || t("Product"),
           quantity: p.quantity,
-          price: (p.price).toFixed(2) * p.quantity, // unit price
+          price: (p.price).toFixed(2) * p.quantity,
         })),
-        name: defaultAddress?.name || "Customer",
+        name: defaultAddress?.name || t("Customer"),
         email: defaultAddress?.email || "",
         phoneNumber: defaultAddress?.phoneNumber || "",
         discount: couponDiscount || 0,
-        // walletDiscount: walletDiscount || 0, // Add wallet discount to payment data
         countryCode: defaultAddress?.countryCode || "",
         address: {
-          name: defaultAddress?.name || "Customer",
+          name: defaultAddress?.name || t("Customer"),
           email: defaultAddress?.email || "",
           phoneNumber: defaultAddress?.phoneNumber || "",
           city: defaultAddress?.city || "",
@@ -231,29 +206,25 @@ console.log(walletAmountToUse)
         },
         type: "web",
         appliedCouponId: couponApplication?._id ?? null,
-       
-        walletAmount: walletAmountToUse, // Add wallet amount used
+        walletAmount: walletAmountToUse,
       };
 
       const Newpayload = {
         products: getCartProducts(),
-        giftCardId: "", // if you have gift card logic, include it
+        giftCardId: "",
         addressId: addressId,
         address: paymentData.address,
         amount: subtotal.toFixed(2),
         paidAmount: paymentAmount.toFixed(2),
         discount: discounts.toFixed(2),
         couponDiscount: couponDiscount,
-        walletDiscount: walletDiscount, // Add wallet discount
+        walletDiscount: walletDiscount,
         finalAmount: paymentAmount.toFixed(2),
         paymentMethod: selectedPaymentMethod,
         couponId: couponApplication?._id ?? null,
-        useWallet: useWallet, // Add wallet usage flag
-        walletAmount: walletAmountToUse, // Add wallet amount used
+        useWallet: useWallet,
+        walletAmount: walletAmountToUse,
       };
-
-      console.log("Payment Data:", paymentData);
-      console.log("Payment Amount:", paymentAmount);
 
       if (paymentAmount > 0) {
         const response = await callMiddleWare({
@@ -263,40 +234,34 @@ console.log(walletAmountToUse)
         });
 
         if (!response?.error) {
-          // Extract payment link & invoice
           const paymentLink = response?.results?.checkout?.Data?.InvoiceURL;
           const invoiceId = response?.results?.checkout?.Data?.InvoiceId;
 
-          // Prepare payload for local storage / order creation
           const payload = {
             products: getCartProducts(),
-            giftCardId: "", // if you have gift card logic, include it
+            giftCardId: "",
             addressId: addressId,
             address: paymentData.address,
             amount: subtotal.toFixed(2),
             paidAmount: paymentAmount.toFixed(2),
             discount: discounts.toFixed(2),
             couponDiscount: couponDiscount,
-            walletDiscount: walletDiscount, // Add wallet discount
+            walletDiscount: walletDiscount,
             finalAmount: paymentAmount.toFixed(2),
             paymentMethod: selectedPaymentMethod,
             couponId: couponApplication?._id ?? null,
             invoiceId,
-            useWallet: useWallet, // Add wallet usage flag
-            walletAmount: walletAmountToUse, // Add wallet amount used
+            useWallet: useWallet,
+            walletAmount: walletAmountToUse,
           };
 
           localStorage.setItem("paymentData", JSON.stringify(payload));
-          console.log("Payload:", payload);
 
           if (paymentLink) {
-            // open in same tab as your original code did
             window.open(paymentLink, "_self");
             return;
           } else {
-            // fallback: navigate to a success/checkout page if available
-            toast.success("Payment initiated. Redirecting...");
-            // navigate("/payment/success"); // enable if you have a route
+            toast.success(t("Payment initiated. Redirecting..."));
           }
         }
       } else {
@@ -305,20 +270,19 @@ console.log(walletAmountToUse)
           localStorage.setItem("paymentData", JSON.stringify(Newpayload));
           navigate('/Payment/Success?type=web')
         } catch (error) {
-          console.error("Order creation failed:", error);
+          console.error(t("Order creation failed:"), error);
         } finally {
           setIsProcessing(false);
         }
       }
     } catch (err) {
-      console.error("Payment failed:", err);
-      setError(err?.message || "Payment processing failed. Please try again.");
+      console.error(t("Payment failed:"), err);
+      setError(err?.message || t("Payment processing failed. Please try again."));
     } finally {
       setIsProcessing(false);
     }
   };
 
-  // UI helpers
   const renderError = () =>
     error ? (
       <div className="alert alert-danger" role="alert">
@@ -336,7 +300,7 @@ console.log(walletAmountToUse)
                 <div className="row align-items-center">
                   <div className="col">
                     <div className="deliverto">
-                      {t('Deliver to')}: <span>{defaultAddress?.name}</span>
+                      {t("Deliver to")}: <span>{defaultAddress?.name}</span>
                     </div>
                     <div className="delivertoaddress">
                       {defaultAddress?.address}, {defaultAddress?.city}{" "}
@@ -349,18 +313,18 @@ console.log(walletAmountToUse)
                       onClick={() => dispatch(setScreenState("Address"))}
                       disabled={isProcessing}
                     >
-                      {t('Change Address')}
+                      {t("Change Address")}
                     </button>
                   </div>
                 </div>
               ) : (
                 <div className="p-3 text-center">
-                  <p>{t('No delivery address selected')}</p>
+                  <p>{t("No delivery address selected")}</p>
                   <button
                     className="authbtns2"
                     onClick={() => dispatch(setScreenState("Address"))}
                   >
-                    {t('Add Address')}
+                    {t("Add Address")}
                   </button>
                 </div>
               )}
@@ -368,12 +332,9 @@ console.log(walletAmountToUse)
 
             {renderError()}
 
-            {/* Wallet Balance Section */}
-       
-
             <div className="samedesignborder mb-3">
               <div className="loginform p-0">
-                <h2>{t('Make Payment')}</h2>
+                <h2>{t("Make Payment")}</h2>
                 <div className="payemntstabs">
                   <div className="tab-content mt-3" id="nav-tabContent">
                     <div>
@@ -384,15 +345,15 @@ console.log(walletAmountToUse)
                         >
                           <div className="col-12 mb-3">
                             <div className="order-summary">
-                              <h6>{t('Order Summary')}</h6>
+                              <h6>{t("Order Summary")}</h6>
                               <div className="d-flex justify-content-between">
-                                <span>{t('Sub Total')} :</span>
+                                <span>{t("Sub Total")} :</span>
                                 <span>${formatPrice(subtotal)}</span>
                               </div>
 
                               {discounts > 0 && (
                                 <div className="d-flex justify-content-between">
-                                  <span>{t('Discount')} :</span>
+                                  <span>{t("Discount")} :</span>
                                   <span className="text-success">
                                     -${formatPrice(discounts)}
                                   </span>
@@ -401,7 +362,7 @@ console.log(walletAmountToUse)
 
                               {couponDiscount > 0 && (
                                 <div className="d-flex justify-content-between">
-                                  <span>{t('Coupon Discount')} :</span>
+                                  <span>{t("Coupon Discount")} :</span>
                                   <span className="text-success">
                                     -${formatPrice(couponDiscount)}
                                   </span>
@@ -410,7 +371,7 @@ console.log(walletAmountToUse)
 
                               {walletDiscount > 0 && (
                                 <div className="d-flex justify-content-between text-success">
-                                  <span>{t('Wallet Balance Used')} :</span>
+                                  <span>{t("Wallet Balance Used")} :</span>
                                   <span>
                                     -${formatPrice(walletDiscount)}
                                   </span>
@@ -418,13 +379,13 @@ console.log(walletAmountToUse)
                               )}
 
                               <div className="d-flex justify-content-between">
-                                <span>Tax :</span>
+                                <span>{t("Tax")} :</span>
                                 <span>${formatPrice(tax)}</span>
                               </div>
 
                               <hr />
                               <div className="d-flex justify-content-between fw-bold">
-                                <span>{t('Total Amount')}:</span>
+                                <span>{t("Total Amount")}:</span>
                                 <span>
                                   ${formatPrice(grandTotal >= 0 ? grandTotal : 0)}
                                 </span>
@@ -432,7 +393,7 @@ console.log(walletAmountToUse)
 
                               {walletDiscount > 0 && (
                                 <div className="ordersummrytxt text-success small mt-2">
-                                  <strong>Remaining Wallet Balance: </strong>
+                                  <strong>{t("Remaining Wallet Balance:")} </strong>
                                   <span>${formatPrice((wallet?.amount || 0) - walletDiscount)}</span>
                                 </div>
                               )}
@@ -456,10 +417,10 @@ console.log(walletAmountToUse)
                                     role="status"
                                     aria-hidden="true"
                                   ></span>
-                                  {t('Processing...')}
+                                  {t("Processing...")}
                                 </>
                               ) : (
-                                `Proceed To Pay $${formatPrice(
+                                `${t("Proceed To Pay")} $${formatPrice(
                                   grandTotal >= 0 ? grandTotal : 0
                                 )}`
                               )}
@@ -469,8 +430,8 @@ console.log(walletAmountToUse)
                           {(!defaultAddress || !cartProducts.length) && (
                             <div className="col-12">
                               <small className="text-muted">
-                                {!defaultAddress && "Please select a delivery address. "}
-                                {!cartProducts.length && "Your cart is empty."}
+                                {!defaultAddress && `${t("Please select a delivery address.")} `}
+                                {!cartProducts.length && t("Your cart is empty.")}
                               </small>
                             </div>
                           )}
@@ -483,12 +444,10 @@ console.log(walletAmountToUse)
             </div>
           </div>
 
-          {/* Coupons */}
           <Coupons setCoupleApplicable={setCoupleApplicable} />
         </div>
       </div>
 
-      {/* Wallet CSS */}
       <style>
         {`
           .wallet-box .form-control {

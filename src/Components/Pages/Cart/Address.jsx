@@ -17,7 +17,7 @@ const Address = ({ setCoupleApplicable }) => {
   const [crud, setCrud] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [selectedAddress, setSelectedAddress] = useState(null);
-  const [userCountry, setUserCountry] = useState('tr'); // Default to Turkey
+  const [userCountry, setUserCountry] = useState('tr');
   const [detectingCountry, setDetectingCountry] = useState(true);
   const [defaultCountryCode, setDefaultCountryCode] = useState('+90');
 
@@ -27,7 +27,6 @@ const Address = ({ setCoupleApplicable }) => {
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn
   }));
 
-  // Detect user's country based on IP
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
@@ -39,14 +38,12 @@ const Address = ({ setCoupleApplicable }) => {
           const countryCode = data.country_code.toLowerCase();
           setUserCountry(countryCode);
           
-          // Set default country code
           const callingCode = data.country_calling_code || '90';
           const newCountryCode = `+${callingCode}`;
           setDefaultCountryCode(newCountryCode);
         }
       } catch (error) {
-        console.error('Error detecting country:', error);
-        // Fallback to Turkey
+        console.error(t("Error detecting country:"), error);
         setUserCountry('tr');
         setDefaultCountryCode('+90');
       } finally {
@@ -76,15 +73,13 @@ const Address = ({ setCoupleApplicable }) => {
       addressType: "Home",
       latitude: null,
       longitude: null,
-      countryCode: defaultCountryCode, // Add countryCode to form
+      countryCode: defaultCountryCode,
     },
   });
 
-  // Update form when country detection completes
   useEffect(() => {
     if (!detectingCountry) {
       setValue('countryCode', defaultCountryCode);
-      // Set phone value with country code if empty
       const currentPhone = watch('phone');
       if (!currentPhone) {
         setValue('phone', defaultCountryCode);
@@ -105,17 +100,14 @@ const Address = ({ setCoupleApplicable }) => {
     }
   }, [address]);
 
-  // Submit new/edit address
   const onSubmit = useCallback(
     async (data) => {
       try {
-        // Use the country code from form or fallback to detected one
         const countryCode = data.countryCode || defaultCountryCode;
         const phoneNumber = data.phone.replace(countryCode.replace('+', ''), '').trim();
         
-        // Validate phone number
         if (!phoneNumber || phoneNumber.length < 5) {
-          throw new Error("Please enter a valid phone number");
+          throw new Error(t("Please enter a valid phone number"));
         }
 
         const addressData = {
@@ -130,7 +122,7 @@ const Address = ({ setCoupleApplicable }) => {
           latitude: data.latitude,
           longitude: data.longitude,
           isDefault: false,
-          ...(crud && { addressId: data._id }) // only include when editing
+          ...(crud && { addressId: data._id })
         };
 
         const response = await callMiddleWare({
@@ -143,14 +135,14 @@ const Address = ({ setCoupleApplicable }) => {
           throw new Error(
             response.error.message ||
             response.error ||
-            "Failed to save address"
+            ("Failed to save address")
           );
         }
 
-        toast.success("Address saved successfully");
+        toast.success(t("Address saved successfully"));
         reset({
           fullName: "",
-          phone: defaultCountryCode, // Reset with default country code
+          phone: defaultCountryCode,
           address: "",
           city: "",
           email: "",
@@ -163,13 +155,12 @@ const Address = ({ setCoupleApplicable }) => {
         dispatch(getAddress());
         setCrud(false);
 
-        // Close modal
         const modal = document.getElementById('addaddress');
         const bootstrapModal = window.bootstrap?.Modal?.getInstance(modal);
         bootstrapModal?.hide();
       } catch (error) {
-        console.error("Save address error:", error);
-        toast.error(error?.message || "Failed to save address");
+        console.error(t("Save address error:"), error);
+        toast.error(error?.message || t("Failed to save address"));
       }
     },
     [crud, reset, dispatch, defaultCountryCode]
@@ -184,9 +175,8 @@ const Address = ({ setCoupleApplicable }) => {
       });
       if (!response?.error) {
         dispatch(getAddress());
-        toast.success(response?.message || "Address deleted");
+        toast.success(response?.message || t("Address deleted"));
         
-        // If we're deleting the currently selected address, update selection
         if (selectedAddress?._id === id) {
           const remainingAddresses = address?.addresses?.filter(addr => addr._id !== id);
           if (remainingAddresses?.length > 0) {
@@ -197,49 +187,38 @@ const Address = ({ setCoupleApplicable }) => {
         }
       }
     } catch (error) {
-      toast.error("Failed to delete address");
+      toast.error(t("Failed to delete address"));
     }
   };
 
-  // Fixed makeDefaultAddress function
   const makeDefaultAddress = async (id) => {
     try {
-      // Always make the API call to set default address
       const response = await callMiddleWare({
-        method: "get", // Changed to POST as it's more standard for this operation
+        method: "get",
         endpoint: "user/setDefaultAddress",
         id
-        // data: { addressId: id }, // Send as data instead of ID parameter
       });
 
       if (!response?.error) {
-        toast.success("Default address set successfully!");
-        
-        // Refresh addresses to get updated default status
+        toast.success(t("Default address set successfully!"));
         dispatch(getAddress());
         
-        // Update the selected address
         const updatedAddress = address?.addresses?.find(addr => addr._id === id);
         if (updatedAddress) {
           setSelectedAddress(updatedAddress);
         }
-        
-        // Move to payment screen
         dispatch(setScreenState("Payment"));
       } else {
-        throw new Error(response?.error?.message || "Failed to set default address");
+        throw new Error(response?.error?.message || t("Failed to set default address"));
       }
     } catch (error) {
-      console.error("Set default address error:", error);
-      toast.error(error?.message || "Failed to set default address");
+      console.error(t("Set default address error:"), error);
+      toast.error(error?.message || t("Failed to set default address"));
     }
   };
 
-  // Handle address selection
   const handleAddressSelect = (item) => {
     setSelectedAddress(item);
-    // Optionally set as default immediately when selected
-    // makeDefaultAddress(item._id);
   };
 
   const handleEditAddress = (item) => {
@@ -263,7 +242,7 @@ const Address = ({ setCoupleApplicable }) => {
     setCrud(false);
     reset({
       fullName: "",
-      phone: defaultCountryCode, // Start with default country code
+      phone: defaultCountryCode,
       countryCode: defaultCountryCode,
       address: "",
       city: "",
@@ -283,7 +262,7 @@ const Address = ({ setCoupleApplicable }) => {
             <div className="col-lg-7">
               <div className="samedesignborder mb-3">
                 <div className="loginform p-0">
-                  <h2>Select Delivery Address</h2>
+                  <h2>{t("Select Delivery Address")}</h2>
 
                   {isLoading ? (
                     [...Array(2)].map((_, index) => (
@@ -313,24 +292,24 @@ const Address = ({ setCoupleApplicable }) => {
                           <label htmlFor={item._id}>{item.type}</label>
                         </div>
                         <div className="deliveryaddressinner mb-3">
-                          <div className="addreestext">
+                          <div className="addreesttext">
                             <strong>{item.name}</strong><br />
                             {item.address}, {item.city} - {item.zipCode}
                           </div>
                           <div className="addressphone">
-                            Phone:{" "}
+                            {t("Phone")}:{" "}
                             <a href={`tel:${item.countryCode}${item.phoneNumber}`}>
                               {item.countryCode} {item.phoneNumber}
                             </a>
                           </div>
                           {item.email && (
                             <div className="addressemail">
-                              Email: {item.email}
+                              {t("Email")}: {item.email}
                             </div>
                           )}
                           {item.isDefault && (
                             <div className="default-badge text-success small mt-1">
-                              ✓ Default Address
+                              ✓ {t("Default Address")}
                             </div>
                           )}
                         </div>
@@ -344,7 +323,7 @@ const Address = ({ setCoupleApplicable }) => {
                               handleEditAddress(item);
                             }}
                           >
-                            Edit
+                            {t("Edit")}
                           </a>
                           <a
                             href="#"
@@ -353,9 +332,8 @@ const Address = ({ setCoupleApplicable }) => {
                               removeAddress(item._id);
                             }}
                           >
-                            Delete
+                            {t("Delete")}
                           </a>
-                      
                         </div>
                       </div>
                     ))
@@ -363,7 +341,7 @@ const Address = ({ setCoupleApplicable }) => {
 
                   {!isLoading && (!address?.addresses || address.addresses.length === 0) && (
                     <div className="text-center py-4">
-                      <p>No addresses found. Please add a new address.</p>
+                      <p>{t("No addresses found. Please add a new address.")}</p>
                     </div>
                   )}
 
@@ -374,8 +352,7 @@ const Address = ({ setCoupleApplicable }) => {
                     href="#"
                     onClick={handleAddNewAddress}
                   >
-                    <img className="me-2" src="assets/img/add.png" alt="" /> Add
-                    New Address
+                    <img className="me-2" src="assets/img/add.png" alt="" /> {t("Add New Address")}
                   </a>
                 </div>
               </div>
@@ -389,7 +366,6 @@ const Address = ({ setCoupleApplicable }) => {
         </div>
       </div>
 
-      {/* Modal */}
       <div
         className="modal fade addtocartmodal needhelpmodal"
         id="addaddress"
@@ -409,33 +385,31 @@ const Address = ({ setCoupleApplicable }) => {
               <div className="row">
                 <div className="col-md-12 mb-4">
                   <div className="modalhead text-center">
-                    <h2>{crud ? "Edit Address" : "Add New Address"}</h2>
+                    <h2>{crud ? t("Edit Address") : t("Add New Address")}</h2>
                     <p>
-                      Submit your address details to complete your order quickly
-                      and easily.
+                      {t("Submit your address details to complete your order quickly and easily.")}
                     </p>
                   </div>
                 </div>
 
                 <div className="col-md-12 mb-3">
                   <form className="authform row mx-0" onSubmit={handleSubmit(onSubmit)}>
-                    {/* Full Name */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Full Name*</label>
+                      <label className="labelinput">{t("Full Name*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="fullName"
                           control={control}
                           rules={{
-                            required: "Full name is required",
-                            minLength: { value: 2, message: "Name must be at least 2 characters" }
+                            required: t("Full name is required"),
+                            minLength: { value: 2, message: t("Name must be at least 2 characters") }
                           }}
                           render={({ field }) => (
                             <input
                               {...field}
                               type="text"
                               className={`form-control px-3 ${errors.fullName ? 'is-invalid' : ''}`}
-                              placeholder="Enter your full name"
+                              placeholder={t("Enter your full name")}
                             />
                           )}
                         />
@@ -447,18 +421,17 @@ const Address = ({ setCoupleApplicable }) => {
                       </div>
                     </div>
 
-                    {/* Email */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Email*</label>
+                      <label className="labelinput">{t("Email*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="email"
                           control={control}
                           rules={{
-                            required: "Email is required",
+                            required: t("Email is required"),
                             pattern: {
                               value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                              message: "Please enter a valid email address"
+                              message: t("Please enter a valid email address")
                             }
                           }}
                           render={({ field }) => (
@@ -466,7 +439,7 @@ const Address = ({ setCoupleApplicable }) => {
                               {...field}
                               type="email"
                               className={`form-control px-3 ${errors.email ? 'is-invalid' : ''}`}
-                              placeholder="Enter your email"
+                              placeholder={t("Enter your email")}
                             />
                           )}
                         />
@@ -478,21 +451,14 @@ const Address = ({ setCoupleApplicable }) => {
                       </div>
                     </div>
 
-                    {/* Phone Number */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Phone Number*</label>
+                      <label className="labelinput">{t("Phone Number*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="phone"
                           control={control}
                           rules={{
-                            required: "Phone number is required",
-                            // validate: (value) => {
-                            //   if (!value || value.length < 10) {
-                            //     return "Please enter a valid phone number";
-                            //   }
-                            //   return true;
-                            // }
+                            required: t("Phone number is required"),
                           }}
                           render={({ field: { onChange, value } }) => (
                             <PhoneInput
@@ -517,7 +483,7 @@ const Address = ({ setCoupleApplicable }) => {
                               dropdownStyle={{
                                 maxHeight: '150px'
                               }}
-                              placeholder="Enter phone number"
+                              placeholder={t("Enter phone number")}
                               disabled={detectingCountry}
                               preferredCountries={['tr', 'sa', 'ae', 'us', 'gb']}
                               enableSearch
@@ -527,7 +493,7 @@ const Address = ({ setCoupleApplicable }) => {
                         />
                         {detectingCountry && (
                           <div className="text-muted small mt-1">
-                            Detecting your country...
+                            {t("Detecting your country...")}
                           </div>
                         )}
                         {errors.phone && (
@@ -538,22 +504,21 @@ const Address = ({ setCoupleApplicable }) => {
                       </div>
                     </div>
 
-                    {/* Address */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Address*</label>
+                      <label className="labelinput">{t("Address*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="address"
                           control={control}
                           rules={{
-                            required: "Address is required",
-                            minLength: { value: 10, message: "Address must be at least 10 characters" }
+                            required: t("Address is required"),
+                            minLength: { value: 10, message: t("Address must be at least 10 characters") }
                           }}
                           render={({ field }) => (
                             <textarea
                               {...field}
                               className={`form-control px-3 ${errors.address ? 'is-invalid' : ''}`}
-                              placeholder="House no. Building, Street, Area"
+                              placeholder={t("House no. Building, Street, Area")}
                               rows="3"
                             />
                           )}
@@ -566,23 +531,22 @@ const Address = ({ setCoupleApplicable }) => {
                       </div>
                     </div>
 
-                    {/* City and Zip */}
                     <div className="col-md-6 form-group mb-3">
-                      <label className="labelinput">City*</label>
+                      <label className="labelinput">{t("City*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="city"
                           control={control}
                           rules={{
-                            required: "City is required",
-                            minLength: { value: 2, message: "City must be at least 2 characters" }
+                            required: t("City is required"),
+                            minLength: { value: 2, message: t("City must be at least 2 characters") }
                           }}
                           render={({ field }) => (
                             <input
                               {...field}
                               type="text"
                               className={`form-control px-3 ${errors.city ? 'is-invalid' : ''}`}
-                              placeholder="Enter city"
+                              placeholder={t("Enter city")}
                             />
                           )}
                         />
@@ -595,16 +559,16 @@ const Address = ({ setCoupleApplicable }) => {
                     </div>
 
                     <div className="col-md-6 form-group mb-3">
-                      <label className="labelinput">Zip Code*</label>
+                      <label className="labelinput">{t("Zip Code*")}</label>
                       <div className="position-relative">
                         <Controller
                           name="zipCode"
                           control={control}
                           rules={{
-                            required: "Zip code is required",
+                            required: t("Zip code is required"),
                             pattern: {
                               value: /^[0-9]{4,10}$/,
-                              message: "Please enter a valid zip code (4-10 digits)"
+                              message: t("Please enter a valid zip code (4-10 digits)")
                             }
                           }}
                           render={({ field }) => (
@@ -612,7 +576,7 @@ const Address = ({ setCoupleApplicable }) => {
                               {...field}
                               type="text"
                               className={`form-control px-3 ${errors.zipCode ? 'is-invalid' : ''}`}
-                              placeholder="Enter zip code"
+                              placeholder={t("Enter zip code")}
                             />
                           )}
                         />
@@ -624,13 +588,12 @@ const Address = ({ setCoupleApplicable }) => {
                       </div>
                     </div>
 
-                    {/* Address Type */}
                     <div className="col-md-12 form-group mb-4">
-                      <label className="labelinput">Address Type*</label>
+                      <label className="labelinput">{t("Address Type*")}</label>
                       <Controller
                         name="addressType"
                         control={control}
-                        rules={{ required: "Please select address type" }}
+                        rules={{ required: t("Please select address type") }}
                         render={({ field }) => (
                           <div className="row">
                             <div className="col-md-4 position-relative mb-2">
@@ -643,7 +606,7 @@ const Address = ({ setCoupleApplicable }) => {
                                   checked={field.value === "Home"}
                                   className="d-none"
                                 />
-                                <label htmlFor="home">Home</label>
+                                <label htmlFor="home">{t("Home")}</label>
                               </div>
                             </div>
                             <div className="col-md-4 position-relative mb-2">
@@ -656,7 +619,7 @@ const Address = ({ setCoupleApplicable }) => {
                                   checked={field.value === "Office"}
                                   className="d-none"
                                 />
-                                <label htmlFor="office">Office</label>
+                                <label htmlFor="office">{t("Office")}</label>
                               </div>
                             </div>
                             <div className="col-md-4 position-relative">
@@ -669,7 +632,7 @@ const Address = ({ setCoupleApplicable }) => {
                                   checked={field.value === "Other"}
                                   className="d-none"
                                 />
-                                <label htmlFor="other">Other</label>
+                                <label htmlFor="other">{t("Other")}</label>
                               </div>
                             </div>
                           </div>
@@ -682,7 +645,6 @@ const Address = ({ setCoupleApplicable }) => {
                       )}
                     </div>
 
-                    {/* Buttons */}
                     <div className="col-md-12 mb-0">
                       <div className="row justify-content-end">
                         <div className="col-md-3 mb-md-0 mb-2">
@@ -703,7 +665,7 @@ const Address = ({ setCoupleApplicable }) => {
                               countryCode: defaultCountryCode,
                             })}
                           >
-                            CANCEL
+                            {t("CANCEL")}
                           </button>
                         </div>
                         <div className="col-md-3">
@@ -712,7 +674,7 @@ const Address = ({ setCoupleApplicable }) => {
                             className="authbtns2"
                             disabled={detectingCountry}
                           >
-                            {detectingCountry ? "DETECTING..." : (crud ? "UPDATE" : "SAVE")}
+                            {detectingCountry ? t("DETECTING...") : (crud ? t("UPDATE") : t("SAVE"))}
                           </button>
                         </div>
                       </div>

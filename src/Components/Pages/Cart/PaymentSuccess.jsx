@@ -10,33 +10,23 @@ const PaymentSuccess = ({ payment }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch()
   const { isUserLoggedIn } = useSelector((state) => ({
-    // cart: state?.commonSlice?.cartState,
-    // profile: state?.commonSlice?.profile,
-    // isLoading: state?.getCartSlices?.isLoading,
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
-    // wishList: state?.commonSlice?.wishState?.wishList?.length || 0,
   }));
 
-
-  // Disable back/forward navigation
   useEffect(() => {
-    // Push current state so back button returns to same page
     window.history.pushState(null, "", window.location.href);
 
     const handlePopState = () => {
-      // Prevent going back
       window.history.pushState(null, "", window.location.href);
     };
 
     window.addEventListener("popstate", handlePopState);
 
-    // Clean up listener
     return () => {
       window.removeEventListener("popstate", handlePopState);
     };
   }, [navigate]);
 
-  // Parse query parameters
   const queryParams = new URLSearchParams(location.search);
   const type = queryParams.get("type");
   const paymentId = queryParams.get("paymentId");
@@ -51,15 +41,15 @@ const handleProceed = () => {
           <div className="row justify-content-center">
             <div className="col-md-6">
               <div className="paymentstatusmain text-center">
-                <img src="/assets/img/paymentdone.png" alt="Order Confirmed" />
-                <h2>{t('Order Confirm')}d</h2>
+                <img src="/assets/img/paymentdone.png" alt={t("Order Confirmed")} />
+                <h2>{t("Order Confirmed")}</h2>
                 <p>
-                  {t('Your order has been successfully confirmed! Our team is preparing it for dispatch. You can track your order anytime from your dashboard.')}
+                  {t("Your order has been successfully confirmed! Our team is preparing it for dispatch. You can track your order anytime from your dashboard.")}
                 </p>
 
                 {payment?.order?.orderId && (
                   <div className="text-muted small mt-2">
-                    <strong>{t('Order ID')}:</strong> {payment?.order?.orderId}
+                    <strong>{t("Order ID")}:</strong> {payment?.order?.orderId}
                   </div>
                 )}
 
@@ -82,7 +72,7 @@ window.location.href = `/MyOrders`;
                         }
                         className="authbtns1 px-5 w-auto successButton"
                       >
-                        {t('View Orders')}
+                        {t("View Orders")}
                       </Link>
                     </div>
                   </div>
@@ -100,22 +90,22 @@ window.location.href = `/MyOrders`;
         <div className="row justify-content-center">
           <div className="col-md-6">
             <div className="paymentstatusmain text-center">
-              <img src="/assets/img/paymentdone.png" alt="Payment Success" />
-              <h2>{t('Payment Success')}</h2>
+              <img src="/assets/img/paymentdone.png" alt={t("Payment Success")} />
+              <h2>{t("Payment Success")}</h2>
               <p>
-                {t('Your payment has been successfully confirmed, and our team is now preparing it for timely processing and delivery.')}
+                {t("Your payment has been successfully confirmed, and our team is now preparing it for timely processing and delivery.")}
               </p>
 
               {paymentId && (
                 <div className="text-muted small mt-2">
-                  <strong>{t('Payment ID')}:</strong> {paymentId}
+                  <strong>{t("Payment ID")}:</strong> {paymentId}
                 </div>
               )}
 
               <div className="row mt-4 justify-content-center">
                 <div className="col-md-auto">
                   <button className="authbtns1 px-5 w-auto successButton">
-                    {t('Proceed Now')}
+                    {t("Proceed Now")}
                   </button>
                 </div>
               </div>
@@ -126,8 +116,6 @@ window.location.href = `/MyOrders`;
     </div>
   );
   }
-
-  // Default (non-web) Payment Success
 
 };
 

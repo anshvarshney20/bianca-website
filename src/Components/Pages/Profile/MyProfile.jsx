@@ -5,7 +5,7 @@ import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar'
 import { useSelector, useDispatch } from 'react-redux'
 import { callMiddleWare } from '../../httpServices/webHttpServices'
 import { getProfile } from '../../app/serviceSlices/commonSlice'
-import { t } from "i18next";
+import i18next, { t } from "i18next";
 
 const MyProfile = () => {
   const dispatch = useDispatch();
@@ -48,22 +48,17 @@ const MyProfile = () => {
     dob: /^\d{4}-\d{2}-\d{2}$/
   };
 
-  // Validation messages
-  const validationMessages = {
-    fullName: 'Full name must contain only letters and spaces (2-50 characters)',
-    email: 'Please enter a valid email address',
-    phoneNumber: 'Phone number must contain 7-15 digits only',
-    dob: 'Please enter a valid date of birth'
-  };
-
   // Validate individual field
   const validateField = (name, value) => {
     if (!value.trim() && (name === 'fullName' || name === 'email')) {
-      return `${name === 'fullName' ? 'Full name' : 'Email'} is required`;
+      return name === 'fullName' ? t('Full name is required') : t('Email is required');
     }
 
     if (value.trim() && validationPatterns[name] && !validationPatterns[name].test(value)) {
-      return validationMessages[name];
+      if (name === 'fullName') return t('Full name must contain only letters and spaces (2-50 characters)');
+      if (name === 'email') return t('Please enter a valid email address');
+      if (name === 'phoneNumber') return t('Phone number must contain 7-15 digits only');
+      if (name === 'dob') return t('Please enter a valid date of birth');
     }
 
     // Age validation for DOB
@@ -78,11 +73,11 @@ const MyProfile = () => {
       }
 
       if (age < 13) {
-        return 'You must be at least 13 years old';
+        return t('You must be at least 13 years old');
       }
 
       if (birthDate > today) {
-        return 'Date of birth cannot be in the future';
+        return t('Date of birth cannot be in the future');
       }
     }
 
@@ -157,7 +152,7 @@ const MyProfile = () => {
       if (!allowedTypes.includes(file.type)) {
         setErrors(prev => ({
           ...prev,
-          profileImage: 'Please select a valid image file (JPEG, PNG, WebP)'
+          profileImage: t('Please select a valid image file (JPEG, PNG, WebP)')
         }));
         return;
       }
@@ -166,7 +161,7 @@ const MyProfile = () => {
       if (file.size > 5 * 1024 * 1024) {
         setErrors(prev => ({
           ...prev,
-          profileImage: 'Image size should be less than 5MB'
+          profileImage: t('Image size should be less than 5MB')
         }));
         return;
       }
@@ -237,18 +232,15 @@ const MyProfile = () => {
       if (!response?.error) {
         setIsEditing(false);
         setErrors({});
-        dispatch(getProfile())
+        dispatch(getProfile());
         // Show success message
-        alert('Profile updated successfully!');
-        
-        // Update Redux store if needed
-        // dispatch(updateUserProfile(response.data));
+        alert(t('Profile updated successfully!'));
       } else {
-        setErrors({ submit: response.message || 'Failed to update profile. Please try again.' });
+        setErrors({ submit: response.message || t('Failed to update profile. Please try again.') });
       }
     } catch (error) {
       console.error('Error updating profile:', error);
-      setErrors({ submit: error.message || 'Failed to update profile. Please try again.' });
+      setErrors({ submit: error.message || t('Failed to update profile. Please try again.') });
     } finally {
       setLoading(false);
     }
@@ -271,7 +263,8 @@ const MyProfile = () => {
   // Format date for display
   const formatDate = (dateString) => {
     if (!dateString) return '';
-    return new Date(dateString).toLocaleDateString('en-US', {
+    const locale = i18next.language === 'ar' ? 'ar-EG' : 'en-US';
+    return new Date(dateString).toLocaleDateString(locale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -290,8 +283,8 @@ const MyProfile = () => {
                 <div className="row mb-4 align-items-center">
                   <div className="col">
                     <div className="profileheadings">
-                      <h2>My Profile</h2>
-                      <p>View and update your personal details to keep your profile accurate and up to date.</p>
+                      <h2>{t('My Profile')}</h2>
+                      <p>{t('View and update your personal details to keep your profile accurate and up to date.')}</p>
                     </div>
                   </div>
                   <div className="col-md-auto mt-md-0 mt-2 proflebtns">
@@ -301,7 +294,7 @@ const MyProfile = () => {
                       onClick={handleEditToggle}
                       disabled={loading}
                     >
-                      {isEditing ? 'CANCEL' : 'EDIT PROFILE'}
+                      {isEditing ? t('CANCEL') : t('EDIT PROFILE')}
                     </button>
                   </div>
                 </div>
@@ -353,7 +346,7 @@ const MyProfile = () => {
                       {/* Full Name */}
                       <div className="col-md-6 form-group mb-3">
                         <label className="labelinput" htmlFor="fullName">
-                          Full Name*
+                          {t('Full Name*')}
                         </label>
                         <div className="position-relative">
                           <input
@@ -361,7 +354,7 @@ const MyProfile = () => {
                             id="fullName"
                             name="fullName"
                             className={`form-control px-3 ${errors.fullName ? 'is-invalid' : ''}`}
-                            placeholder="Enter name"
+                            placeholder={t('Enter name')}
                             value={formData.fullName}
                             onChange={handleInputChange}
                             onBlur={handleBlur}
@@ -377,7 +370,7 @@ const MyProfile = () => {
                       {/* Mobile Number */}
                       <div className="col-md-6 form-group mb-3">
                         <label className="labelinput" htmlFor="phoneNumber">
-                          Mobile Number
+                          {t('Mobile Number')}
                         </label>
                         <div className="row">
                           <div className="col-auto pe-0">
@@ -405,7 +398,7 @@ const MyProfile = () => {
                                 id="phoneNumber"
                                 name="phoneNumber"
                                 className={`form-control ${errors.phoneNumber ? 'is-invalid' : ''}`}
-                                placeholder="Enter phone number"
+                                placeholder={t('Enter phone number')}
                                 value={formData.phoneNumber}
                                 onChange={handleInputChange}
                                 onBlur={handleBlur}
@@ -424,7 +417,7 @@ const MyProfile = () => {
                       {/* Email */}
                       <div className="col-md-6 form-group mb-3">
                         <label className="labelinput" htmlFor="email">
-                          Email Id*
+                          {t('Email Id*')}
                         </label>
                         <div className="position-relative">
                           <input
@@ -432,7 +425,7 @@ const MyProfile = () => {
                             id="email"
                             name="email"
                             className={`form-control px-3 ${errors.email ? 'is-invalid' : ''}`}
-                            placeholder="Email Id"
+                            placeholder={t('Email Id')}
                             value={formData.email}
                             onChange={handleInputChange}
                             onBlur={handleBlur}
@@ -448,7 +441,7 @@ const MyProfile = () => {
                       {/* Date of Birth */}
                       <div className="col-md-6 form-group mb-3">
                         <label className="labelinput" htmlFor="dob">
-                          Date of Birth
+                          {t('Date of Birth')}
                         </label>
                         <div className="position-relative">
                           <input
@@ -456,7 +449,7 @@ const MyProfile = () => {
                             id="dob"
                             name="dob"
                             className={`form-control px-3 ${errors.dob ? 'is-invalid' : ''}`}
-                            placeholder="Date of Birth"
+                            placeholder={t('Date of Birth')}
                             value={formData.dob}
                             onChange={handleInputChange}
                             onBlur={handleBlur}
@@ -479,36 +472,36 @@ const MyProfile = () => {
                       {!isEditing && (
                         <>
                           <div className="col-md-6 form-group mb-3">
-                            <label className="labelinput">Account Status</label>
+                            <label className="labelinput">{t('Account Status')}</label>
                             <div className="d-flex align-items-center">
                               <span className={`badge ${profile?.isVerified ? 'bg-success' : 'bg-warning'} me-2`}>
-                                {profile?.isVerified ? 'Verified' : 'Unverified'}
+                                {profile?.isVerified ? t('Verified') : t('Unverified')}
                               </span>
                               <span className={`badge ${profile?.status ? 'bg-success' : 'bg-danger'}`}>
-                                {profile?.status ? 'Active' : 'Inactive'}
+                                {profile?.status ? t('Active') : t('Inactive')}
                               </span>
                             </div>
                           </div>
 
                           <div className="col-md-6 form-group mb-3">
-                            <label className="labelinput">Member Since</label>
+                            <label className="labelinput">{t('Member Since')}</label>
                             <div className="text-muted">
                               {profile?.createdAt ? formatDate(profile.createdAt) : 'N/A'}
                             </div>
                           </div>
 
                           <div className="col-md-6 form-group mb-3">
-                            <label className="labelinput">Last Seen</label>
+                            <label className="labelinput">{t('Last Seen')}</label>
                             <div className="text-muted">
                               {profile?.lastSeen ? formatDate(profile.lastSeen) : 'N/A'}
                             </div>
                           </div>
 
                           <div className="col-md-6 form-group mb-3">
-                            <label className="labelinput">Online Status</label>
+                            <label className="labelinput">{t('Online Status')}</label>
                             <div className="d-flex align-items-center">
                               <span className={`badge ${profile?.isOnline ? 'bg-success' : 'bg-secondary'}`}>
-                                {profile?.isOnline ? 'Online' : 'Offline'}
+                                {profile?.isOnline ? t('Online') : t('Offline')}
                               </span>
                             </div>
                           </div>
@@ -526,10 +519,10 @@ const MyProfile = () => {
                             {loading ? (
                               <>
                                 <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                Saving...
+                                {t('Saving...')}
                               </>
                             ) : (
-                              'Save Changes'
+                              t('Save Changes')
                             )}
                           </button>
                         </div>
@@ -539,7 +532,7 @@ const MyProfile = () => {
                       {isEditing && Object.keys(errors).length > 0 && (
                         <div className="col-md-12">
                           <div className="alert alert-danger mt-3">
-                            <strong>Please fix the following errors:</strong>
+                            <strong>{t('Please fix the following errors:')}</strong>
                             <ul className="mb-0 mt-2">
                               {Object.entries(errors).map(([field, error]) => (
                                 <li key={field}>{error}</li>

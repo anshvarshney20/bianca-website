@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
-import { t } from "i18next";
+import i18next, { t } from "i18next";
 
 const Search = ({ setShowMenu, setShowProfile }) => {
     const [showSearch, setShowSearch] = useState(false);
@@ -20,6 +20,22 @@ const Search = ({ setShowMenu, setShowProfile }) => {
     const [searchHistory, setSearchHistory] = useState([]);
 
     const navigate = useNavigate();
+
+    // Helper function to get localized name
+    const getLocalizedName = (item) => {
+        if (!item) return '';
+        return i18next.language === "en" 
+            ? item.name_en || item.name || item.text || item.title || ''
+            : item.name_ar || item.name || item.text || item.title || '';
+    };
+
+    // Helper function to get localized name for suggestion
+    const getLocalizedSuggestionName = (suggestion) => {
+        if (typeof suggestion === 'string') return suggestion;
+        return i18next.language === "en"
+            ? suggestion.name_en || suggestion.text || suggestion.title || suggestion.name || ''
+            : suggestion.name_ar || suggestion.text || suggestion.title || suggestion.name || '';
+    };
 
     const toggleSearch = () => {
         setShowSearch(true);
@@ -148,12 +164,12 @@ const Search = ({ setShowMenu, setShowProfile }) => {
         if (suggestion.type === "Category") {
             // Navigate to category page with _id
             const categoryId = suggestion._id;
-            const categoryName = suggestion.name_en || suggestion.name || suggestion.text || suggestion;
+            const categoryName = getLocalizedName(suggestion);
             navigateToCategory(categoryId, categoryName);
             return;
         }
 
-        const suggestionText = typeof suggestion === 'string' ? suggestion : (suggestion.name_en || suggestion.text || suggestion);
+        const suggestionText = getLocalizedSuggestionName(suggestion);
         setSearchQuery(suggestionText);
         setShowSuggestions(false);
         setActiveSuggestionIndex(-1);
@@ -166,21 +182,14 @@ const Search = ({ setShowMenu, setShowProfile }) => {
         console.log("Category ID:", categoryId, "Category Name:", categoryName);
         
         // Navigate to category page with _id
-        // You can use either the ID or name in your route
         navigate(`/category/${categoryId}`);
-        // OR if you prefer using the name in URL:
-        // const cleanCategoryName = categoryName
-        //     .toLowerCase()
-        //     .replace(/\s+/g, '-')
-        //     .replace(/[^a-z0-9-]/g, '');
-        // navigate(`/category/${cleanCategoryName}?id=${categoryId}`);
     };
 
     const handleProductClick = (item) => {
         // Check if item is a category
         if (item.type === "Category") {
             const categoryId = item._id;
-            const categoryName = item.name_en;
+            const categoryName = getLocalizedName(item);
             console.log("Category clicked - ID:", categoryId, "Name:", categoryName);
             navigateToCategory(categoryId, categoryName);
         } else {
@@ -242,9 +251,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
     // Enhanced suggestion item to show type and include _id
     const renderSuggestionItem = (suggestion, index) => {
         const isCategory = suggestion.type === "Category";
-        const suggestionText = typeof suggestion === 'string'
-            ? suggestion
-            : (suggestion.name_en || suggestion.text || suggestion.title || 'Unknown');
+        const suggestionText = getLocalizedSuggestionName(suggestion);
         
         // Get category ID if available
         const categoryId = suggestion._id;
@@ -295,7 +302,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                             padding: '2px 6px',
                             borderRadius: '3px'
                         }}>
-                            Category
+                            {t('Category')}
                         </span>
                     </div>
                 )}
@@ -330,7 +337,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                 value={searchQuery}
                                 onChange={() => { }}
                                 onKeyDown={(e) => e.preventDefault()}
-                                placeholder="Search for products, brands and more"
+                                placeholder={t("Search for products, brands and more")}
                                 autoComplete="off"
                                 readOnly
                             />
@@ -346,11 +353,11 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     onKeyDown={handleInputKeyDown}
-                                    placeholder="What are you looking for?"
+                                    placeholder={t("What are you looking for?")}
                                     autoComplete="off"
                                     style={{ position: 'relative' }}
                                 />
-                                <a onClick={closeSearch} style={{ cursor: 'pointer' }}>Cancel</a>
+                                <a onClick={closeSearch} style={{ cursor: 'pointer' }}>{t('Cancel')}</a>
 
                                 {/* IntelliSense Suggestions Dropdown for search modal */}
                                 {showSuggestions && searchSuggestions.length > 0 && (
@@ -369,7 +376,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                     }}>
                                         {loadingSuggestions ? (
                                             <div style={{ padding: '12px 16px', color: '#666' }}>
-                                                <i className="fas fa-spinner fa-spin"></i> Loading suggestions...
+                                                <i className="fas fa-spinner fa-spin"></i> {t('Loading suggestions...')}
                                             </div>
                                         ) : (
                                             searchSuggestions.slice(0, 8).map((suggestion, index) => 
@@ -384,14 +391,14 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                 <div className="col-md-4 mb-md-0 mb-4">
                                     <div className="searchcategory">
                                         <div className="d-flex justify-content-between align-items-center">
-                                            <h2>Your Recent Searches</h2>
+                                            <h2>{t('Your Recent Searches')}</h2>
                                             {searchHistory.length > 0 && (
                                                 <button
                                                     className="btn btn-sm btn-outline-secondary"
                                                     onClick={clearSearchHistory}
                                                     style={{ fontSize: '12px' }}
                                                 >
-                                                    Clear
+                                                    {t('Clear')}
                                                 </button>
                                             )}
                                         </div>
@@ -418,7 +425,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                                     </li>
                                                 ))}
                                                 {searchHistory.length === 0 && (
-                                                    <li className="text-muted">No recent searches</li>
+                                                    <li className="text-muted">{t('No recent searches')}</li>
                                                 )}
                                             </ul>
                                         )}
@@ -429,9 +436,9 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                     <div className="row">
                                         <div className="col-md-12 mb-3 d-flex align-items-center justify-content-between">
                                             <div className="searchhead">
-                                                {searchQuery ? "Search Results" : "Popular Products"}
+                                                {searchQuery ? t("Search Results") : t("Popular Products")}
                                             </div>
-                                            <Link to="/Product" className="viewall" href="#">View All</Link>
+                                            <Link to="/Product" className="viewall" href="#">{t('View All')}</Link>
                                         </div>
 
                                         <div className="col-md-12">
@@ -459,14 +466,14 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                                                         <div className="searchproductimgg">
                                                                             <img
                                                                                 src={item?.image || item?.variant?.images?.[0]?.url || "/assets/img/noimage.png"}
-                                                                                alt={item.name_en}
+                                                                                alt={getLocalizedName(item)}
                                                                                 onError={(e) => {
                                                                                     e.target.src = "/assets/img/noimage.png";
                                                                                 }}
                                                                             />
                                                                         </div>
                                                                         <div className="searchproductname">
-                                                                            {item?.name_en}
+                                                                            {getLocalizedName(item)}
                                                                             <div style={{
                                                                                 display: 'flex',
                                                                                 justifyContent: 'space-between',
@@ -480,7 +487,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                                                                     padding: '2px 6px',
                                                                                     borderRadius: '3px'
                                                                                 }}>
-                                                                                    Category
+                                                                                    {t('Category')}
                                                                                 </span>
                                                                                 <span style={{
                                                                                     fontSize: '10px',
@@ -505,14 +512,14 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                                                         <div className="searchproductimgg">
                                                                             <img
                                                                                 src={item?.variant?.images?.[0]?.url || "/assets/img/noimage.png"}
-                                                                                alt={item.name_en}
+                                                                                alt={getLocalizedName(item)}
                                                                                 onError={(e) => {
                                                                                     e.target.src = "/assets/img/noimage.png";
                                                                                 }}
                                                                             />
                                                                         </div>
                                                                         <div className="searchproductname">
-                                                                            {item?.name_en}
+                                                                            {getLocalizedName(item)}
                                                                         </div>
                                                                     </Link>
                                                                 )}
@@ -522,7 +529,7 @@ const Search = ({ setShowMenu, setShowProfile }) => {
                                                         {(searchQuery ? searchResults : popularProducts).length === 0 && (
                                                             <div className="col-md-12 text-center">
                                                                 <p className="text-muted">
-                                                                    {searchQuery ? "No products found" : "No popular products available"}
+                                                                    {searchQuery ? t("No products found") : t("No popular products available")}
                                                                 </p>
                                                             </div>
                                                         )}

@@ -5,7 +5,7 @@ import ProfileSidebar from './HomeComponents/ProfileSidebar'
 import { useSelector } from 'react-redux'
 import { useParams } from 'react-router-dom'
 import { callMiddleWare } from '../httpServices/webHttpServices'
-import { t } from "i18next";
+import i18next, { t } from "i18next";
 
 const ContentManagement = () => {
   const { isUserLoggedIn } = useSelector((state) => ({
@@ -14,6 +14,26 @@ const ContentManagement = () => {
 
   const [content, setContent] = useState(null);
   const { name } = useParams();
+
+  // Get localized content based on current language
+  const getLocalizedContent = () => {
+    if (!content) return "";
+    return i18next.language === "en" 
+      ? content.contents_en || ""
+      : content.contents_ar || content.contents_en || "";
+  };
+
+  // Get page title
+  const getPageTitle = () => {
+    if (name === "TermsAndConditions") {
+      return t("Terms & Conditions");
+    } else if (name === "PrivacyPolicy") {
+      return t("Privacy Policy");
+    } else if (name === "AboutUs") {
+      return t("About Us");
+    }
+    return "";
+  };
 
   const getContent = async () => {
     try {
@@ -60,18 +80,12 @@ const ContentManagement = () => {
               <div className="profilerightpart">
                 <div className="row conatentpages">
                   <div className="col-md-12">
-                    <h1 >{name === "TermsAndConditions"
-              ? "Terms & Conditions"
-              : name === "PrivacyPolicy"
-              ? "Privacy Policy"
-              : name === "AboutUs"
-              ? "About Us"
-              : ""  }</h1>
+                    <h1>{getPageTitle()}</h1>
 
-                    {/* Render HTML safely */}
+                    {/* Render localized HTML safely */}
                     <div
                       dangerouslySetInnerHTML={{
-                        __html: content?.contents_en || "",
+                        __html: getLocalizedContent(),
                       }}
                     />
                   </div>

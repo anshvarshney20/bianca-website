@@ -50,7 +50,7 @@ const ProfileSidebar = () => {
                 {t('profileSidebar.myCoupons')}
               </NavLink>
 
-              <NavLink to="/MyWallet">
+              <NavLink to="/MyLoyaltyPoints">
                 <span>
                   <img src="/assets/img/walleticon.png" alt="loyalty" />
                 </span>

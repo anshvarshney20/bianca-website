@@ -565,7 +565,7 @@ const Header = () => {
                               <span><img src="/assets/img/profileicon3.png" alt="Coupons" /></span>
                               {t('header.myCoupons')}
                             </Link>
-                            <Link className="profilemenubox" to="/MyWallet" onClick={() => setShowProfile(false)}>
+                            <Link className="profilemenubox" to="/MyLoyaltyPoints" onClick={() => setShowProfile(false)}>
                               <span><img src="/assets/img/walleticon.png" alt="Loyalty Points" style={{ width: '40px', height: '40px' }} /></span>
                               {t('header.myWallet')}
                             </Link>

@@ -11,7 +11,6 @@ import Coupons from "./Coupons";
 import toast from "react-hot-toast";
 import { t } from "i18next";
 
-// -------------------- Debounce helper --------------------
 function debounce(func, delay) {
   let timer;
   return (...args) => {
@@ -39,12 +38,11 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
   const [products, setNewProducts] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [updatingItems, setUpdatingItems] = useState({}); // Track updating state
-  const [localQty, setLocalQty] = useState({}); // Track local quantities
+  const [updatingItems, setUpdatingItems] = useState({});
+  const [localQty, setLocalQty] = useState({});
 
   const formatPrice = (n) => (Number(n) ? Number(n).toFixed(2) : "0.00");
 
-  // -------------------- Recommended Products --------------------
   const getRecommended = useCallback(async () => {
     const payload = { page: 1, pageSize: 5 };
     try {
@@ -57,7 +55,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
       });
       setNewProducts(response?.results?.products || []);
     } catch (error) {
-      console.error("New arrivals fetch error:", error?.message);
+      console.error(t("New arrivals fetch error:"), error?.message);
       setError(error?.message);
     } finally {
       setLoading(false);
@@ -72,7 +70,6 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
     getRecommended();
   }, [getRecommended]);
 
-  // -------------------- Remove item from cart --------------------
   const removeCart = async (data) => {
     const payload = {
       productId: data?.productId?._id,
@@ -96,17 +93,16 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
 
         setScreenState("Cart");
       } else {
-        toast.error(response?.message || "Failed to remove item");
+        toast.error(response?.message || t("Failed to remove item"));
       }
     } catch (error) {
       console.log(error?.message);
-      toast.error("Failed to remove item");
+      toast.error(t("Failed to remove item"));
     } finally {
       setUpdatingItems((prev) => ({ ...prev, [key]: false }));
     }
   };
 
-  // -------------------- Update cart quantity --------------------
   const updateCartQuantity = async (item, newQuantity) => {
     if (newQuantity < 1) return;
 
@@ -129,34 +125,29 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
       if (!response?.error) {
         dispatch(getCart());
       } else {
-        toast.error(response?.message || "Failed to update quantity");
+        toast.error(response?.message || t("Failed to update quantity"));
       }
     } catch (error) {
-      console.log("Update cart quantity error:", error?.message);
-      toast.error("Failed to update quantity");
+      console.log(t("Update cart quantity error:"), error?.message);
+      toast.error(t("Failed to update quantity"));
     } finally {
       setUpdatingItems((prev) => ({ ...prev, [key]: false }));
     }
   };
 
-  // -------------------- Debounced API call --------------------
   const debouncedUpdateQuantity = useCallback(debounce(updateCartQuantity, 600), []);
 
-  // -------------------- Handle local quantity changes --------------------
   const handleQuantityChange = (item, delta) => {
     const key = `${item.productId?._id}-${item.variantId?._id}`;
     const currentQty = localQty[key] ?? item?.quantity ?? 1;
     const newQty = currentQty + delta;
     if (newQty < 1) return;
 
-    // Update local qty immediately for responsive UI
     setLocalQty((prev) => ({ ...prev, [key]: newQty }));
 
-    // Debounced API call
     debouncedUpdateQuantity(item, newQty);
   };
 
-  // -------------------- Render --------------------
   return (
     <div>
       <div className="cartpage py-md-5 py-4">
@@ -172,7 +163,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
               <div className="samedesignborder mb-3">
                 <div className="row">
                   <div className="col-md-12 mb-3">
-                    <div className="cartpagehead">{t('Products')}</div>
+                    <div className="cartpagehead">{t("Products")}</div>
                   </div>
 
                   <div className="col-md-12 mb-3">
@@ -182,7 +173,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                           <div className="row">
                             <div className="col-12">
                               <div className="text-center py-4">
-                                {t('Your cart is empty.')}
+                                {t("Your cart is empty.")}
                               </div>
                             </div>
                           </div>
@@ -197,7 +188,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                             vid?.images?.[0]?.url ||
                             pid?.images?.[0]?.url ||
                             "assets/img/cartproduct.png";
-                          const name = pid?.name_en || pid?.name_ar || "Product";
+                          const name = pid?.name_en || pid?.name_ar || t("Product");
                           const sku = pid?.productId || pid?._id || "";
                           const totalPrice = Number(vid?.totalPrice ?? pid?.totalPrice ?? 0);
                           const key = `${pid?._id ?? pid?.productId}-${vid?._id ?? Math.random()}`;
@@ -230,8 +221,8 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                       ) : null}
                                     </div>
                                     <div className="deliverytime mb-1">
-                                      <img src="assets/img/cartvan.png" alt="delivery" />{" "}
-                                      18-25 {t('days delivery')}
+                                      <img src="assets/img/cartvan.png" alt={t("delivery")} />{" "}
+                                      18-25 {t("days delivery")}
                                     </div>
 
                                     <div className="row mt-2">
@@ -297,7 +288,7 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                                 }
                                                 disabled
                                               >
-                                                {t('Size')}:{" "}
+                                                {t("Size")}:{" "}
                                                 {
                                                   vid?.combination?.find(
                                                     (c) =>
@@ -332,10 +323,10 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                                         className="spinner-border spinner-border-sm"
                                         role="status"
                                       >
-                                        <span className="visually-hidden">{t('Loading...')}</span>
+                                        <span className="visually-hidden">{t("Loading...")}</span>
                                       </div>
                                     ) : (
-                                      <img src="assets/img/carttrash.png" alt="remove" />
+                                      <img src="assets/img/carttrash.png" alt={t("remove")} />
                                     )}
                                   </a>
                                 </div>
@@ -352,9 +343,9 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
                 <div className="samedesignborder mb-3">
                   <div className="loginbottom d-md-flex justify-content-between align-items-center">
                     <p>
-                      {t('Login to see items from your existing bag and wishlist')}
+                      {t("Login to see items from your existing bag and wishlist")}
                     </p>
-                    <Link to="/Authentication" onClick={()=>localStorage.setItem('redirect','cartProfile')}>{t('LOGIN NOW')}</Link>
+                    <Link to="/Authentication" onClick={()=>localStorage.setItem('redirect','cartProfile')}>{t("LOGIN NOW")}</Link>
                   </div>
                 </div>
               )}
@@ -364,25 +355,6 @@ const CartProfile = ({ setCoupleApplicable, couponApplicable }) => {
           </div>
         </div>
       </div>
-
-      {/* <div className="similarproduct py-5">
-        <div className="container">
-          <div className="row">
-            <div className="col-md-12 mb-4">
-              <div className="similarproducthead">{t('You may also Like')}</div>
-            </div>
-            <div className="col-md-12">
-              <div className="row">
-                <Products
-                  products={products}
-                  loading={loading}
-                  classType={"col-small"}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div> */}
     </div>
   );
 };

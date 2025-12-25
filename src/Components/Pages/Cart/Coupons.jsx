@@ -28,12 +28,10 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
   }));
 
   const cartProducts = Array.isArray(cartState?.carts?.products) ? cartState?.carts?.products : [];
-  // Cart values
   const subtotal = cartState?.carts?.price || 0;
   const discounts = cartState?.carts?.discountPrice || 0;
   const tax = cartState?.carts?.taxPrice || 0;
 
-  // Helpers
   const formatPrice = (n) => (Number(n) ? Number(n).toFixed(2) : "0.00");
 
   const formatDate = (dateString) =>
@@ -58,9 +56,9 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
 
   const getDiscountDisplay = (coupon) => {
     if (!coupon) return "";
-    if (coupon.type === "Percentage") return `${coupon.percentage}% OFF`;
-    if (coupon.type === "Fixed") return `$${coupon.amount} OFF`;
-    return "Discount";
+    if (coupon.type === "Percentage") return `${coupon.percentage}% ${t("OFF")}`;
+    if (coupon.type === "Fixed") return `$${coupon.amount} ${t("OFF")}`;
+    return t("Discount");
   };
 
   function getDiscountValue(coupon) {
@@ -74,7 +72,6 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
     return 0;
   }
 
-  // Wallet functions
   const getMaxWalletAmount = () => {
     const walletBalance = wallet?.amount || 0;
     const totalBeforeWallet = subtotal - discounts - couponDiscount + tax;
@@ -100,44 +97,36 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
     dispatch(setWalletUsed(finalAmount));
   };
 
-  // FIXED: Correct grand total calculation
   const couponDiscount = couponApplication
     ? getDiscountValue(couponApplication)
     : 0;
 
   const walletDiscount = useWallet ? walletAmountToUse : 0;
 
-  // Calculate grand total properly
   const calculateGrandTotal = () => {
     let total = subtotal;
 
-    // Apply product discounts
     if (discounts > 0) {
       total -= discounts;
     }
 
-    // Apply coupon discount
     if (couponDiscount > 0) {
       total -= couponDiscount;
     }
 
-    // Add tax
     if (tax > 0) {
       total += tax;
     }
 
-    // Apply wallet discount (this should be the last step)
     if (walletDiscount > 0) {
       total -= walletDiscount;
     }
 
-    // Ensure total doesn't go below 0
     return Math.max(0, total);
   };
 
   const grandTotal = calculateGrandTotal();
 
-  // API calls
   const getAllCoupons = async () => {
     try {
       setLoading(true);
@@ -148,21 +137,20 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
       });
       setCoupons(response?.results?.coupons || []);
     } catch (error) {
-      console.log("Error fetching coupons:", error?.message);
+      console.log(t("Error fetching coupons:"), error?.message);
     } finally {
       setLoading(false);
     }
   };
 
-  // Function to validate and apply coupon
   const validateAndApplyCoupon = async (coupon) => {
     try {
       if (!isCouponValid(coupon)) {
-        console.log("Coupon is invalid or expired");
+        console.log(t("Coupon is invalid or expired"));
         return false;
       }
       if (!meetsMinimumOrder(coupon)) {
-        console.log(`Minimum order of $${coupon.minOrder} required.`);
+        console.log(`${t("Minimum order of")} $${coupon.minOrder} ${t("required.")}`);
         return false;
       }
 
@@ -175,20 +163,17 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
         },
       });
 
-      console.log("Validation Response:", validationResponse);
-
       if (!validationResponse?.error) {
         dispatch(setAppliedCoupon(coupon));
         setCoupleApplicable(validationResponse || null);
-        toast.success("Coupon applied");
-        console.log("Coupon applied:", coupon.name);
+        toast.success(t("Coupon applied"));
         return true;
       } else {
-        toast.error("Invalid Coupon");
+        toast.error(t("Invalid Coupon"));
         return false;
       }
     } catch (error) {
-      console.error("Error applying coupon:", error);
+      console.error(t("Error applying coupon:"), error);
       return false;
     }
   };
@@ -208,10 +193,10 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
     try {
       dispatch(setAppliedCoupon(null));
       setCoupleApplicable(null);
-      console.log("Coupon removed successfully");
-      toast.success("Coupon removed");
+      console.log(t("Coupon removed successfully"));
+      toast.success(t("Coupon removed"));
     } catch (error) {
-      console.error("Error removing coupon:", error);
+      console.error(t("Error removing coupon:"), error);
     }
   };
 
@@ -223,7 +208,6 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
     }
   };
 
-  // Reset wallet usage when cart changes
   useEffect(() => {
     if (useWallet) {
       const maxAmount = getMaxWalletAmount();
@@ -234,7 +218,6 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
     }
   }, [subtotal, discounts, couponDiscount, tax]);
 
-  // Sync walletUsed with local state
   useEffect(() => {
     if (walletUsed !== walletAmountToUse) {
       setWalletAmountToUse(walletUsed || 0);
@@ -242,7 +225,6 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
     }
   }, [walletUsed]);
 
-  // lifecycle
   useEffect(() => {
     getAllCoupons();
   }, []);
@@ -253,14 +235,14 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
         <div className="samedesignborder mb-3">
           <div className="row">
             <div className="col-md-12 mb-3 d-flex align-items-center justify-content-between">
-              <div className="couponhead">{t('Select Coupons')}</div>
+              <div className="couponhead">{t("Select Coupons")}</div>
               <a
                 className="allcoupon"
                 data-bs-toggle="modal"
                 data-bs-target="#coupon"
                 href="#"
               >
-                {t('All Coupons')} <img src="assets/img/couponarrow.png" alt="" />
+                {t("All Coupons")} <img src="assets/img/couponarrow.png" alt="" />
               </a>
             </div>
             <div className="col-md-12">
@@ -268,7 +250,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                 <div className="applied-coupon-info mb-3 p-3 bg-light rounded">
                   <div className="d-flex justify-content-between align-items-center">
                     <div>
-                      <strong>{t('Applied Coupon')}: </strong>
+                      <strong>{t("Applied Coupon")}: </strong>
                       {couponApplication?.name}
                       <br />
                       <small className="text-success">
@@ -279,7 +261,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                       className="btn btn-sm btn-outline-danger"
                       onClick={handleRemoveCoupon}
                     >
-                      {t('Remove')}
+                      {t("Remove")}
                     </button>
                   </div>
                 </div>
@@ -287,14 +269,13 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
               <a className="couponbtns row align-items-center" href="#" data-bs-toggle="modal" data-bs-target="#coupon">
                 <div className="col d-flex align-items-center">
                   <img src="assets/img/coupon.png" alt="" />
-                  <span>{t('Apply Coupons')}</span>
+                  <span>{t("Apply Coupons")}</span>
                 </div>
                 <div className="col-auto">
                   <img src="assets/img/arroww.png" alt="" />
                 </div>
               </a>
 
-              {/* Wallet Balance Section */}
               {wallet?.amount > 0 && (
                 <div className="wallet-box mt-3">
                   <div className="wallet-balance d-flex justify-content-between align-items-center p-3 bg-light rounded">
@@ -310,10 +291,10 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                         <div className="d-flex justify-content-between align-items-center">
                           <div>
                             <label className="wallet-use fw-bold mb-1" style={{ cursor: 'pointer' }}>
-                              Use Your Wallet Balance
+                              {t("Use Your Wallet Balance")}
                             </label>
                             <div className="text-muted small">
-                              Available: ${formatPrice(wallet?.amount)}
+                              {t("Available:")} ${formatPrice(wallet?.amount)}
                             </div>
                           </div>
                           <div className="text-end">
@@ -322,33 +303,6 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                             </span>
                           </div>
                         </div>
-
-                        {/* {useWallet && (
-                            <div className="mt-2">
-                              <div className="d-flex align-items-center">
-                                <span className="me-2 small">Amount to use:</span>
-                                <input
-                                  type="number"
-                                  className="form-control form-control-sm"
-                                  style={{ width: '120px' }}
-                                  min="0"
-                                  max={getMaxWalletAmount()}
-                                  step="0.01"
-                                  value={walletAmountToUse}
-                                  onChange={(e) => handleWalletAmountChange(parseFloat(e.target.value) || 0)}
-                                />
-                                <button 
-                                  className="btn btn-sm btn-outline-secondary ms-2"
-                                  onClick={() => handleWalletAmountChange(getMaxWalletAmount())}
-                                >
-                                  Max
-                                </button>
-                              </div>
-                              <small className="text-muted">
-                                Maximum: ${formatPrice(getMaxWalletAmount())}
-                              </small>
-                            </div>
-                          )} */}
                       </div>
                     </div>
                   </div>
@@ -358,58 +312,47 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
           </div>
         </div>
 
-        {/* Rest of your component remains the same... */}
-        {
-          screenState == "Cart" ? (
-            ""
-          ) : (
-            <div className="col-md-12 mb-3">
-              {/* Cart items rendering... */}
-            </div>
-          )
-        }
-
         {
           screenState == "Payment" ? (
             null
           ) : (
             <div className="samedesignborder mb-3">
               <div className="ordersummary">
-                <div className="couponhead mb-3">Price Details</div>
+                <div className="couponhead mb-3">{t("Price Details")}</div>
                 <div className="ordersummryinner">
                   <div className="ordersummrytxt">
-                    <strong>Subtotal</strong>
+                    <strong>{t("Subtotal")}</strong>
                     <span>{formatPrice(subtotal)} $</span>
                   </div>
                   {
                     discounts > 0 && (
                       <div className="ordersummrytxt">
-                        <strong>Discounts</strong>
+                        <strong>{t("Discounts")}</strong>
                         <span>-{formatPrice(discounts)} $</span>
                       </div>
                     )
                   }
                   {couponDiscount > 0 && (
                     <div className="ordersummrytxt">
-                      <strong>Coupon Discount</strong>
+                      <strong>{t("Coupon Discount")}</strong>
                       <span>-{formatPrice(couponDiscount)} $</span>
                     </div>
                   )}
 
                   {walletDiscount > 0 && (
                     <div className="ordersummrytxt text-success">
-                      <strong>Wallet Balance Used</strong>
+                      <strong>{t("Wallet Balance Used")}</strong>
                       <span>-{formatPrice(walletDiscount)} $</span>
                     </div>
                   )}
                 </div>
                 <div className="ordersummrytotal">
-                  <strong>Grand Total</strong>
+                  <strong>{t("Grand Total")}</strong>
                   <strong>${formatPrice(grandTotal)}</strong>
                 </div>
                 {walletDiscount > 0 && (
                   <div className="ordersummrytxt text-success small mt-2">
-                    <strong>Remaining Wallet Balance: </strong>
+                    <strong>{t("Remaining Wallet Balance:")} </strong>
                     <span>${formatPrice((wallet?.amount || 0) - walletDiscount)}</span>
                   </div>
                 )}
@@ -418,7 +361,6 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
           )
         }
 
-        {/* Checkout CTA */}
         {screenState === "Cart" && (
           <div className="mt-4">
             <a
@@ -429,7 +371,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                 window.scrollTo(0, 0);
               }}
             >
-              Continue to Checkout
+              {t("Continue to Checkout")}
             </a>
           </div>
         )}
@@ -441,14 +383,13 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
               className="authbtns2 w-100"
               onClick={() => makeDefaultAddress(selectedAddress._id)}
             >
-              Continue to Checkout
+              {t("Continue to Checkout")}
             </a>
           </div>
         )}
       </div>
 
-      {/* Coupons Modal - remains the same */}
-        <div
+      <div
         className="modal fade addtocartmodal allcoupons"
         id="coupon"
         tabIndex={-1}
@@ -467,7 +408,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
               <div className="row">
                 <div className="col-md-12 mb-4">
                   <div className="modalhead text-center">
-                    <h2>Available Coupons</h2>
+                    <h2>{t("Available Coupons")}</h2>
                   </div>
                 </div>
                 <div className="col-md-12 mb-3">
@@ -517,7 +458,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                                   </div>
                                   <div className="coupon-code">
                                     <small className="text-muted">
-                                      Code: <strong>{coupon.name}</strong>
+                                      {t("Code:")} <strong>{coupon.name}</strong>
                                     </small>
                                   </div>
                                   <div className="discount-badge">
@@ -540,12 +481,12 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                                     onClick={() => handleToggleCoupon(coupon)}
                                   >
                                     {applyingCoupon === coupon._id
-                                      ? "Applying..."
+                                      ? t("Applying...")
                                       : couponApplication?._id === coupon._id
-                                        ? "Applied ✓"
+                                        ? t("Applied ✓")
                                         : !canApply
-                                          ? "Cannot Apply"
-                                          : "Apply"}
+                                          ? t("Cannot Apply")
+                                          : t("Apply")}
                                   </button>
                                 </div>
                               </div>
@@ -557,39 +498,39 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                                 <div className="coupon-details">
                                   <div className="detail-item">
                                     <small>
-                                      <strong>Min. Order:</strong> $
+                                      <strong>{t("Min. Order:")}</strong> $
                                       {coupon.minOrder}
                                       {!meetsMinOrder && (
                                         <span className="text-danger">
                                           {" "}
-                                          (Not met)
+                                          t("Not met")
                                         </span>
                                       )}
                                     </small>
                                   </div>
                                   <div className="detail-item">
                                     <small>
-                                      <strong>Valid:</strong>{" "}
-                                      {formatDate(coupon.valid_from)} to{" "}
+                                      <strong>{t("Valid:")}</strong>{" "}
+                                      {formatDate(coupon.valid_from)} {t("to")}{" "}
                                       {formatDate(coupon.valid_till)}
                                       {!isValid && (
                                         <span className="text-danger">
                                           {" "}
-                                          (Expired)
+                                          t("Expired")
                                         </span>
                                       )}
                                     </small>
                                   </div>
                                   <div className="detail-item">
                                     <small>
-                                      <strong>Usage:</strong> {coupon.used}/
+                                      <strong>{t("Usage:")}</strong> {coupon.used}/
                                       {coupon.limit}
                                     </small>
                                   </div>
                                   {canApply && (
                                     <div className="detail-item">
                                       <small className="text-success">
-                                        <strong>You save:</strong> $
+                                        <strong>{t("You save:")}</strong> $
                                         {getDiscountValue(coupon).toFixed(2)}
                                       </small>
                                     </div>
@@ -602,7 +543,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                       })
                     ) : (
                       <div className="col-12">
-                        <p className="text-center">No Coupons Available</p>
+                        <p className="text-center">{t("No Coupons Available")}</p>
                       </div>
                     )}
                   </div>

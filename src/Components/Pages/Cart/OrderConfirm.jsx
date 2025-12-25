@@ -12,7 +12,6 @@ const OrderConfirm = () => {
   const dispatch = useDispatch();
   const [payment, setPayment] = useState([])
 
-  // Optimized selectors with proper error handling
   const addressList = useSelector(
     (state) => state?.commonSlice?.address?.addresses ?? []
   );
@@ -24,20 +23,17 @@ const OrderConfirm = () => {
     (state) => state?.commonSlice?.giftCards?.gifts
   );
 
-  // Find default address safely
   const defaultAddress = Array.isArray(addressList)
     ? addressList.find((addr) => addr.isDefault)
     : null;
 
   const addressId = defaultAddress?._id;
 
-  // State management
   const [orderDetails, setOrderDetails] = useState({});
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("card");
   const [error, setError] = useState("");
 
-  // Memoized cart data preparation
   const getCartProducts = useCallback(() => {
     if (!cartState?.products) return [];
 
@@ -55,43 +51,32 @@ const OrderConfirm = () => {
     }));
   }, [cartState]);
 
-  // Validation functions
   const validateOrder = useCallback(() => {
     if (!addressId) {
-      return "Please select a delivery address";
+      return t("Please select a delivery address");
     }
 
     if (!cartState?.products?.length) {
-      return "Your cart is empty";
+      return t("Your cart is empty");
     }
 
     if (cartState?.discountPrice <= 0) {
-      return "Invalid order amount";
+      return t("Invalid order amount");
     }
 
     return null;
   }, [addressId, cartState]);
   const paymentDataString = localStorage.getItem('paymentData')
-  // Order creation
 
   const createOrder = async () => {
     try {
 
       setIsProcessing(true);
-      // const payload = {
-      //   products: getCartProducts(),
-      //   giftCardId: "",
-      //   addressId: addressId,
-      //   amount: cartState?.price ?? 0,
-      //   paidAmount: cartState?.discountPrice ?? 0,
-      //   discount: (cartState?.price ?? 0) - (cartState?.discountPrice ?? 0),
-      //   paymentMethod: selectedPaymentMethod,
-      // };
       let paymentData = {};
       try {
         paymentData = paymentDataString ? JSON.parse(paymentDataString) : {};
       } catch (error) {
-        console.error("Error parsing paymentData from localStorage:", error);
+        console.error(t("Error parsing paymentData from localStorage:"), error);
         paymentData = {};
       }
       const response = await callMiddleWare({
@@ -101,19 +86,13 @@ const OrderConfirm = () => {
       });
 
       if (!response?.error) {
-        toast.success('Order placed successfully')
+        toast.success(t('Order placed successfully'))
         setPayment(response?.results)
-        // console.log(response)
-     
-        // Optional: Navigate to success page
-        // navigate('/order-success', {
-        //   state: { order: response?.results?.order }
-        // });
       } else {
-        throw new Error(response?.data?.message || "Order creation failed");
+        throw new Error(response?.data?.message || t("Order creation failed"));
       }
     } catch (error) {
-      console.error("Order creation failed:", error);
+      console.error(t("Order creation failed:"), error);
 
     } finally {
       setIsProcessing(false);
