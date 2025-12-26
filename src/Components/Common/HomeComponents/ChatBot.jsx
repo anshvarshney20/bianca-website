@@ -561,9 +561,9 @@ const Chatbot = () => {
                   <div className="row">
                     <div className="col-md-10 mb-4">
                       <div className="modalhead">
-                        <h2>Choose Below Option</h2>
+                        <h2>{t('Choose Below Option')}</h2>
                         <p>
-                          Choose your desired colors and the perfect size.
+                          {t('Choose your desired colors and the perfect size.')}
                         </p>
                       </div>
                     </div>
@@ -571,7 +571,7 @@ const Chatbot = () => {
                     {/* Select Color */}
                     <div className="col-md-12 mb-3 border-bottom pb-3">
                       <div className="cartoptionhead">
-                        Select Color {availableColors.length > 0 && ""}
+                        {t('Select Color')} {availableColors.length > 0 && ""}
                       </div>
                       <div className="row flex-nowrap px-2">
                         {availableColors.length > 0 ? (
@@ -599,7 +599,7 @@ const Chatbot = () => {
                       </div>
                       {selectedVariant.selectedColor && (
                         <div className="mt-2 text-success">
-                          Selected: {selectedVariant.selectedColor}
+                          {t('Selected')}: {selectedVariant.selectedColor}
                         </div>
                       )}
                     </div>
@@ -607,7 +607,7 @@ const Chatbot = () => {
                     {/* Select Size */}
                     <div className="col-md-12 mb-3">
                       <div className="cartoptionhead">
-                        Select Size {availableSizes.length > 0 && ""}
+                        {t('Select Size')} {availableSizes.length > 0 && ""}
                       </div>
                       <div className="row flex-nowrap px-2">
                         {availableSizes.length > 0 ? (
@@ -638,7 +638,7 @@ const Chatbot = () => {
                       </div>
                       {selectedVariant.selectedSize && (
                         <div className="mt-2 text-success">
-                          Selected: {selectedVariant.selectedSize}
+                          {t('Selected')}: {selectedVariant.selectedSize}
                         </div>
                       )}
                     </div>
@@ -682,17 +682,17 @@ const Chatbot = () => {
                     {!hasVariants && (
                       <div className="col-md-12 mb-3">
                         <div className="alert alert-warning text-center">
-                          No variants available for this product
+                          {t('No variants available for this product')}
                         </div>
                       </div>
                     )}
 
                     <div className="col-md-12 mb-2 text-center">
                       <div className="needhelp">
-                        Need Help? <a className=""
+                        {t('Need Help?')} <a className=""
                           href="https://wa.me/96597698498?text=Hello%20there!%20I%20would%20like%20to%20know%20more%20about%20your%20services."
                           target="_blank"
-                          rel="noreferrer">WhatsApp</a>
+                          rel="noreferrer">{t('WhatsApp')}</a>
                       </div>
                     </div>
                   </div>
@@ -991,10 +991,10 @@ useEffect(() => {
             }} />
           </div>
           <div className="bot-info">
-            <h3>Fashion Assistant</h3>
+            <h3>{t('Fashion Assistant')}</h3>
             <div className="bot-status">
               <span className="status-dot"></span>
-              <span>Online</span>
+              <span>{t('Online')}</span>
             </div>
           </div>
           <button className="close-chat" onClick={toggleChat} style={{
@@ -1009,8 +1009,8 @@ useEffect(() => {
         <div className="chat-messages" ref={chatMessagesRef}>
           {messages.length === 0 && (
             <div className="welcome-message">
-              <h4>👋 Welcome to Fashion Store!</h4>
-              <p>I'm your personal shopping assistant. How can I help you find the perfect style today?</p>
+              <h4>👋 {t('Welcome to Fashion Store!')}</h4>
+              <p>{t('Im your personal shopping assistant. How can I help you find the perfect style today?')}</p>
               <div className="suggestions">
                 {quickSuggestions.map((suggestion, index) => (
                   <button
@@ -1060,7 +1060,7 @@ useEffect(() => {
                   <div className="typing-dot"></div>
                   <div className="typing-dot"></div>
                 </div>
-                <span className="typing-text text-white">Bot Assistant is typing...</span>
+                <span className="typing-text text-white">{t('Bot Assistant is typing...')}</span>
               </div>
             </div>
           )}
@@ -1073,7 +1073,7 @@ useEffect(() => {
           <div className="chat-input">
             <textarea
               className="input-field text-white"
-              placeholder="Ask For Products..."
+              placeholder={t("Ask For Products...")}
               rows={1}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
