@@ -39,7 +39,7 @@ const CartHeader = () => {
             </div>
 
             {/* Progress Steps */}
-            <div className="col">
+            <div className="col" dir='ltr'>
               <div className="cartprocess">
                 <div className="row align-items-center flex-nowrap">
 
@@ -56,7 +56,7 @@ const CartHeader = () => {
                     >
                       <div className="col-md-6 d-md-flex align-items-center">
                         <span className="cartprocesscount">1</span>
-                        <div className="cartprocessttitle">Cart</div>
+                        <div className="cartprocessttitle">{t('Cart')}</div>
                       </div>
                       <div className="col-md-6 ps-0" style={{ marginLeft: '-25px' }}>
                         <div className="cartprocessline" />
@@ -77,7 +77,7 @@ const CartHeader = () => {
                     >
                       <div className="col-md-6 d-md-flex align-items-center">
                         <span className="cartprocesscount">2</span>
-                        <div className="cartprocessttitle">Address</div>
+                        <div className="cartprocessttitle">{t('Address')}</div>
                       </div>
                       <div className="col-md-6 ps-0">
                         <div className="cartprocessline" />
@@ -98,7 +98,7 @@ const CartHeader = () => {
                     >
                       <div className="col-md-auto d-md-flex align-items-center">
                         <span className="cartprocesscount">3</span>
-                        <div className="cartprocessttitle">Payment</div>
+                        <div className="cartprocessttitle">{t('Payment')}</div>
                       </div>
                       <div className="col-md-6 d-md-none d-block">
                         <div className="cartprocessline" />

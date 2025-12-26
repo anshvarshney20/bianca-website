@@ -663,7 +663,7 @@ const Login = ({ navigateTo }) => {
                   <img src="/assets/img/loginbanner.png" alt="Login banner" />
                 </div>
                 <div className="loginform">
-                  <h2>Login</h2>
+                  <h2>{t('Login')}</h2>
 
                   {/* Login Method Tabs */}
                   <div className="login-tabs mb-4">
@@ -681,7 +681,7 @@ const Login = ({ navigateTo }) => {
                           alt="Email"
                           className="tab-icon"
                         />
-                        Email
+                        {t('Email')}
                       </button>
                       <button
                         className={`nav-link ${
@@ -696,7 +696,7 @@ const Login = ({ navigateTo }) => {
                           alt="Phone"
                           className="tab-icon"
                         />
-                        Phone
+                        {t('Phone')}
                       </button>
                     </div>
                   </div>
@@ -708,8 +708,8 @@ const Login = ({ navigateTo }) => {
                     {/* Conditional rendering based on login method */}
                     {loginMethod === "phone" ? (
                       <div className="col-md-12 form-group mb-4">
-                        <label className="labelinput">Mobile Number*</label>
-                        <div className="position-relative">
+                        <label className="labelinput">{t('Mobile Number')}*</label>
+                        <div className="position-relative" dir="ltr">
                           <Controller
                             name="phone"
                             control={control}
@@ -772,7 +772,7 @@ const Login = ({ navigateTo }) => {
                           />
                           {detectingCountry && (
                             <div className="text-muted small mt-1">
-                              Detecting your country...
+                              {t('Detecting your country...')}
                             </div>
                           )}
                           {errors.phone && (
@@ -784,7 +784,7 @@ const Login = ({ navigateTo }) => {
                       </div>
                     ) : (
                       <div className="col-md-12 form-group mb-4">
-                        <label className="labelinput">Email Address*</label>
+                        <label className="labelinput">{t('Email Address')}*</label>
                         <div className="position-relative">
                           <Controller
                             name="email"
@@ -796,7 +796,7 @@ const Login = ({ navigateTo }) => {
                                 className={`form-control ${
                                   errors.email ? "is-invalid" : ""
                                 }`}
-                                placeholder="Enter your email"
+                                placeholder={t("Enter your email")}
                                 autoComplete="off"
                               />
                             )}
@@ -818,8 +818,8 @@ const Login = ({ navigateTo }) => {
 
                     {/* Password Field */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Password*</label>
-                      <div className="position-relative">
+                      <label className="labelinput">{t('Password')}*</label>
+                      <div className="position-relative" dir="ltr">
                         <Controller
                           name="password"
                           control={control}
@@ -830,7 +830,7 @@ const Login = ({ navigateTo }) => {
                               className={`form-control ${
                                 errors.password ? "is-invalid" : ""
                               }`}
-                              placeholder="Enter your password"
+                              placeholder={t("Enter your password")}
                             />
                           )}
                         />
@@ -878,7 +878,7 @@ const Login = ({ navigateTo }) => {
                                     }
                                   />
                                   <span className="checkmark" />
-                                  Remember me
+                                  {t('Remember me')}
                                 </label>
                               )}
                             />
@@ -893,7 +893,7 @@ const Login = ({ navigateTo }) => {
                               navigateTo("ForgotPassword");
                             }}
                           >
-                            Forgot password?
+                            {t('Forgot password?')}
                           </a>
                         </div>
                       </div>
@@ -910,22 +910,22 @@ const Login = ({ navigateTo }) => {
                         }
                       >
                         {loading
-                          ? "LOGGING IN..."
+                          ? t("LOGGING IN...")
                           : loginMethod === "phone" && detectingCountry
-                          ? "DETECTING COUNTRY..."
-                          : "LOGIN"}
+                          ? t("DETECTING COUNTRY...")
+                          : t("LOGIN")}
                       </button>
                     </div>
 
                     {/* Social Login Separator */}
                     <div className="col-md-12 form-group mb-3">
                       <div className="loginwith">
-                        <span>Or Login with</span>
+                        <span>{t('Or Login with')}</span>
                       </div>
                     </div>
 
                     {/* Social Login Buttons */}
-                    <div className="col-md-12 form-group mb-3">
+                    <div className="col-md-12 form-group mb-3" dir="ltr">
                       <div className="row">
                         <div className="col-6">
                           <a 
@@ -935,7 +935,7 @@ const Login = ({ navigateTo }) => {
                             style={{ cursor: (loading || appleLoading) ? 'not-allowed' : 'pointer', opacity: (loading || appleLoading) ? 0.6 : 1 }}
                           >
                             <img src="/assets/img/google.png" alt="Google" />{" "}
-                            Google
+                            {t('Google')}
                           </a>
                         </div>
                         <div className="col-6">
@@ -955,7 +955,7 @@ const Login = ({ navigateTo }) => {
                     {/* Signup Redirect */}
                     <div className="col-md-12 form-group mb-3 text-center">
                       <div className="donthave">
-                        Don't have an account?{" "}
+                        {t('Dont have an account?')}{" "}
                         <a
                           href="#"
                           onClick={(e) => {
@@ -963,7 +963,7 @@ const Login = ({ navigateTo }) => {
                             navigateTo("Signup");
                           }}
                         >
-                          Register Now
+                          {t('Register Now')}
                         </a>
                       </div>
                     </div>

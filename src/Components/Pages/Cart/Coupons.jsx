@@ -266,7 +266,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
                   </div>
                 </div>
               )}
-              <a className="couponbtns row align-items-center" href="#" data-bs-toggle="modal" data-bs-target="#coupon">
+              <a className="couponbtns row align-items-center" href="#" data-bs-toggle="modal" data-bs-target="#coupon" dir="ltr">
                 <div className="col d-flex align-items-center">
                   <img src="assets/img/coupon.png" alt="" />
                   <span>{t("Apply Coupons")}</span>
@@ -277,7 +277,7 @@ const Coupons = ({ selectedAddress, makeDefaultAddress, setCoupleApplicable }) =
               </a>
 
               {wallet?.amount > 0 && (
-                <div className="wallet-box mt-3">
+                <div className="wallet-box mt-3" dir="ltr">
                   <div className="wallet-balance d-flex justify-content-between align-items-center p-3 bg-light rounded">
                     <div className="d-flex align-items-center flex-grow-1">
                       <input

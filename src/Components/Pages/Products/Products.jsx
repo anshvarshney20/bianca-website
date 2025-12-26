@@ -549,10 +549,10 @@ const Products = ({ classType, products, loading }) => {
 
                   <Link to={`/Product/${productId}`}>
                     <div className="productname">
-                      {i18next.language == "en" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar
-                        ? (i18next.language == "en" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar).length > 23
-                          ? (i18next.language == "en" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar).slice(0, 23) + "..."
-                          : i18next.language == "en" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar
+                      {i18next.language == "en-US" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar
+                        ? (i18next.language == "en-US" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar).length > 23
+                          ? (i18next.language == "en-US" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar).slice(0, 23) + "..."
+                          : i18next.language == "en-US" ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar
                         : ""}
                     </div>
                   </Link>
@@ -603,6 +603,7 @@ const Products = ({ classType, products, loading }) => {
 
                   <button
                     className="addtocart"
+                    dir="ltr"
                     onClick={
                       location?.pathname.startsWith("/MyWishlists")
                         ? () => handleAddtoCart(item, variant)
@@ -647,9 +648,9 @@ const Products = ({ classType, products, loading }) => {
                       <div className="row">
                         <div className="col-md-10 mb-4">
                           <div className="modalhead">
-                            <h2>Choose Below Option</h2>
+                            <h2>{t('Choose Below Option')}</h2>
                             <p>
-                              Choose your desired colors and the perfect size.
+                              {t('Choose your desired colors and the perfect size.')}
                             </p>
                           </div>
                         </div>
@@ -657,7 +658,7 @@ const Products = ({ classType, products, loading }) => {
                         {/* Select Color - Optional */}
                         <div className="col-md-12 mb-3 border-bottom pb-3">
                           <div className="cartoptionhead">
-                            Select Color {availableColors.length > 0 && ""}
+                            {t('Select Color')} {availableColors.length > 0 && ""}
                           </div>
                           <div className="row flex-nowrap px-2">
                             {availableColors.length > 0 ? (
@@ -687,7 +688,7 @@ const Products = ({ classType, products, loading }) => {
                           </div>
                           {selectedVariant.selectedColor && (
                             <div className="mt-2 text-success">
-                              Selected: {selectedVariant.selectedColor}
+                              {t('Selected')}: {selectedVariant.selectedColor}
                             </div>
                           )}
                         </div>
@@ -695,7 +696,7 @@ const Products = ({ classType, products, loading }) => {
                         {/* Select Size - Optional */}
                         <div className="col-md-12 mb-3">
                           <div className="cartoptionhead">
-                            Select Size {availableSizes.length > 0 && ""}
+                            {t('Select Size')} {availableSizes.length > 0 && ""}
                           </div>
                           <div className="row flex-nowrap px-2">
                             {availableSizes.length > 0 ? (
@@ -726,13 +727,13 @@ const Products = ({ classType, products, loading }) => {
                           </div>
                           {selectedVariant.selectedSize && (
                             <div className="mt-2 text-success">
-                              Selected: {selectedVariant.selectedSize}
+                              {t('Selected')}: {selectedVariant.selectedSize}
                             </div>
                           )}
                         </div>
 
                         {/* Footer Buttons */}
-                        <div className="col-md-12 mb-4">
+                        <div className="col-md-12 mb-4" dir="ltr">
                           <div className="row">
                             <div className="col-md-6 mb-2">
                               <button
@@ -745,7 +746,7 @@ const Products = ({ classType, products, loading }) => {
                                 {loadingCartItems[selectedVariant.selectedVariant?._id] || loadingCartItems[item.variants?.[0]?._id] ? (
                                   <SmallLoader />
                                 ) : (
-                                  "ADD TO CART"
+                                  t("ADD TO CART")
                                 )}
                               </button>
                             </div>
@@ -760,7 +761,7 @@ const Products = ({ classType, products, loading }) => {
                                 {isBuyNowLoading ? (
                                   <SmallLoader />
                                 ) : (
-                                  "BUY NOW"
+                                  t("BUY NOW")
                                 )}
                               </button>
                             </div>
@@ -770,17 +771,17 @@ const Products = ({ classType, products, loading }) => {
                         {!hasVariants && (
                           <div className="col-md-12 mb-3">
                             <div className="alert alert-warning text-center">
-                              No variants available for this product
+                              {t('No variants available for this product')}
                             </div>
                           </div>
                         )}
 
                         <div className="col-md-12 mb-2 text-center">
                           <div className="needhelp">
-                            Need Help? <a className=""
+                            {t('Need Help?')} <a className=""
                               href="https://wa.me/96597698498?text=Hello%20there!%20I%20would%20like%20to%20know%20more%20about%20your%20services."
                               target="_blank"
-                              rel="noreferrer">WhatsApp</a>
+                              rel="noreferrer">{t('WhatsApp')}</a>
                           </div>
                         </div>
                       </div>

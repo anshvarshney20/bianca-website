@@ -20,6 +20,10 @@ const ProductDetail = () => {
     const [wishlistStatus, setWishlistStatus] = useState({});
     const [selectedVariant, setSelectedVariant] = useState(null);
 
+    // modal states
+    const [showLoginModal, setShowLoginModal] = useState(false);
+    const [showWarningModal, setShowWarningModal] = useState(false);
+
     const { isUserLoggedIn, currency } = useSelector((state) => ({
         isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
         currency: state?.commonSlice?.currency,
@@ -173,6 +177,15 @@ const ProductDetail = () => {
         } catch (error) {
             console.error("Buy now error:", error);
             toast.error(error?.message || "Something went wrong");
+        }
+    };
+
+    // Handler for Try On button
+    const handleTryOnClick = () => {
+        if (!isUserLoggedIn) {
+            setShowLoginModal(true);
+        } else {
+            setShowWarningModal(true);
         }
     };
 
@@ -372,6 +385,9 @@ const ProductDetail = () => {
     console.log()
     return (
         mainImage && (
+            <>
+            
+         
             <div className="productdetailspage pt-lg-4 pb-lg-5">
                 <div className="container">
                     <div className="row">
@@ -500,7 +516,7 @@ const ProductDetail = () => {
                                                         <div className="row">
                                                             <div className="col-md-12 mb-2">
                                                                 <div className="cartoptionhead">
-                                                                    Select Color
+                                                                    {t('Select Color')}
                                                                 </div>
                                                             </div>
                                                             <div className="col-md-12">
@@ -533,7 +549,7 @@ const ProductDetail = () => {
                                                         <div className="row">
                                                             <div className="col-md-12 mb-2 d-flex align-items-center justify-content-between">
                                                                 <div className="cartoptionhead">
-                                                                    Select Size
+                                                                    {t('Select Size')}
                                                                 </div>
                                                                 <button
                                                                     className="sizeguide"
@@ -542,7 +558,7 @@ const ProductDetail = () => {
                                                                     data-bs-target="#sizeguide"
                                                                     style={{ background: 'none', border: 'none', textDecoration: 'underline', cursor: 'pointer' }}
                                                                 >
-                                                                    Size Guide
+                                                                    {t('Size Guide')}
                                                                 </button>
                                                             </div>
                                                             <div className="col-md-12">
@@ -571,9 +587,8 @@ const ProductDetail = () => {
                                             {product?.categoryId?.[0]?.name_en === 'Accessories' ? (
                                                 null
                                             ) : (
-                                                <button className="authbtns1" style={{ width: '100%' }} data-bs-toggle="modal"
-                                                    data-bs-target="#warning">
-                                                    <img src="/assets/img/tryon.png" alt="Try on" /> Try On
+                                                <button className="authbtns1" style={{ width: '100%' }} onClick={handleTryOnClick}>
+                                                    <img src="/assets/img/tryon.png" alt="Try on" /> {t('Try On')}
                                                 </button>
                                             )}
 
@@ -584,7 +599,7 @@ const ProductDetail = () => {
                                                 style={{ width: '100%' }}
                                                 onClick={handleBuyNow}
                                             >
-                                                BUY NOW
+                                                {t('BUY NOW')}
                                             </button>
                                         </div>
                                         <div className="col-md-6">
@@ -593,7 +608,7 @@ const ProductDetail = () => {
                                                 style={{ width: '100%' }}
                                                 onClick={handleAddtoCart}
                                             >
-                                                ADD TO CART
+                                                {t('ADD TO CART')}
                                             </button>
                                         </div>
                                     </div>
@@ -629,21 +644,21 @@ const ProductDetail = () => {
                                         <div className="accordion-item mb-3">
                                             <h2 className="accordion-header" id="headingOne">
                                                 <button className="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
-                                                    Product Details
+                                                    {t('Product Details')}
                                                 </button>
                                             </h2>
                                             <div id="collapseOne" className="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
                                                 <div className="accordion-body">
                                                     <div className="d-flex justify-content-between pb-2">
-                                                        <span>Category</span>
+                                                        <span>{t('Category')}</span>
                                                         <span>{product?.categoryId?.[0]?.name_en || "Dress"}</span>
                                                     </div>
                                                     <div className="d-flex justify-content-between pb-2">
-                                                        <span>Brand</span>
+                                                        <span>{t('Brand')}</span>
                                                         <span>{product?.brandId?.name_en || "General"}</span>
                                                     </div>
                                                     <div className="d-flex justify-content-between pb-0">
-                                                        <span>Designer</span>
+                                                        <span>{t('Designer')}</span>
                                                         <span>{product?.brandId?.name_en || "bn_collection"}</span>
                                                     </div>
                                                 </div>
@@ -652,7 +667,7 @@ const ProductDetail = () => {
                                         <div className="accordion-item mb-3">
                                             <h2 className="accordion-header" id="headingTwo">
                                                 <button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                                    Description
+                                                    {t('Description')}
                                                 </button>
                                             </h2>
                                             <div id="collapseTwo" className="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
@@ -664,18 +679,18 @@ const ProductDetail = () => {
                                         <div className="accordion-item mb-3">
                                             <h2 className="accordion-header" id="headingThree">
                                                 <button className="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-                                                    Delivery & Return Timeline
+                                                    {t('Delivery & Return Timeline')}
                                                 </button>
                                             </h2>
                                             <div id="collapseThree" className="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
                                                 <div className="accordion-body">
                                                     <div className="d-flex justify-content-between pb-2">
-                                                        <span>Delivery Time</span>
-                                                        <span>5-10 business days</span>
+                                                        <span>{t('Delivery Time')}</span>
+                                                        <span>{t('5-10 business days')}</span>
                                                     </div>
                                                     <div className="d-flex justify-content-between pb-0">
-                                                        <span>Return Policy</span>
-                                                        <span>Returnable within 7 days</span>
+                                                        <span>{t('Return Policy')}</span>
+                                                        <span>{t('Returnable within 7 days')}</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -709,7 +724,7 @@ const ProductDetail = () => {
                                                 <table className="table">
                                                     <thead>
                                                         <tr>
-                                                            <th>STANDARD</th>
+                                                            <th>{t('STANDARD')}</th>
                                                             <th>US SIZE</th>
                                                             <th>EU SIZE</th>
                                                         </tr>
@@ -772,8 +787,7 @@ const ProductDetail = () => {
                                     </div>
                                     <div className="col-md-12 mb-2 text-center">
                                         <div className="noteee">
-                                            *Please note the measurements may vary according to
-                                            different brands and style.
+                                            {t('*Please note the measurements may vary according to different brands and style.')}
                                         </div>
                                     </div>
                                 </div>
@@ -795,13 +809,12 @@ const ProductDetail = () => {
                                     <div className="col-md-12">
                                         <div className="commanmodaltop">
                                             <img src="/assets/img/warnning.png" alt />
-                                            <h2>Warning</h2>
+                                            <h2>{t('Warning')}</h2>
                                             <button type="button" class="close d-none" id="ccncl" data-dismiss="modal" aria-label="Close">
                                                 <span aria-hidden="true">&times;</span>
                                             </button>
                                             <p>
-                                                This feature lets you preview clothes on a virtual model
-                                                for a better shopping experience.
+                                                {t('This feature lets you preview clothes on a virtual model for a better shopping experience.')}
                                             </p>
                                         </div>
                                     </div>
@@ -825,7 +838,7 @@ const ProductDetail = () => {
                                                             .remove();
                                                         navigate(`/Product/TryOn/${productDetails?.productId?._id}`)
                                                     }}>
-                                                    OKAY
+                                                    {t('OKAY')}
                                                 </a>
 
                                             </div>
@@ -967,6 +980,70 @@ const ProductDetail = () => {
                     }
                 `}</style>
             </div>
+  {showLoginModal && (
+                <>
+                    <div className="modal-backdrop fade show" onClick={() => setShowLoginModal(false)}></div>
+                    <div className="modal fade commanmodal show" style={{ display: 'block' }} tabIndex={-1} aria-labelledby="loginModalLabel" aria-hidden="false">
+                        <div className="modal-dialog modal-dialog-centered">
+                            <div className="modal-content">
+                                <div className="modal-body position-relative">
+                                    <button type="button" className="btn-close" onClick={() => setShowLoginModal(false)} aria-label={t("Close")} />
+                                    <div className="row">
+                                        <div className="col-md-12">
+                                            <div className="commanmodaltop">
+                                                <img src="/assets/img/login-icon.png" alt="" />
+                                                <h2>{t("Login Required")}</h2>
+                                                <p>{t("You need to log in to use the Try On feature.")}</p>
+                                            </div>
+                                        </div>
+                                        <div className="col-md-12 mt-4 text-center">
+                                            <a className="authbtns1" onClick={() => {
+                                                setShowLoginModal(false);
+                                                navigate("*");
+                                            }} style={{ cursor: "pointer" }}>
+                                                {t("LOGIN")}
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </>
+            )}
+            {showWarningModal && (
+                <>
+                    <div className="modal-backdrop fade show" onClick={() => setShowWarningModal(false)}></div>
+                    <div className="modal fade commanmodal show" style={{ display: 'block' }} tabIndex={-1} aria-labelledby="exampleModalLabel" aria-hidden="false">
+                        <div className="modal-dialog modal-dialog-centered">
+                            <div className="modal-content">
+                                <div className="modal-body position-relative">
+                                    <button type="button" className="btn-close" onClick={() => setShowWarningModal(false)} aria-label={t("Close")} />
+                                    <div className="row">
+                                        <div className="col-md-12">
+                                            <div className="commanmodaltop">
+                                                <img src="/assets/img/warnning.png" alt="" />
+                                                <h2>{t("Warning")}</h2>
+                                                <p>{t("This feature lets you preview clothes on a virtual model for a better shopping experience.")}</p>
+                                            </div>
+                                        </div>
+                                        <div className="col-md-12 mt-4 text-center">
+                                            <a className="authbtns1" onClick={() => {
+                                                setShowWarningModal(false);
+                                                navigate(`/Product/TryOn/${productDetails?.productId?._id}`);
+                                            }} style={{ cursor: "pointer" }}>
+                                                {t("OKAY")}
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </>
+            )}
+            
+             </>
         )
     )
 }

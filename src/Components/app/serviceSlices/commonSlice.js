@@ -65,7 +65,7 @@ export const userLogin = createAsyncThunk(
         return rejectWithValue(errorMsg);
       }
 
-      toast.success("Login successful!");
+      toast.success(t("Login successful!"));
       return res;
     } catch (error) {
       const errorMsg = error.response?.message || error.message || "Login error";

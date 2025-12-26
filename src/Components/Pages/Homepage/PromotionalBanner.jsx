@@ -26,7 +26,7 @@ export default function PromotionalBanner({ bannerData, loading }) {
               </div>
 
               <img src="${banner.image}" 
-                   alt="${i18next.language == "en" ? banner?.name_en : banner?.name_ar || 'Promotional Banner'}" 
+                   alt="${i18next.language == "en-US" ? banner?.name_en : banner?.name_ar || 'Promotional Banner'}" 
                    style="width: 100%; height: 280px; border-radius: 12px; margin: 20px auto; box-shadow: 0 8px 20px rgba(0,0,0,0.15); display: block;">
             </div>
             `,

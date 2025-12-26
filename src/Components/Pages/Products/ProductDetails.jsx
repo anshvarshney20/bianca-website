@@ -112,10 +112,13 @@ const ProductDetails = () => {
   // wishlist map keyed by variantId
   const [wishlistStatus, setWishlistStatus] = useState({});
 
+  // modal states
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showWarningModal, setShowWarningModal] = useState(false);
+
   const { isUserLoggedIn } = useSelector((state) => ({
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
   }));
-
   // normalize API response to a consistent product object
   const normalizeResponse = (raw) => {
     // raw could be response.results or response.results.product
@@ -522,20 +525,29 @@ const ProductDetails = () => {
   //   return (
   //     <>
   //       <Header />
-  //       <div className="container py-5 text-center">
-  //         <h3>{t("Error Loading Product")}</h3>
-  //         <p>{error}</p>
-  //         <button className="btn btn-primary" onClick={getProductDetails}>
-  //           {t("Try Again")}
-  //         </button>
-  //       </div>
-  //       <Footer />
-  //     </>
-  //   );
+  //     <div className="container py-5 text-center">
+  //       <h3>{t("Error Loading Product")}</h3>
+  //       <p>{error}</p>
+  //       <button className="btn btn-primary" onClick={getProductDetails}>
+  //         {t("Try Again")}
+  //       </button>
+  //     </div>
+  //     <Footer />
+  //   </>
+  // );
   // }
 
   // find currently selected variant safely
   const currentVariant = productData?.variants?.[selectedVariantIndex] || null;
+
+  // Handler for Try On button
+  const handleTryOnClick = () => {
+    if (!isUserLoggedIn) {
+      setShowLoginModal(true);
+    } else {
+      setShowWarningModal(true);
+    }
+  };
 
   return (
     <>
@@ -595,9 +607,8 @@ const ProductDetails = () => {
                         {productData?.categoryId?.[0]?.name_en === "Accessories" ? null : (
                           <a
                             className="tryonbtn"
-                            data-bs-toggle="modal"
-                            data-bs-target="#warning"
-                            href="#!"
+                            onClick={handleTryOnClick}
+                            style={{ cursor: "pointer" }}
                           >
                             <img src="/assets/img/tryon.png" alt="Try on" /> {t("Try on")}
                           </a>
@@ -631,9 +642,8 @@ const ProductDetails = () => {
                           {productData?.categoryId?.[0]?.name_en === "Accessories" ? null : (
                             <a
                               className="tryonbtn"
-                              data-bs-toggle="modal"
-                              data-bs-target="#warning"
-                              href="#!"
+                              onClick={handleTryOnClick}
+                              style={{ cursor: "pointer" }}
                             >
                               <img src="/assets/img/tryon.png" alt="Try on" /> {t("Try on")}
                             </a>
@@ -977,41 +987,71 @@ const ProductDetails = () => {
         </div>
       </div>
 
-      {/* Warning modal (Try on) */}
-      <div className="modal fade commanmodal" id="warning" tabIndex={-1} aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-body position-relative">
-              <div className="row">
-                <div className="col-md-12">
-                  <div className="commanmodaltop">
-                    <img src="/assets/img/warnning.png" alt="" />
-                    <h2>{t("Warning")}</h2>
-                    <p>{t("This feature lets you preview clothes on a virtual model for a better shopping experience.")}</p>
+      {/* Login Modal */}
+      {showLoginModal && (
+        <>
+          <div className="modal-backdrop fade show" onClick={() => setShowLoginModal(false)}></div>
+          <div className="modal fade commanmodal show" style={{ display: 'block' }} tabIndex={-1} aria-labelledby="loginModalLabel" aria-hidden="false">
+            <div className="modal-dialog modal-dialog-centered">
+              <div className="modal-content">
+                <div className="modal-body position-relative">
+                  <button type="button" className="btn-close" onClick={() => setShowLoginModal(false)} aria-label={t("Close")} />
+                  <div className="row">
+                    <div className="col-md-12">
+                      <div className="commanmodaltop">
+                        <img src="/assets/img/login-icon.png" alt="" />
+                        <h2>{t("Login Required")}</h2>
+                        <p>{t("You need to log in to use the Try On feature.")}</p>
+                      </div>
+                    </div>
+                    <div className="col-md-12 mt-4 text-center">
+                      <a className="authbtns1" onClick={() => {
+                        setShowLoginModal(false);
+                        navigate("/Authentication");
+                      }} style={{ cursor: "pointer" }}>
+                        {t("LOGIN")}
+                      </a>
+                    </div>
                   </div>
-                </div>
-                <div className="col-md-12 mt-4 text-center">
-                  <a className="authbtns1" onClick={() => {
-                    // safe navigation to TryOn route
-                    document
-                      .querySelector(".modal")
-                      .classList.remove("show");
-                    document
-                      .querySelector(
-                        ".modal-backdrop"
-                      )
-                      .remove();
-                    navigate(`/Product/TryOn/${id}`);
-                    // let bootstrap close the modal automatically when navigating away, or you can remove backdrop manually if necessary
-                  }} style={{ cursor: "pointer" }}>
-                    {t("OKAY")}
-                  </a>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
+
+      {/* Warning modal (Try on) */}
+      {showWarningModal && (
+        <>
+          <div className="modal-backdrop fade show" onClick={() => setShowWarningModal(false)}></div>
+          <div className="modal fade commanmodal show" style={{ display: 'block' }} tabIndex={-1} aria-labelledby="exampleModalLabel" aria-hidden="false">
+            <div className="modal-dialog modal-dialog-centered">
+              <div className="modal-content">
+                <div className="modal-body position-relative">
+                  <button type="button" className="btn-close" onClick={() => setShowWarningModal(false)} aria-label={t("Close")} />
+                  <div className="row">
+                    <div className="col-md-12">
+                      <div className="commanmodaltop">
+                        <img src="/assets/img/warnning.png" alt="" />
+                        <h2>{t("Warning")}</h2>
+                        <p>{t("This feature lets you preview clothes on a virtual model for a better shopping experience.")}</p>
+                      </div>
+                    </div>
+                    <div className="col-md-12 mt-4 text-center">
+                      <a className="authbtns1" onClick={() => {
+                        setShowWarningModal(false);
+                        navigate(`/Product/TryOn/${id}`);
+                      }} style={{ cursor: "pointer" }}>
+                        {t("OKAY")}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       <Footer />
 

@@ -402,7 +402,7 @@ const ForgetPassword = ({ navigateTo, setphoneNumber, setmail, setOtpScreen }) =
 
                   <form className="authform row" onSubmit={handleSubmit(onSubmit)}>
                     {loginMethod === "phone" ? (
-                      <div className="col-md-12 form-group mb-4">
+                      <div className="col-md-12 form-group mb-4" dir='ltr'>
                         <label className="labelinput" htmlFor="phone">{t('Mobile Number')}</label>
                         <div className="position-relative">
                           <Controller

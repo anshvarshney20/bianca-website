@@ -39,7 +39,7 @@ const HelpAndSupport = () => {
         setTickets(response.results.supportRequests);
       }
     } catch (error) {
-      toast.error("Failed to fetch support tickets");
+      toast.error(t("Failed to fetch support tickets"));
     } finally {
       setLoading(false);
     }
@@ -54,12 +54,11 @@ const HelpAndSupport = () => {
         endpoint: "user/createSupportTicket",
         data: {
           ...formData,
-          countryCode: "+" + formData.phoneNumber.slice(0, formData.phoneNumber.indexOf(formData.phoneNumber.replace(/\D/g, ''))),
         },
       });
 
       if (response?.error === false) {
-        toast.success("Support ticket created successfully");
+        toast.success(t("Support ticket created successfully"));
         setFormData({
           fullName: "",
           email: "",
@@ -68,12 +67,12 @@ const HelpAndSupport = () => {
           message: "",
           priority: "Low",
         });
-        getSupport(); // refresh tickets
+        getSupport();
       } else {
-        toast.error(response?.message || "Failed to create ticket");
+        toast.error(response?.message || t("Failed to create ticket"));
       }
     } catch (error) {
-      toast.error("Something went wrong");
+      toast.error(t("Something went wrong"));
     } finally {
       setSubmitting(false);
     }
@@ -86,34 +85,35 @@ const HelpAndSupport = () => {
   return (
     <>
       <Header />
+
       <div className="myprofilepage py-lg-5 py-md-4 py-4">
         <div className="container">
           <div className="row">
             <ProfileSidebar />
+
             <div className="col-auto profilerightcol">
               <div className="profilerightpart">
                 <div className="row mb-4 align-items-center">
                   <div className="col">
                     <div className="profileheadings">
-                      <h2>Help & Support</h2>
-                      <p>Get Assistance and Find Answers to Your Queries</p>
+                      <h2>{t("Help & Support")}</h2>
+                      <p>{t("Get Assistance and Find Answers to Your Queries")}</p>
                     </div>
                   </div>
-                  <div className="col-md-auto mt-md-0 mt-2 proflebtns d-md-flex align-items-center">
+
+                  <div
+                    className="col-md-auto mt-md-0 mt-2 proflebtns d-md-flex align-items-center"
+                    dir="ltr"
+                  >
                     <a
                       className="WhatsAppbtn me-md-3 px-3 d-flex align-items-center gap-2"
-                      href="https://wa.me/96597698498?text=Hello%20there!%20I%20would%20like%20to%20know%20more%20about%20your%20services."
+                      href="https://wa.me/96597698498"
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <img
-                        src="/assets/img/whatsappIcon.png"
-                        alt="WhatsApp"
-                        style={{ width: "20px", height: "20px" }}
-                      />
-                      <span>WHATSAPP</span>
+                      <img src="/assets/img/whatsappIcon.png" alt="WhatsApp" />
+                      <span>{t("WHATSAPP")}</span>
                     </a>
-
 
                     <a
                       className="authbtns1 px-3 mt-md-0 mt-2"
@@ -121,34 +121,21 @@ const HelpAndSupport = () => {
                       data-bs-target="#needhelp"
                       href="javascript:void(0)"
                     >
-                      NEED HELP
+                      {t("NEED HELP")}
                     </a>
                   </div>
                 </div>
 
                 <div className="row">
                   {loading ? (
-                    Array.from({ length: 2 }).map((_, idx) => (
-                      <div className="col-md-6 mb-4" key={idx}>
-                        <div className="helpsupportbox p-3">
-                          <div className="skeleton h-5 w-1/2 mb-3"></div>
-                          <div className="skeleton h-4 w-full mb-2"></div>
-                          <div className="skeleton h-4 w-3/4"></div>
-                        </div>
-                      </div>
-                    ))
+                    <p>{t("Loading...")}</p>
                   ) : tickets.length > 0 ? (
                     tickets.map((ticket) => (
                       <div className="col-md-6 mb-4" key={ticket._id}>
                         <div className="helpsupportbox">
-                          <div className="helpsupporttop d-flex justify-content-between align-items-center">
-                            <h2>{ticket.subject || "No Subject"}</h2>
-                            <div
-                              className={`hlpbadge ${ticket.status === "Completed"
-                                  ? "completedbadge"
-                                  : "pendingbadge"
-                                }`}
-                            >
+                          <div className="helpsupporttop d-flex justify-content-between">
+                            <h2>{ticket.subject || t("No Subject")}</h2>
+                            <div className="hlpbadge">
                               {ticket.status}
                             </div>
                           </div>
@@ -157,7 +144,7 @@ const HelpAndSupport = () => {
                       </div>
                     ))
                   ) : (
-                    <p className="text-muted">No support tickets found</p>
+                    <p className="text-muted">{t("No support tickets found")}</p>
                   )}
                 </div>
               </div>
@@ -169,127 +156,89 @@ const HelpAndSupport = () => {
       <Footer />
 
       {/* Need Help Modal */}
-      <div
-        className="modal fade addtocartmodal needhelpmodal"
-        id="needhelp"
-        tabIndex={-1}
-        aria-labelledby="exampleModalLabel"
-        aria-hidden="true"
-      >
+      <div className="modal fade needhelpmodal" id="needhelp">
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
-            <div className="modal-body position-relative">
-              <button
-                type="button"
-                className="btn-close"
-                data-bs-dismiss="modal"
-                aria-label="Close"
-              />
-              <div className="row">
-                <div className="col-md-12 mb-4">
-                  <div className="modalhead text-center">
-                    <h2>Add Details</h2>
-                    <p>Get Assistance and Find Answers to Your Queries</p>
-                  </div>
-                </div>
-                <div className="col-md-12 mb-3">
-                  <form className="authform row mx-0" onSubmit={createSupport}>
-                    <div className="col-md-6 form-group mb-3">
-                      <label className="labelinput">Full Name*</label>
-                      <input
-                        type="text"
-                        className="form-control px-3"
-                        placeholder="Enter name"
-                        value={formData.fullName}
-                        onChange={(e) =>
-                          setFormData({ ...formData, fullName: e.target.value })
-                        }
-                        required
-                      />
-                    </div>
-
-                    <div className="col-md-6 form-group mb-3">
-                      <label className="labelinput">Email Id*</label>
-                      <input
-                        type="email"
-                        className="form-control px-3"
-                        placeholder="Email Id"
-                        value={formData.email}
-                        onChange={(e) =>
-                          setFormData({ ...formData, email: e.target.value })
-                        }
-                        required
-                      />
-                    </div>
-
-                    <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">{t('Phone Number')}*</label>
-                      <PhoneInput
-                        country={"in"}
-                        value={formData.phoneNumber}
-                        onChange={(phone) =>
-                          setFormData({ ...formData, phoneNumber: phone })
-                        }
-                        inputStyle={{ width: "100%" }}
-                        placeholder="Enter phone number"
-                        enableSearch
-                        required
-                      />
-                    </div>
-
-                    <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">{t('Subject')}</label>
-                      <input
-                        type="text"
-                        className="form-control px-3"
-                        placeholder="Subject"
-                        value={formData.subject}
-                        onChange={(e) =>
-                          setFormData({ ...formData, subject: e.target.value })
-                        }
-                      />
-                    </div>
-
-                    <div className="col-md-12 form-group mb-4">
-                      <label className="labelinput">{t('Message')}</label>
-                      <textarea
-                        className="form-control px-3 py-2"
-                        placeholder="Type here..."
-                        style={{ height: 86 }}
-                        value={formData.message}
-                        onChange={(e) =>
-                          setFormData({ ...formData, message: e.target.value })
-                        }
-                        required
-                      />
-                    </div>
-
-                    <div className="col-md-12 mb-0">
-                      <div className="row justify-content-end">
-                        <div className="col-md-3 mb-md-0 mb-2">
-                          <button
-                            type="button"
-                            className="authbtns1 w-100"
-                            data-bs-dismiss="modal"
-                          >
-                            {t('CANCEL')}
-                          </button>
-                        </div>
-                        <div className="col-md-3">
-                          <button
-                            type="submit"
-                            className="authbtns2 w-100"
-                            disabled={submitting}
-                            data-bs-dismiss="modal"
-                          >
-                            {submitting ? "Submitting..." : "SUBMIT"}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </form>
-                </div>
+            <div className="modal-body">
+              <div className="modalhead text-center mb-4">
+                <h2>{t("Add Details")}</h2>
+                <p>{t("Get Assistance and Find Answers to Your Queries")}</p>
               </div>
+
+              <form className="authform row mx-0" onSubmit={createSupport}>
+                <div className="col-md-6 form-group mb-3">
+                  <label>{t("Full Name")}*</label>
+                  <input
+                    className="form-control"
+                    placeholder={t("Enter name")}
+                    value={formData.fullName}
+                    onChange={(e) =>
+                      setFormData({ ...formData, fullName: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+
+                <div className="col-md-6 form-group mb-3">
+                  <label>{t("Email Id")}*</label>
+                  <input
+                    className="form-control"
+                    placeholder={t("Email Id")}
+                    value={formData.email}
+                    onChange={(e) =>
+                      setFormData({ ...formData, email: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+
+                <div className="col-md-12 form-group mb-3">
+                  <label>{t("Phone Number")}*</label>
+                  <PhoneInput
+                    country="in"
+                    value={formData.phoneNumber}
+                    onChange={(phone) =>
+                      setFormData({ ...formData, phoneNumber: phone })
+                    }
+                    placeholder={t("Enter phone number")}
+                    inputStyle={{ width: "100%" }}
+                  />
+                </div>
+
+                <div className="col-md-12 form-group mb-3">
+                  <label>{t("Subject")}</label>
+                  <input
+                    className="form-control"
+                    placeholder={t("Subject")}
+                    value={formData.subject}
+                    onChange={(e) =>
+                      setFormData({ ...formData, subject: e.target.value })
+                    }
+                  />
+                </div>
+
+                <div className="col-md-12 form-group mb-4">
+                  <label>{t("Message")}</label>
+                  <textarea
+                    className="form-control"
+                    placeholder={t("Type here...")}
+                    value={formData.message}
+                    onChange={(e) =>
+                      setFormData({ ...formData, message: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+
+                <div className="col-md-12 d-flex justify-content-end gap-2">
+                  <button type="button" className="authbtns1">
+                    {t("CANCEL")}
+                  </button>
+                  <button type="submit" className="authbtns2" disabled={submitting}>
+                    {submitting ? t("Submitting...") : t("SUBMIT")}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>

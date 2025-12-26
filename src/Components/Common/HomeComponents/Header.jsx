@@ -29,9 +29,9 @@ const Header = () => {
   const [userCountry, setUserCountry] = useState("SA");
   const [userTimezone, setUserTimezone] = useState("");
   const [activeTab, setActiveTab] = useState("nav-home");
-  const [currentLanguage, setCurrentLanguage] = useState(i18n.language || "en");
+  const [currentLanguage, setCurrentLanguage] = useState(i18n.language || "en-US");
   const [isRTL, setIsRTL] = useState(i18n.language === "ar");
-
+console.log(currentLanguage)
   const {
     category,
     products,
