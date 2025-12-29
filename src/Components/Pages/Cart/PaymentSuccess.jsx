@@ -31,9 +31,9 @@ const PaymentSuccess = ({ payment }) => {
   const type = queryParams.get("type");
   const paymentId = queryParams.get("paymentId");
   const Id = queryParams.get("Id");
-const handleProceed = () => {
+  const handleProceed = () => {
 
-};
+  };
   if (type === "web") {
     return (
       <div className="paymentstatus padding">
@@ -63,10 +63,10 @@ const handleProceed = () => {
                             localStorage.clear();
                             sessionStorage.clear();
                             dispatch(setAppliedCoupon(null));
-window.location.href = `/MyOrders`;
+                            window.location.href = `/MyOrders`;
                           } else {
                             dispatch(setAppliedCoupon(null));
-window.location.href = `/MyOrders`;
+                            window.location.href = `/MyOrders`;
                           }
                         }
                         }
@@ -83,28 +83,29 @@ window.location.href = `/MyOrders`;
         </div>
       </div>
     );
-  }else{
-  return (
-    <div className="paymentstatus padding">
-      <div className="container py-md-5">
-        <div className="row justify-content-center">
-          <div className="col-md-6">
-            <div className="paymentstatusmain text-center">
-              <img src="/assets/img/paymentdone.png" alt={t("Payment Success")} />
-              <h2>{t("Payment Success")}</h2>
-              <p>
-                {t("Your payment has been successfully confirmed, and our team is now preparing it for timely processing and delivery.")}
-              </p>
+  } else {
+    return (
+      <div className="paymentstatus padding">
+        <div className="container py-md-5">
+          <div className="row justify-content-center">
+            <div className="col-md-6">
+              <div className="paymentstatusmain text-center">
+                <img src="/assets/img/paymentdone.png" alt={t("Payment Success")} />
+                <h2>{t("Payment Success")}</h2>
+                <p>
+                  {t(
+                    "Your payment has been successfully confirmed, and our team is now preparing it for timely processing and delivery."
+                  )}
+                </p>
 
-              {paymentId && (
-                <div className="text-muted small mt-2">
-                  <strong>{t("Payment ID")}:</strong> {paymentId}
-                </div>
-              )}
+                {paymentId && (
+                  <div className="text-muted small mt-2">
+                    <strong>{t("Payment ID")}:</strong> {paymentId}
+                  </div>
+                )}
 
-              <div className="row mt-4 justify-content-center">
-                <div className="col-md-auto">
-                  <button className="authbtns1 px-5 w-auto successButton">
+                <div className="d-flex justify-content-center mt-4">
+                  <button className="authbtns1 px-5 successButton">
                     {t("Proceed Now")}
                   </button>
                 </div>
@@ -113,8 +114,8 @@ window.location.href = `/MyOrders`;
           </div>
         </div>
       </div>
-    </div>
-  );
+
+    );
   }
 
 };
