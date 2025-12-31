@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Header from "../../Common/HomeComponents/Header";
 import Footer from "../../Common/HomeComponents/Footer";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { callMiddleWare } from "../../httpServices/webHttpServices";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
@@ -86,6 +86,8 @@ const ProductDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const variantIdFromUrl = searchParams.get('variantId');
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
     const handleResize = () => {
@@ -166,41 +168,73 @@ const ProductDetails = () => {
 
       // choose an initial variant index:
       let initialVariantIndex = 0;
+      let initialColor = null;
+      let initialSize = null;
 
-      // Try to pick variant by availability or default flag
-      const availableIndex = normalized.variants.findIndex((v) => v && !v.isDeleted);
-      if (availableIndex !== -1) initialVariantIndex = availableIndex;
-
-      // Try to derive initial color and size from attributes if present
-      const colorAttr = normalized.attributes.find(
-        (a) => a.name_en?.toLowerCase() === "color" || a.name_en?.toLowerCase() === "color"
-      );
-      const sizeAttr = normalized.attributes.find(
-        (a) => a.name_en?.toLowerCase() === "size"
-      );
-
-      // If attributes exist, pick first values as defaults
-      if (colorAttr && colorAttr.values && colorAttr.values.length > 0) {
-        setSelectedColor(colorAttr.values[0]._id);
-      } else {
-        // fallback: try to pick color from first variant combination
-        const v = normalized.variants[initialVariantIndex];
-        const c = v?.combination?.find((comb) =>
-          comb?.attributeId?.name_en?.toLowerCase().includes("color")
-        );
-        if (c?.valueId?._id) setSelectedColor(c.valueId._id);
+      // If variantId is provided in URL, try to find and select that variant
+      if (variantIdFromUrl && normalized.variants.length > 0) {
+        const variantIndex = normalized.variants.findIndex((v) => v?._id === variantIdFromUrl);
+        if (variantIndex !== -1) {
+          initialVariantIndex = variantIndex;
+          const selectedVariant = normalized.variants[variantIndex];
+          
+          // Extract color and size from the selected variant
+          const colorCombination = selectedVariant?.combination?.find((comb) =>
+            comb?.attributeId?.name_en?.toLowerCase().includes("color")
+          );
+          const sizeCombination = selectedVariant?.combination?.find((comb) =>
+            comb?.attributeId?.name_en?.toLowerCase().includes("size")
+          );
+          
+          if (colorCombination?.valueId?._id) {
+            initialColor = colorCombination.valueId._id;
+          }
+          if (sizeCombination?.valueId?._id) {
+            initialSize = sizeCombination.valueId._id;
+          }
+        }
       }
 
-      if (sizeAttr && sizeAttr.values && sizeAttr.values.length > 0) {
-        setSelectedSize(sizeAttr.values[0]._id);
-      } else {
-        const v = normalized.variants[initialVariantIndex];
-        const s = v?.combination?.find((comb) =>
-          comb?.attributeId?.name_en?.toLowerCase().includes("size")
+      // If no variantId in URL or variant not found, use default logic
+      if (!variantIdFromUrl || initialVariantIndex === 0) {
+        // Try to pick variant by availability or default flag
+        const availableIndex = normalized.variants.findIndex((v) => v && !v.isDeleted);
+        if (availableIndex !== -1) initialVariantIndex = availableIndex;
+
+        // Try to derive initial color and size from attributes if present
+        const colorAttr = normalized.attributes.find(
+          (a) => a.name_en?.toLowerCase() === "color" || a.name_en?.toLowerCase() === "color"
         );
-        if (s?.valueId?._id) setSelectedSize(s.valueId._id);
+        const sizeAttr = normalized.attributes.find(
+          (a) => a.name_en?.toLowerCase() === "size"
+        );
+
+        // If attributes exist, pick first values as defaults
+        if (colorAttr && colorAttr.values && colorAttr.values.length > 0) {
+          initialColor = colorAttr.values[0]._id;
+        } else {
+          // fallback: try to pick color from first variant combination
+          const v = normalized.variants[initialVariantIndex];
+          const c = v?.combination?.find((comb) =>
+            comb?.attributeId?.name_en?.toLowerCase().includes("color")
+          );
+          if (c?.valueId?._id) initialColor = c.valueId._id;
+        }
+
+        if (sizeAttr && sizeAttr.values && sizeAttr.values.length > 0) {
+          initialSize = sizeAttr.values[0]._id;
+        } else {
+          const v = normalized.variants[initialVariantIndex];
+          const s = v?.combination?.find((comb) =>
+            comb?.attributeId?.name_en?.toLowerCase().includes("size")
+          );
+          if (s?.valueId?._id) initialSize = s.valueId._id;
+        }
       }
 
+      // Set the selected values
+      if (initialColor) setSelectedColor(initialColor);
+      if (initialSize) setSelectedSize(initialSize);
       setSelectedVariantIndex(initialVariantIndex);
 
       // set main image to first image of chosen variant or product thumbnail or fallback
@@ -221,7 +255,39 @@ const ProductDetails = () => {
   useEffect(() => {
     if (!id) return;
     getProductDetails();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Handle variantId from URL after product data is loaded
+  useEffect(() => {
+    if (!variantIdFromUrl || !productData?.variants) return;
+
+    const variantIndex = productData.variants.findIndex((v) => v?._id === variantIdFromUrl);
+    if (variantIndex !== -1) {
+      setSelectedVariantIndex(variantIndex);
+      const selectedVariant = productData.variants[variantIndex];
+      
+      // Extract color and size from the selected variant
+      const colorCombination = selectedVariant?.combination?.find((comb) =>
+        comb?.attributeId?.name_en?.toLowerCase().includes("color")
+      );
+      const sizeCombination = selectedVariant?.combination?.find((comb) =>
+        comb?.attributeId?.name_en?.toLowerCase().includes("size")
+      );
+      
+      if (colorCombination?.valueId?._id) {
+        setSelectedColor(colorCombination.valueId._id);
+      }
+      if (sizeCombination?.valueId?._id) {
+        setSelectedSize(sizeCombination.valueId._id);
+      }
+
+      // Update main image
+      if (selectedVariant?.images?.[0]?.url) {
+        setMainImage(selectedVariant.images[0].url);
+      }
+    }
+  }, [variantIdFromUrl, productData]);
 
   const getRecommended = useCallback(async () => {
     const payload = { page: 1, pageSize: 100, productId: id };

@@ -31,17 +31,23 @@ const Products = ({ classType, products, loading }) => {
 
   // Get available colors from variants
   const getAvailableColors = (product) => {
-    // For wishlist items, use product.variant (singular)
-    // For regular products, use product.variants (plural)
-    const variants = product?.variant ? [product.variant] : product?.variants;
+    // Prioritize variants (plural) array over variant (singular) to get all colors
+    // For wishlist items, use product.variant (singular) only if variants array doesn't exist
+    const variants = (product?.variants && Array.isArray(product.variants) && product.variants.length > 0) 
+      ? product.variants 
+      : (product?.variant ? [product.variant] : []);
 
     if (!variants || variants.length === 0) return [];
 
     const colors = variants.map(variant => {
+      if (!variant?.combination || !Array.isArray(variant.combination)) return null;
+      
       const colorCombination = variant.combination.find(
-        comb => comb.attributeId.name_en === "Color"
+        comb => comb?.attributeId?.name_en && 
+        (comb.attributeId.name_en.toLowerCase() === "color" || 
+         comb.attributeId.name_en.toLowerCase() === "colour")
       );
-      return colorCombination ? {
+      return colorCombination && colorCombination.valueId ? {
         name: colorCombination.valueId.name_en,
         valueId: colorCombination.valueId._id,
         combination: colorCombination
@@ -53,19 +59,23 @@ const Products = ({ classType, products, loading }) => {
 
   // Get available sizes for selected color
   const getAvailableSizes = (product, selectedColor) => {
-    // For wishlist items, use product.variant (singular)
-    // For regular products, use product.variants (plural)
-    const variants = product?.variant ? [product.variant] : product?.variants;
+    // Prioritize variants (plural) array over variant (singular) to get all sizes
+    // For wishlist items, use product.variant (singular) only if variants array doesn't exist
+    const variants = (product?.variants && Array.isArray(product.variants) && product.variants.length > 0) 
+      ? product.variants 
+      : (product?.variant ? [product.variant] : []);
 
     if (!variants || variants.length === 0) return [];
 
     if (!selectedColor) {
       // If no color selected, return all unique sizes
       const allSizes = variants.map(variant => {
+        if (!variant?.combination || !Array.isArray(variant.combination)) return null;
         const sizeCombination = variant.combination.find(
-          comb => comb.attributeId.name_en === "Size"
+          comb => comb?.attributeId?.name_en && 
+          comb.attributeId.name_en.toLowerCase() === "size"
         );
-        return sizeCombination ? {
+        return sizeCombination && sizeCombination.valueId ? {
           name: sizeCombination.valueId.name_en,
           valueId: sizeCombination.valueId._id,
           variant: variant,
@@ -79,16 +89,21 @@ const Products = ({ classType, products, loading }) => {
     // If color selected, return sizes for that color only
     const sizes = variants
       .filter(variant => {
+        if (!variant?.combination || !Array.isArray(variant.combination)) return false;
         const colorCombination = variant.combination.find(
-          comb => comb.attributeId.name_en === "Color"
+          comb => comb?.attributeId?.name_en && 
+          (comb.attributeId.name_en.toLowerCase() === "color" || 
+           comb.attributeId.name_en.toLowerCase() === "colour")
         );
-        return colorCombination?.valueId.name_en === selectedColor;
+        return colorCombination?.valueId?.name_en === selectedColor;
       })
       .map(variant => {
+        if (!variant?.combination || !Array.isArray(variant.combination)) return null;
         const sizeCombination = variant.combination.find(
-          comb => comb.attributeId.name_en === "Size"
+          comb => comb?.attributeId?.name_en && 
+          comb.attributeId.name_en.toLowerCase() === "size"
         );
-        return sizeCombination ? {
+        return sizeCombination && sizeCombination.valueId ? {
           name: sizeCombination.valueId.name_en,
           valueId: sizeCombination.valueId._id,
           variant: variant,
@@ -102,20 +117,28 @@ const Products = ({ classType, products, loading }) => {
 
   // Get first available variant based on selections
   const getFirstAvailableVariant = (product, selectedColor, selectedSize) => {
-    // For wishlist items, use product.variant (singular)
-    // For regular products, use product.variants (plural)
-    const variants = product?.variant ? [product.variant] : product?.variants;
+    // Prioritize variants (plural) array over variant (singular) to get all variants
+    // For wishlist items, use product.variant (singular) only if variants array doesn't exist
+    const variants = (product?.variants && Array.isArray(product.variants) && product.variants.length > 0) 
+      ? product.variants 
+      : (product?.variant ? [product.variant] : []);
 
     if (!variants || variants.length === 0) return null;
 
     // If both color and size are selected, find exact match
     if (selectedColor && selectedSize) {
       const exactVariant = variants.find(variant => {
+        if (!variant?.combination || !Array.isArray(variant.combination)) return false;
         const hasColor = variant.combination.some(
-          comb => comb.attributeId.name_en === "Color" && comb.valueId.name_en === selectedColor
+          comb => comb?.attributeId?.name_en && 
+          (comb.attributeId.name_en.toLowerCase() === "color" || 
+           comb.attributeId.name_en.toLowerCase() === "colour") &&
+          comb.valueId?.name_en === selectedColor
         );
         const hasSize = variant.combination.some(
-          comb => comb.attributeId.name_en === "Size" && comb.valueId.name_en === selectedSize
+          comb => comb?.attributeId?.name_en && 
+          comb.attributeId.name_en.toLowerCase() === "size" &&
+          comb.valueId?.name_en === selectedSize
         );
         return hasColor && hasSize;
       });
@@ -125,8 +148,12 @@ const Products = ({ classType, products, loading }) => {
     // If only color is selected, return first variant with that color
     if (selectedColor) {
       const colorVariant = variants.find(variant => {
+        if (!variant?.combination || !Array.isArray(variant.combination)) return false;
         const hasColor = variant.combination.some(
-          comb => comb.attributeId.name_en === "Color" && comb.valueId.name_en === selectedColor
+          comb => comb?.attributeId?.name_en && 
+          (comb.attributeId.name_en.toLowerCase() === "color" || 
+           comb.attributeId.name_en.toLowerCase() === "colour") &&
+          comb.valueId?.name_en === selectedColor
         );
         return hasColor;
       });
@@ -136,8 +163,11 @@ const Products = ({ classType, products, loading }) => {
     // If only size is selected, return first variant with that size
     if (selectedSize) {
       const sizeVariant = variants.find(variant => {
+        if (!variant?.combination || !Array.isArray(variant.combination)) return false;
         const hasSize = variant.combination.some(
-          comb => comb.attributeId.name_en === "Size" && comb.valueId.name_en === selectedSize
+          comb => comb?.attributeId?.name_en && 
+          comb.attributeId.name_en.toLowerCase() === "size" &&
+          comb.valueId?.name_en === selectedSize
         );
         return hasSize;
       });
