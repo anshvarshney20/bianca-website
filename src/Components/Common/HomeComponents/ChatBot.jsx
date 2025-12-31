@@ -107,7 +107,7 @@ const Chatbot = () => {
 
     const colors = variants.map(variant => {
       const colorCombination = variant.combination?.find(
-        comb => comb.attributeId?.name_en === "Colour"
+        comb => comb.attributeId?.name_en === "color"
       );
       return colorCombination ? {
         name: colorCombination.valueId?.name_en,
@@ -143,7 +143,7 @@ const Chatbot = () => {
     const sizes = variants
       .filter(variant => {
         const colorCombination = variant.combination?.find(
-          comb => comb.attributeId?.name_en === "Colour"
+          comb => comb.attributeId?.name_en === "color"
         );
         return colorCombination?.valueId?.name_en === selectedColor;
       })
@@ -171,7 +171,7 @@ const Chatbot = () => {
     if (selectedColor && selectedSize) {
       const exactVariant = variants.find(variant => {
         const hasColor = variant.combination?.some(
-          comb => comb.attributeId?.name_en === "Colour" && comb.valueId?.name_en === selectedColor
+          comb => comb.attributeId?.name_en === "color" && comb.valueId?.name_en === selectedColor
         );
         const hasSize = variant.combination?.some(
           comb => comb.attributeId?.name_en === "Size" && comb.valueId?.name_en === selectedSize
@@ -184,7 +184,7 @@ const Chatbot = () => {
     if (selectedColor) {
       const colorVariant = variants.find(variant => {
         const hasColor = variant.combination?.some(
-          comb => comb.attributeId?.name_en === "Colour" && comb.valueId?.name_en === selectedColor
+          comb => comb.attributeId?.name_en === "color" && comb.valueId?.name_en === selectedColor
         );
         return hasColor;
       });

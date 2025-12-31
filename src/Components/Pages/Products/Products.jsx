@@ -39,7 +39,7 @@ const Products = ({ classType, products, loading }) => {
 
     const colors = variants.map(variant => {
       const colorCombination = variant.combination.find(
-        comb => comb.attributeId.name_en === "Colour"
+        comb => comb.attributeId.name_en === "Color"
       );
       return colorCombination ? {
         name: colorCombination.valueId.name_en,
@@ -80,7 +80,7 @@ const Products = ({ classType, products, loading }) => {
     const sizes = variants
       .filter(variant => {
         const colorCombination = variant.combination.find(
-          comb => comb.attributeId.name_en === "Colour"
+          comb => comb.attributeId.name_en === "Color"
         );
         return colorCombination?.valueId.name_en === selectedColor;
       })
@@ -112,7 +112,7 @@ const Products = ({ classType, products, loading }) => {
     if (selectedColor && selectedSize) {
       const exactVariant = variants.find(variant => {
         const hasColor = variant.combination.some(
-          comb => comb.attributeId.name_en === "Colour" && comb.valueId.name_en === selectedColor
+          comb => comb.attributeId.name_en === "Color" && comb.valueId.name_en === selectedColor
         );
         const hasSize = variant.combination.some(
           comb => comb.attributeId.name_en === "Size" && comb.valueId.name_en === selectedSize
@@ -126,7 +126,7 @@ const Products = ({ classType, products, loading }) => {
     if (selectedColor) {
       const colorVariant = variants.find(variant => {
         const hasColor = variant.combination.some(
-          comb => comb.attributeId.name_en === "Colour" && comb.valueId.name_en === selectedColor
+          comb => comb.attributeId.name_en === "Color" && comb.valueId.name_en === selectedColor
         );
         return hasColor;
       });
