@@ -14,6 +14,7 @@ import {
   wishListCart,
 } from "../../app/serviceSlices/commonSlice";
 import Products from "./Products";
+import Chatbot from "../../Common/HomeComponents/ChatBot";
 
 const COLOUR_MAP = {
   Red: "#FF0000",
@@ -1118,7 +1119,7 @@ const ProductDetails = () => {
           </div>
         </>
       )}
-
+<Chatbot/>
       <Footer />
 
       {/* Styles kept from your original file */}
