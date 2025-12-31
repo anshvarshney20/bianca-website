@@ -107,7 +107,7 @@ const Chatbot = () => {
 
     const colors = variants.map(variant => {
       const colorCombination = variant.combination?.find(
-        comb => comb.attributeId?.name_en === "Color"
+        comb => comb.attributeId?.name_en === "Colour"
       );
       return colorCombination ? {
         name: colorCombination.valueId?.name_en,
@@ -143,7 +143,7 @@ const Chatbot = () => {
     const sizes = variants
       .filter(variant => {
         const colorCombination = variant.combination?.find(
-          comb => comb.attributeId?.name_en === "Color"
+          comb => comb.attributeId?.name_en === "Colour"
         );
         return colorCombination?.valueId?.name_en === selectedColor;
       })
@@ -171,7 +171,7 @@ const Chatbot = () => {
     if (selectedColor && selectedSize) {
       const exactVariant = variants.find(variant => {
         const hasColor = variant.combination?.some(
-          comb => comb.attributeId?.name_en === "Color" && comb.valueId?.name_en === selectedColor
+          comb => comb.attributeId?.name_en === "Colour" && comb.valueId?.name_en === selectedColor
         );
         const hasSize = variant.combination?.some(
           comb => comb.attributeId?.name_en === "Size" && comb.valueId?.name_en === selectedSize
@@ -184,7 +184,7 @@ const Chatbot = () => {
     if (selectedColor) {
       const colorVariant = variants.find(variant => {
         const hasColor = variant.combination?.some(
-          comb => comb.attributeId?.name_en === "Color" && comb.valueId?.name_en === selectedColor
+          comb => comb.attributeId?.name_en === "Colour" && comb.valueId?.name_en === selectedColor
         );
         return hasColor;
       });
@@ -408,33 +408,10 @@ const Chatbot = () => {
 
   // Evee-style Product Card Component with Modal
   const EveeProductCard = ({ product }) => {
-    // Use product.variant if available (from new response format), otherwise fallback to first variant
     const variant = product.variant || (product.variants && product.variants[0]) || {};
     const hasDiscount = variant.discountPrice > 0;
     const finalPrice = hasDiscount ? variant.discountPrice : variant.price;
     const productId = product._id;
-    const variantId = variant._id || null; // Get variantId for navigation
-    
-    // Initialize selected variant if product has a variant property and no selection exists
-    useEffect(() => {
-      if (product.variant && product.variant._id && !selectedVariants[productId]) {
-        const colorCombination = product.variant.combination?.find(
-          comb => comb.attributeId?.name_en === "Color"
-        );
-        const sizeCombination = product.variant.combination?.find(
-          comb => comb.attributeId?.name_en === "Size"
-        );
-        
-        setSelectedVariants(prev => ({
-          ...prev,
-          [productId]: {
-            selectedColor: colorCombination?.valueId?.name_en || null,
-            selectedSize: sizeCombination?.valueId?.name_en || null,
-            selectedVariant: product.variant
-          }
-        }));
-      }
-    }, [productId, product.variant]);
     
     const selectedVariant = selectedVariants[productId] || {};
     const availableColors = getAvailableColors(product);
@@ -472,10 +449,7 @@ const Chatbot = () => {
           </div>
 
           <div className="product-info">
-            <Link 
-              to={variantId ? `/Product/${product._id}?variantId=${variantId}` : `/Product/${product._id}`} 
-              className="text-decoration-none text-dark"
-            >
+            <Link to={`/Product/${product._id}`} className="text-decoration-none text-dark">
               <h4 className="product-name">{product.name_en}</h4>
               <p className="product-brand">{product.brandId?.name_en}</p>
               
@@ -810,18 +784,7 @@ const Chatbot = () => {
       setIsTyping(false);
       setIsLoading(false);
 
-      // Handle new response format where message is nested
-      if (response && response.message) {
-        const msg = response.message;
-        if (msg.sentBy === 'Bot') {
-          addMessage(msg.message, 'bot', {
-            productIds: msg.productIds,
-            categoryIds: msg.categoryIds,
-            brandIds: msg.brandIds
-          });
-        }
-      } else if (response && response.sentBy === 'Bot') {
-        // Handle old format for backward compatibility
+      if (response && response.sentBy === 'Bot') {
         addMessage(response.message, 'bot', {
           productIds: response.productIds,
           categoryIds: response.categoryIds,
@@ -838,21 +801,17 @@ const Chatbot = () => {
       console.log('Message list received:', messageList);
 
       if (Array.isArray(messageList)) {
-        const formattedMessages = messageList.map(msg => {
-          // Handle new format where message might be nested
-          const messageData = msg.message || msg;
-          return {
-            text: messageData.message || messageData.text,
-            sender: (messageData.sentBy || msg.sentBy || 'user').toLowerCase(),
-            data: {
-              productIds: messageData.productIds || msg.productIds,
-              categoryIds: messageData.categoryIds || msg.categoryIds,
-              brandIds: messageData.brandIds || msg.brandIds
-            },
-            timestamp: messageData.createdAt || msg.createdAt,
-            id: messageData._id || msg._id || Date.now() + Math.random()
-          };
-        });
+        const formattedMessages = messageList.map(msg => ({
+          text: msg.message,
+          sender: msg.sentBy.toLowerCase(),
+          data: {
+            productIds: msg.productIds,
+            categoryIds: msg.categoryIds,
+            brandIds: msg.brandIds
+          },
+          timestamp: msg.createdAt,
+          id: msg._id || Date.now() + Math.random()
+        }));
         setMessages(formattedMessages);
         setIsTyping(false)
       }
@@ -909,7 +868,7 @@ const Chatbot = () => {
       if (message.productIds && message.productIds.length > 0) {
         return (
           <div className="products-recommendation">
-            <p>{message.message || message.text || "Here are some products you might like:"}</p>
+            <p>{message.message || "Here are some products you might like:"}</p>
             <div className="products-grid-evee">
               {message.productIds.map((product, index) => (
                 <EveeProductCard key={product._id || index} product={product} />
@@ -923,7 +882,7 @@ const Chatbot = () => {
       if (message.categoryIds && message.categoryIds.length > 0) {
         return (
           <div className="categories-recommendation">
-            <p>{message.message || message.text || "Browse by category:"}</p>
+            <p>{message.message || "Browse by category:"}</p>
             <div className="row">
               {message.categoryIds.map((category, index) => (
                 <div className="col-lg-4 col-md-6 mb-4 w-100" key={category._id || index}>
@@ -944,7 +903,7 @@ const Chatbot = () => {
       if (message.brandIds && message.brandIds.length > 0) {
         return (
           <div className="brands-recommendation">
-            <p>{message.message || message.text || "Shop by brand:"}</p>
+            <p>{message.message || "Shop by brand:"}</p>
             <div className="brands-grid row g-4">
               {message.brandIds.map((brand, index) => (
                
@@ -970,30 +929,30 @@ const Chatbot = () => {
       }
 
       // Regular text message
-      return <div className="message-text">{message.message || message.text}</div>;
+      return <div className="message-text">{message.message}</div>;
 
     } catch (error) {
       console.error('Error rendering bot message:', error);
-      return <div className="message-text">{message.message || message.text || "I can't help you for this."}</div>;
+      return <div className="message-text">{message.message || "I can't help you for this."}</div>;
     }
   };
 
   // Quick suggestions
   const quickSuggestions = [
-    'All Brands',
-    'All Categories',
-    'Search for Suits',
-    'What is the Return policy',
+    'Show me dresses',
+    'What are your best sellers?',
+    'Show me accessories',
+    'New arrivals',
   ];
 useEffect(() => {
     const handleMessage = msgs => {
       console.log('msgs', msgs);
       if (msgs) {
-        // Handle new response format where message is nested
-        const msg = msgs?.message || msgs;
-        const formattedMessages = {
-          text: msg.message || msg.text,
-          sender: (msg.sentBy || 'user').toLowerCase(),
+        const msg = msgs?.message
+         const formattedMessages = {
+
+          text: msg.message,
+          sender: msg.sentBy.toLowerCase(),
           data: {
             productIds: msg.productIds,
             categoryIds: msg.categoryIds,
@@ -1003,7 +962,7 @@ useEffect(() => {
           id: msg._id || Date.now() + Math.random()
         }
         setMessages(prev => [...prev, formattedMessages]);
-        setIsTyping(false)
+      setIsTyping(false)
       }
     };
     socket.on('messageResponse', handleMessage);
