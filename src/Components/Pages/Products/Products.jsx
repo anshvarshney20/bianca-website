@@ -33,19 +33,19 @@ const Products = ({ classType, products, loading }) => {
   const getAvailableColors = (product) => {
     // Prioritize variants (plural) array over variant (singular) to get all colors
     // For wishlist items, use product.variant (singular) only if variants array doesn't exist
-    const variants = (product?.variants && Array.isArray(product.variants) && product.variants.length > 0) 
-      ? product.variants 
+    const variants = (product?.variants && Array.isArray(product.variants) && product.variants.length > 0)
+      ? product.variants
       : (product?.variant ? [product.variant] : []);
 
     if (!variants || variants.length === 0) return [];
 
     const colors = variants.map(variant => {
       if (!variant?.combination || !Array.isArray(variant.combination)) return null;
-      
+
       const colorCombination = variant.combination.find(
-        comb => comb?.attributeId?.name_en && 
-        (comb.attributeId.name_en.toLowerCase() === "color" || 
-         comb.attributeId.name_en.toLowerCase() === "colour")
+        comb => comb?.attributeId?.name_en &&
+          (comb.attributeId.name_en.toLowerCase() === "color" ||
+            comb.attributeId.name_en.toLowerCase() === "colour")
       );
       return colorCombination && colorCombination.valueId ? {
         name: colorCombination.valueId.name_en,
@@ -61,8 +61,8 @@ const Products = ({ classType, products, loading }) => {
   const getAvailableSizes = (product, selectedColor) => {
     // Prioritize variants (plural) array over variant (singular) to get all sizes
     // For wishlist items, use product.variant (singular) only if variants array doesn't exist
-    const variants = (product?.variants && Array.isArray(product.variants) && product.variants.length > 0) 
-      ? product.variants 
+    const variants = (product?.variants && Array.isArray(product.variants) && product.variants.length > 0)
+      ? product.variants
       : (product?.variant ? [product.variant] : []);
 
     if (!variants || variants.length === 0) return [];
@@ -72,8 +72,8 @@ const Products = ({ classType, products, loading }) => {
       const allSizes = variants.map(variant => {
         if (!variant?.combination || !Array.isArray(variant.combination)) return null;
         const sizeCombination = variant.combination.find(
-          comb => comb?.attributeId?.name_en && 
-          comb.attributeId.name_en.toLowerCase() === "size"
+          comb => comb?.attributeId?.name_en &&
+            comb.attributeId.name_en.toLowerCase() === "size"
         );
         return sizeCombination && sizeCombination.valueId ? {
           name: sizeCombination.valueId.name_en,
@@ -91,17 +91,17 @@ const Products = ({ classType, products, loading }) => {
       .filter(variant => {
         if (!variant?.combination || !Array.isArray(variant.combination)) return false;
         const colorCombination = variant.combination.find(
-          comb => comb?.attributeId?.name_en && 
-          (comb.attributeId.name_en.toLowerCase() === "color" || 
-           comb.attributeId.name_en.toLowerCase() === "colour")
+          comb => comb?.attributeId?.name_en &&
+            (comb.attributeId.name_en.toLowerCase() === "color" ||
+              comb.attributeId.name_en.toLowerCase() === "colour")
         );
         return colorCombination?.valueId?.name_en === selectedColor;
       })
       .map(variant => {
         if (!variant?.combination || !Array.isArray(variant.combination)) return null;
         const sizeCombination = variant.combination.find(
-          comb => comb?.attributeId?.name_en && 
-          comb.attributeId.name_en.toLowerCase() === "size"
+          comb => comb?.attributeId?.name_en &&
+            comb.attributeId.name_en.toLowerCase() === "size"
         );
         return sizeCombination && sizeCombination.valueId ? {
           name: sizeCombination.valueId.name_en,
@@ -119,8 +119,8 @@ const Products = ({ classType, products, loading }) => {
   const getFirstAvailableVariant = (product, selectedColor, selectedSize) => {
     // Prioritize variants (plural) array over variant (singular) to get all variants
     // For wishlist items, use product.variant (singular) only if variants array doesn't exist
-    const variants = (product?.variants && Array.isArray(product.variants) && product.variants.length > 0) 
-      ? product.variants 
+    const variants = (product?.variants && Array.isArray(product.variants) && product.variants.length > 0)
+      ? product.variants
       : (product?.variant ? [product.variant] : []);
 
     if (!variants || variants.length === 0) return null;
@@ -130,15 +130,15 @@ const Products = ({ classType, products, loading }) => {
       const exactVariant = variants.find(variant => {
         if (!variant?.combination || !Array.isArray(variant.combination)) return false;
         const hasColor = variant.combination.some(
-          comb => comb?.attributeId?.name_en && 
-          (comb.attributeId.name_en.toLowerCase() === "color" || 
-           comb.attributeId.name_en.toLowerCase() === "colour") &&
-          comb.valueId?.name_en === selectedColor
+          comb => comb?.attributeId?.name_en &&
+            (comb.attributeId.name_en.toLowerCase() === "color" ||
+              comb.attributeId.name_en.toLowerCase() === "colour") &&
+            comb.valueId?.name_en === selectedColor
         );
         const hasSize = variant.combination.some(
-          comb => comb?.attributeId?.name_en && 
-          comb.attributeId.name_en.toLowerCase() === "size" &&
-          comb.valueId?.name_en === selectedSize
+          comb => comb?.attributeId?.name_en &&
+            comb.attributeId.name_en.toLowerCase() === "size" &&
+            comb.valueId?.name_en === selectedSize
         );
         return hasColor && hasSize;
       });
@@ -150,10 +150,10 @@ const Products = ({ classType, products, loading }) => {
       const colorVariant = variants.find(variant => {
         if (!variant?.combination || !Array.isArray(variant.combination)) return false;
         const hasColor = variant.combination.some(
-          comb => comb?.attributeId?.name_en && 
-          (comb.attributeId.name_en.toLowerCase() === "color" || 
-           comb.attributeId.name_en.toLowerCase() === "colour") &&
-          comb.valueId?.name_en === selectedColor
+          comb => comb?.attributeId?.name_en &&
+            (comb.attributeId.name_en.toLowerCase() === "color" ||
+              comb.attributeId.name_en.toLowerCase() === "colour") &&
+            comb.valueId?.name_en === selectedColor
         );
         return hasColor;
       });
@@ -165,9 +165,9 @@ const Products = ({ classType, products, loading }) => {
       const sizeVariant = variants.find(variant => {
         if (!variant?.combination || !Array.isArray(variant.combination)) return false;
         const hasSize = variant.combination.some(
-          comb => comb?.attributeId?.name_en && 
-          comb.attributeId.name_en.toLowerCase() === "size" &&
-          comb.valueId?.name_en === selectedSize
+          comb => comb?.attributeId?.name_en &&
+            comb.attributeId.name_en.toLowerCase() === "size" &&
+            comb.valueId?.name_en === selectedSize
         );
         return hasSize;
       });
@@ -579,11 +579,20 @@ const Products = ({ classType, products, loading }) => {
 
                   <Link to={`/Product/${productId}`}>
                     <div className="productname">
-                      {i18next.language == "en" || "en-US"  ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar
-                        ? (i18next.language == "en" || "en-US"  ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar).length > 23
-                          ? (i18next.language == "en" || "en-US"  ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar).slice(0, 23) + "..."
-                          : i18next.language == "en" || "en-US"  ? product?.name_en || item?.name_en : product?.name_ar || item?.name_ar
-                        : ""}
+                      {(
+                        i18next.language === "ar"
+                          ? product?.name_ar || item?.name_ar
+                          : product?.name_en || item?.name_en
+                      )?.length > 23
+                        ? (
+                          i18next.language === "ar"
+                            ? product?.name_ar || item?.name_ar
+                            : product?.name_en || item?.name_en
+                        ).slice(0, 23) + "..."
+                        : i18next.language === "ar"
+                          ? product?.name_ar || item?.name_ar
+                          : product?.name_en || item?.name_en || ""}
+
                     </div>
                   </Link>
 

@@ -89,7 +89,7 @@ const OrderConfirm = () => {
         toast.success(t('Order placed successfully'))
         setPayment(response?.results)
       } else {
-        throw new Error(response?.data?.message || t("Order creation failed"));
+        throw new Error(response?.message || t("Order creation failed"));
       }
     } catch (error) {
       console.error(t("Order creation failed:"), error);

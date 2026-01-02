@@ -4,7 +4,7 @@ import { addCart, getCart, wishCart, wishListCart } from '../../app/serviceSlice
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { t } from "i18next";
+import i18next, { t } from "i18next";
 
 const ProductDetail = () => {
     const dispatch = useDispatch();
@@ -453,7 +453,7 @@ const ProductDetail = () => {
                                                 SKU#: {product?.productId || "N/A"}
                                             </div>
                                             <div className="prdtnamee mb-1">
-                                                {product?.name_en || "Product Name"}
+                                                {i18next.language === "ar" ? product?.name_ar : product?.name_en || "Product Name"}
                                             </div>
                                             <div className="prdtpriceee">
                                                 {currency === 'Saudi Arabia'

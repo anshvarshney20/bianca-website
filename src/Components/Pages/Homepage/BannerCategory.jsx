@@ -59,7 +59,7 @@ console.log(i18next.language)
                         height: "180px",
                       }}
                     />
-                    <div className="categoryname mt-2">{i18next.language == "en" || "en-US" ? cat?.name_en : cat?.name_ar}</div>
+                    <div className="categoryname mt-2"> {i18next.language === "ar" ? cat?.name_ar : cat?.name_en}</div>
                   </Link>
                 </div>
               ))}
