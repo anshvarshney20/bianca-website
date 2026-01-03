@@ -441,15 +441,15 @@ console.log(currentLanguage)
   return (
     <>
       {/* Top Bar */}
-      <div className="topbar">
+      <div className="topbar" dir="ltr">
         <div className="container">
           <div className={`row align-items-center ${isRTL ? 'flex-row-reverse' : ''}`}>
             <div className="col-md-6">
               <div className="infobox">{t('header.topbarMessage')}</div>
             </div>
-            <div className={`col-md-6 ${isRTL ? 'text-start' : 'text-end'} d-md-block d-none`}>
+            <div className={`col-md-6 ${isRTL ? 'text-end' : 'text-end'} d-md-block d-none`}>
               <div className="topbarselect">
-                <div className={`row ${isRTL ? 'flex-row-reverse' : 'justify-content-end'}`}>
+                <div className={`row ${isRTL ? 'justify-content-end' : 'justify-content-end'}`}>
                   <div className="col-auto pe-1">
                     <select 
                       className={`custom-select ${isRTL ? 'text-right' : ''}`}
