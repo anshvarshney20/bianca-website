@@ -4,7 +4,7 @@ import { t } from "i18next";
 const HomeService = () => {
   return (
 <>
-  <div className="homeservices padding">
+  <div className="homeservices padding" dir='ltr'>
     <div className="container">
       <div className="row"> 
         <div className="col-md-12">
