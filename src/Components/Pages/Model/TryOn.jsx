@@ -154,9 +154,9 @@ const TryOn = () => {
       });
 
       // Check for API-level errors
-      if (response.error) {
-        throw new Error(response.message || 'Failed to generate image');
-      }
+      // if (response.error) {
+      //   throw new Error(response.message || 'Failed to generate image');
+      // }
 
       // Check the specific response structure
       if (response.error === false && response.results?.result) {
@@ -164,26 +164,14 @@ const TryOn = () => {
         setGenerationId(result.id);
         setGenerationResult(result);
         
-        if (result.resultImagePath) {
-          // Success case - has resultImagePath
-          setSelectedImage(result.resultImagePath);
-          setPreviewUrl(null);
-          Swal.fire('Success!', 'Try-on image generated successfully.', 'success');
-        } else {
-          // Failed case - resultImagePath is null
-          Swal.fire(
-            'Generation Failed',
-            result.errorMessage || 'Failed to generate image. Please try refreshing.',
-            'error'
-          );
-        }
+      
       } else {
-        throw new Error('Invalid response format from generation API');
+       console.log('Invalid response format from generation API:', response);
       }
 
     } catch (err) {
       console.error('Generation error:', err);
-      Swal.fire('Error', err.message || 'Failed to generate try-on image', 'error');
+      // Swal.fire('Error', err.message || 'Failed to generate try-on image', 'error');
     } finally {
       setIsGenerating(false);
     }
