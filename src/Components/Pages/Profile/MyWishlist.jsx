@@ -7,6 +7,7 @@ import { useInView } from "react-intersection-observer";
 import Products from '../Products/Products';
 import { Link } from 'react-router-dom';
 import { t } from "i18next";
+import Chatbot from '../../Common/HomeComponents/ChatBot';
 const MyWishlist = () => {
   const [page, setPage] = useState(1);
 
@@ -109,7 +110,7 @@ const MyWishlist = () => {
 
 
 
-
+<Chatbot/>
       <Footer />
     </>
   )

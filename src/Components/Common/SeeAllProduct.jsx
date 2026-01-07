@@ -4,6 +4,7 @@ import Footer from "./HomeComponents/Footer";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { callMiddleWare } from "../httpServices/webHttpServices";
 import Products from "../Pages/Products/Products";
+import Chatbot from "./HomeComponents/ChatBot";
 
 // Skeleton Components
 const FilterSkeleton = () => (
@@ -518,7 +519,7 @@ const SeeAllProduct = () => {
           </div>
         </div>
       )}
-
+<Chatbot/>
       <Footer />
 
       <style>{`

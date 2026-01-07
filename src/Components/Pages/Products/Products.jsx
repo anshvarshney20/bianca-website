@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback, memo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
@@ -12,7 +12,7 @@ import {
 import i18next, { t } from "i18next";
 import { COLOUR_MAP } from "./color";
 
-const Products = ({ classType, products, loading }) => {
+const Products = memo(({ classType, products, loading }) => {
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
@@ -29,8 +29,8 @@ const Products = ({ classType, products, loading }) => {
     currency: state?.commonSlice?.currency,
   }));
 
-  // Get available colors from variants
-  const getAvailableColors = (product) => {
+  // Memoized function to get available colors from variants
+  const getAvailableColors = useCallback((product) => {
     // Prioritize variants (plural) array over variant (singular) to get all colors
     // For wishlist items, use product.variant (singular) only if variants array doesn't exist
     const variants = (product?.variants && Array.isArray(product.variants) && product.variants.length > 0)
@@ -55,10 +55,10 @@ const Products = ({ classType, products, loading }) => {
     }).filter(Boolean);
 
     return [...new Map(colors.map(item => [item.name, item])).values()];
-  };
+  }, []);
 
-  // Get available sizes for selected color
-  const getAvailableSizes = (product, selectedColor) => {
+  // Memoized function to get available sizes for selected color
+  const getAvailableSizes = useCallback((product, selectedColor) => {
     // Prioritize variants (plural) array over variant (singular) to get all sizes
     // For wishlist items, use product.variant (singular) only if variants array doesn't exist
     const variants = (product?.variants && Array.isArray(product.variants) && product.variants.length > 0)
@@ -113,7 +113,7 @@ const Products = ({ classType, products, loading }) => {
       .filter(Boolean);
 
     return [...new Map(sizes.map(item => [item.name, item])).values()];
-  };
+  }, []);
 
   // Get first available variant based on selections
   const getFirstAvailableVariant = (product, selectedColor, selectedSize) => {
@@ -178,8 +178,8 @@ const Products = ({ classType, products, loading }) => {
     return variants.length > 0 ? variants[0] : null;
   };
 
-  // Handle color selection
-  const handleColorSelect = (productId, color, product) => {
+  // Memoized color selection handler
+  const handleColorSelect = useCallback((productId, color, product) => {
     const availableSizes = getAvailableSizes(product, color);
     const selectedVariant = getFirstAvailableVariant(product, color, null);
 
@@ -192,10 +192,10 @@ const Products = ({ classType, products, loading }) => {
         selectedVariant: selectedVariant
       }
     }));
-  };
+  }, [getAvailableSizes]);
 
-  // Handle size selection
-  const handleSizeSelect = (productId, size, product, selectedColor) => {
+  // Memoized size selection handler
+  const handleSizeSelect = useCallback((productId, size, product, selectedColor) => {
     const selectedVariant = getFirstAvailableVariant(product, selectedColor, size);
 
     setSelectedVariants(prev => ({
@@ -206,7 +206,7 @@ const Products = ({ classType, products, loading }) => {
         selectedVariant: selectedVariant
       }
     }));
-  };
+  }, []);
 
   const handleAddtoCart = async (product, variant = null) => {
     // For wishlist items, we need to extract the correct IDs
@@ -394,8 +394,11 @@ const Products = ({ classType, products, loading }) => {
     }
   };
 
-  const productList =
-    products?.products || products?.wishList || products || [];
+  // Memoized product list computation
+  const productList = useMemo(() =>
+    products?.products || products?.wishList || products || [],
+    [products]
+  );
 
   const SmallLoader = () => (
     <div className="small-loader">
@@ -522,7 +525,13 @@ const Products = ({ classType, products, loading }) => {
             >
               <div className="productcomman">
                 <div className="productcommanimg mb-2">
-                  <img src={imageUrl} alt={product?.name_en || item?.name_en} />
+                  <img
+                    src={imageUrl}
+                    alt={product?.name_en || item?.name_en}
+                    loading="lazy"
+                    decoding="async"
+                    style={{ maxWidth: '100%', height: 'auto' }}
+                  />
                   {location?.pathname.startsWith("/MyWishlists") ? (
                     <a className="favicon">
                       {isWishlistLoading ? (
@@ -833,6 +842,8 @@ const Products = ({ classType, products, loading }) => {
         })}
     </>
   );
-};
+});
+
+Products.displayName = 'Products';
 
 export default Products;

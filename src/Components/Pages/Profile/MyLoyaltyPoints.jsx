@@ -5,6 +5,7 @@ import Header from '../../Common/HomeComponents/Header'
 import { t } from "i18next";
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import { useSelector } from 'react-redux';
+import Chatbot from '../../Common/HomeComponents/ChatBot';
 
 const MyLoyaltyPoints = () => {
   const { userId } = useSelector((state) => ({
@@ -204,6 +205,7 @@ const MyLoyaltyPoints = () => {
           </div>
         </div>
       </div>
+      <Chatbot/>
       <Footer />
       
       <style jsx>{`

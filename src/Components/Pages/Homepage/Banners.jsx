@@ -101,7 +101,17 @@ const Banners = ({ bannerData, loading }) => {
                 backgroundPosition: "center",
                 backgroundRepeat: "no-repeat",
               }}
-            ></div>
+            >
+              {/* Preload critical banner images */}
+              {banner?.image && (
+                <img
+                  src={banner.image}
+                  alt={banner?.title || "Banner"}
+                  loading="eager"
+                  style={{ display: 'none' }}
+                />
+              )}
+            </div>
           </div>
         ))}
       </Slider>

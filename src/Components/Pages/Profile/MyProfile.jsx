@@ -6,6 +6,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { callMiddleWare } from '../../httpServices/webHttpServices'
 import { getProfile } from '../../app/serviceSlices/commonSlice'
 import i18next, { t } from "i18next";
+import Chatbot from '../../Common/HomeComponents/ChatBot'
 
 const MyProfile = () => {
   const dispatch = useDispatch();
@@ -549,6 +550,7 @@ const MyProfile = () => {
           </div>
         </div>
       </div>
+      <Chatbot/>
       <Footer />
     </>
   );

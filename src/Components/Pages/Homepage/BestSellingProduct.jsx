@@ -1,11 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Products from "../Products/Products";
 import { t } from "i18next";
 
 const BestSellingProduct = ({ products, loading }) => {
-  // Get first 3 products or empty array if none
-  const displayedProducts = products?.slice(0, 10 ) || [];
+  const [showAll, setShowAll] = useState(false);
+
+  // Show first 6 products initially, all if expanded
+  const displayedProducts = showAll ? (products || []) : (products?.slice(0, 6) || []);
 
   return (
     <div className="bestsellingproduct padding pt-4">
@@ -25,14 +27,31 @@ const BestSellingProduct = ({ products, loading }) => {
           </div>
           <div className="col-md-12">
             <div className="row">
-            
+
               <div className="col-lg-12">
                 <div className="row">
-              <Products products={products} loading={loading} classType={"col-large"}/>
+              <Products products={displayedProducts} loading={loading} classType={"col-large"}/>
                 </div>
               </div>
             </div>
           </div>
+
+          {/* Show More Button */}
+          {products && products.length > 6 && (
+            <div className="col-md-12 text-center mt-4">
+              <button
+                className="btn btn-outline-primary"
+                onClick={() => setShowAll(!showAll)}
+                style={{
+                  padding: '10px 30px',
+                  borderRadius: '25px',
+                  fontWeight: '500'
+                }}
+              >
+                {showAll ? t('Show Less') : `${t('Show More')} (${products.length - 6} ${t('more items')})`}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

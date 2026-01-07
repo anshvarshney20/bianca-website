@@ -1003,6 +1003,7 @@ useEffect(() => {
           }}>
             ×
           </button>
+          
         </div>
 
         {/* Chat Messages */}
@@ -1010,7 +1011,7 @@ useEffect(() => {
           {messages.length === 0 && (
             <div className="welcome-message">
               <h4>👋 {t('Welcome to Fashion Store!')}</h4>
-              <p>{t('Im your personal shopping assistant. How can I help you find the perfect style today?')}</p>
+              <p>{t('Ask Me Any Question')}</p>
               <div className="suggestions">
                 {quickSuggestions.map((suggestion, index) => (
                   <button
