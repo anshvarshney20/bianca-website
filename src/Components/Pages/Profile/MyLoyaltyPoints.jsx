@@ -140,7 +140,7 @@ const MyLoyaltyPoints = () => {
                         <div className="myloyaltypoints">
                           <div className="pointstop mb-3 d-md-flex align-items-center">
                             <div className="pointsicons mb-md-0 mb-3">
-                              <img src="/assets/img/walleticon.png" alt="walleticon" style={{width:'42px',height:'42px'}} />
+                              <img src="/assets/img/walletIcon.png" alt="walleticon" style={{width:'42px',height:'42px'}} />
                             </div>
                             <div className="pointsdetails">
                               <h2>Available Balance</h2>
@@ -166,7 +166,7 @@ const MyLoyaltyPoints = () => {
                                   <div className="col">
                                     <div className="pointshistoryleft">
                                       <div className="historyicon">
-                                        <img src="/assets/img/walleticon.png" alt="Transaction" style={{width:'24px',height:'24px'}} />
+                                        <img src="/assets/img/walletIcon.png" alt="Transaction" style={{width:'24px',height:'24px'}} />
                                       </div>
                                       <div className="pointshistorycontent ms-2">
                                         <h3 className={transaction.type === 'Credited' ? 'text-success' : 'text-danger'}>

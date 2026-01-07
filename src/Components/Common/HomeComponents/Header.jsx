@@ -566,7 +566,7 @@ console.log(currentLanguage)
                               {t('header.myCoupons')}
                             </Link>
                             <Link className="profilemenubox" to="/MyLoyaltyPoints" onClick={() => setShowProfile(false)}>
-                              <span><img src="/assets/img/walleticon.png" alt="Loyalty Points" style={{ width: '40px', height: '40px' }} /></span>
+                              <span><img src="/assets/img/walletIcon.png" alt="Loyalty Points" style={{ width: '40px', height: '40px' }} /></span>
                               {t('header.myWallet')}
                             </Link>
                             <Link className="profilemenubox" to="/SavedAddress" onClick={() => setShowProfile(false)}>
@@ -725,7 +725,7 @@ console.log(currentLanguage)
                           {t('header.myCoupons')}
                         </Link>
                         <Link to="/MyWallet" className="profilemenubox" onClick={() => setShowMenu(false)}>
-                          <span><img src="/assets/img/walleticon.png" alt="Loyalty Points" /></span>
+                          <span><img src="/assets/img/walletIcon.png" alt="Loyalty Points" /></span>
                           {t('header.myWallet')}
                         </Link>
                         <Link to="/SavedAddress" className="profilemenubox" onClick={() => setShowMenu(false)}>
