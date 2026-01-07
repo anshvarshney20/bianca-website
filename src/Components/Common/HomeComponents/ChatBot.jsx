@@ -939,10 +939,10 @@ const Chatbot = () => {
 
   // Quick suggestions
   const quickSuggestions = [
-    'Show me dresses',
-    'What are your best sellers?',
-    'Show me accessories',
-    'New arrivals',
+    'All Categories',
+    'All Brands',
+    'Search for Abaaya',
+    'What is the Return Policy?',
   ];
 useEffect(() => {
     const handleMessage = msgs => {
