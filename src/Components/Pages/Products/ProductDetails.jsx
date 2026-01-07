@@ -90,6 +90,19 @@ const ProductDetails = () => {
   const [searchParams] = useSearchParams();
   const variantIdFromUrl = searchParams.get('variantId');
   const [isMobile, setIsMobile] = useState(false);
+
+  // Helper function to check if attribute name represents color
+  const isColorAttribute = (attrName) => {
+    if (!attrName) return false;
+    const lowerName = attrName.toLowerCase();
+    return lowerName.includes('color') || lowerName.includes('colour');
+  };
+
+  // Helper function to check if attribute name represents size
+  const isSizeAttribute = (attrName) => {
+    if (!attrName) return false;
+    return attrName.toLowerCase().includes('size');
+  };
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 768); // You can adjust the breakpoint
@@ -181,10 +194,10 @@ const ProductDetails = () => {
           
           // Extract color and size from the selected variant
           const colorCombination = selectedVariant?.combination?.find((comb) =>
-            comb?.attributeId?.name_en?.toLowerCase().includes("color")
+            isColorAttribute(comb?.attributeId?.name_en)
           );
           const sizeCombination = selectedVariant?.combination?.find((comb) =>
-            comb?.attributeId?.name_en?.toLowerCase().includes("size")
+            isSizeAttribute(comb?.attributeId?.name_en)
           );
           
           if (colorCombination?.valueId?._id) {
@@ -217,7 +230,7 @@ const ProductDetails = () => {
           // fallback: try to pick color from first variant combination
           const v = normalized.variants[initialVariantIndex];
           const c = v?.combination?.find((comb) =>
-            comb?.attributeId?.name_en?.toLowerCase().includes("color")
+            isColorAttribute(comb?.attributeId?.name_en)
           );
           if (c?.valueId?._id) initialColor = c.valueId._id;
         }
@@ -270,10 +283,10 @@ const ProductDetails = () => {
       
       // Extract color and size from the selected variant
       const colorCombination = selectedVariant?.combination?.find((comb) =>
-        comb?.attributeId?.name_en?.toLowerCase().includes("color")
+        isColorAttribute(comb?.attributeId?.name_en)
       );
       const sizeCombination = selectedVariant?.combination?.find((comb) =>
-        comb?.attributeId?.name_en?.toLowerCase().includes("size")
+        isSizeAttribute(comb?.attributeId?.name_en)
       );
       
       if (colorCombination?.valueId?._id) {
@@ -337,7 +350,7 @@ const ProductDetails = () => {
   const colorOptions = useMemo(() => {
     if (!productData) return [];
     const attrColor = productData.attributes?.find((a) =>
-      ["color", "color"].includes(a.name_en?.toLowerCase())
+      isColorAttribute(a.name_en)
     );
     if (attrColor?.values?.length) return attrColor.values;
 
@@ -345,7 +358,7 @@ const ProductDetails = () => {
     const seen = new Map();
     (productData.variants || []).forEach((v) => {
       v?.combination?.forEach((c) => {
-        if (c?.attributeId?.name_en?.toLowerCase().includes("color") && c?.valueId) {
+        if (isColorAttribute(c?.attributeId?.name_en) && c?.valueId) {
           seen.set(c.valueId._id, c.valueId);
         }
       });
@@ -356,7 +369,7 @@ const ProductDetails = () => {
   const getAvailableSizes = () => {
     if (!productData) return [];
     const attrSize = productData.attributes?.find(
-      (a) => a.name_en?.toLowerCase() === "size"
+      (a) => isSizeAttribute(a.name_en)
     );
     if (attrSize?.values?.length) return attrSize.values;
 
@@ -365,7 +378,7 @@ const ProductDetails = () => {
     const seen = new Set();
     (productData.variants || []).forEach((variant) => {
       variant.combination?.forEach((comb) => {
-        if (comb?.attributeId?.name_en?.toLowerCase().includes("size") && comb?.valueId) {
+        if (isSizeAttribute(comb?.attributeId?.name_en) && comb?.valueId) {
           if (!seen.has(comb.valueId._id)) {
             seen.add(comb.valueId._id);
             sizes.push(comb.valueId);
@@ -384,12 +397,12 @@ const ProductDetails = () => {
       const idx = productData.variants.findIndex((variant) => {
         const hasColor = variant.combination?.some(
           (comb) =>
-            comb?.attributeId?.name_en?.toLowerCase().includes("color") &&
+            isColorAttribute(comb?.attributeId?.name_en) &&
             comb?.valueId?._id === colorId
         );
         const hasSize = variant.combination?.some(
           (comb) =>
-            comb?.attributeId?.name_en?.toLowerCase().includes("size") &&
+            isSizeAttribute(comb?.attributeId?.name_en) &&
             comb?.valueId?._id === sizeId
         );
         return hasColor && hasSize;
@@ -401,7 +414,7 @@ const ProductDetails = () => {
       const idx = productData.variants.findIndex((variant) =>
         variant.combination?.some(
           (comb) =>
-            comb?.attributeId?.name_en?.toLowerCase().includes("color") &&
+            isColorAttribute(comb?.attributeId?.name_en) &&
             comb?.valueId?._id === colorId
         )
       );
@@ -412,7 +425,7 @@ const ProductDetails = () => {
       const idx = productData.variants.findIndex((variant) =>
         variant.combination?.some(
           (comb) =>
-            comb?.attributeId?.name_en?.toLowerCase().includes("size") &&
+            isSizeAttribute(comb?.attributeId?.name_en) &&
             comb?.valueId?._id === sizeId
         )
       );
