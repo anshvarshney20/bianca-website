@@ -19,10 +19,10 @@ const Chatbot = () => {
   const [loadingWishlistItems, setLoadingWishlistItems] = useState({});
   const [loadingBuyNowItems, setLoadingBuyNowItems] = useState({});
   const [selectedVariants, setSelectedVariants] = useState({});
-  
+
   const dispatch = useDispatch();
   const [isChatId, setChatId] = useState(null);
-  
+
   const { profile, isUserLoggedIn, currency } = useSelector((state) => ({
     profile: state?.commonSlice?.profile?.chatId,
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
@@ -261,8 +261,8 @@ const Chatbot = () => {
       };
 
       await dispatch(addCart(cartItem));
-              document.querySelector(".modal").classList.remove("show");
-        document.querySelector(".modal-backdrop").remove();
+      document.querySelector(".modal").classList.remove("show");
+      document.querySelector(".modal-backdrop").remove();
 
       dispatch(getCart());
       // toast.success(t("Product added to cart successfully!"));
@@ -302,7 +302,7 @@ const Chatbot = () => {
 
       await dispatch(addCart(cartItem));
       dispatch(getCart());
-      
+
       // Navigate to cart page
       window.location.href = "/Cart";
     } catch (error) {
@@ -412,7 +412,7 @@ const Chatbot = () => {
     const hasDiscount = variant.discountPrice > 0;
     const finalPrice = hasDiscount ? variant.discountPrice : variant.price;
     const productId = product._id;
-    
+
     const selectedVariant = selectedVariants[productId] || {};
     const availableColors = getAvailableColors(product);
     const availableSizes = getAvailableSizes(product, selectedVariant.selectedColor);
@@ -452,7 +452,7 @@ const Chatbot = () => {
             <Link to={`/Product/${product._id}`} className="text-decoration-none text-dark">
               <h4 className="product-name">{product.name_en}</h4>
               <p className="product-brand">{product.brandId?.name_en}</p>
-              
+
               <div className="colorboxes d-flex align-items-center mb-2">
                 {availableColors.slice(0, 3).map((color, index) => (
                   <div
@@ -478,33 +478,33 @@ const Chatbot = () => {
                   <>
                     <span className="text-decoration-line-through me-2">
                       {currency === "Saudi Arabia" ? t("SAR") :
-                       currency === "Qatar" ? t("QAR") :
-                       currency === "United Arab Emirates" ? t("AED") :
-                       currency === "United States" ? t("$") : t("$")}
+                        currency === "Qatar" ? t("QAR") :
+                          currency === "United Arab Emirates" ? t("AED") :
+                            currency === "United States" ? t("$") : t("$")}
                       {formatPrice(variant.price)}
                     </span>
                     <span className="fw-bold text-danger">
                       {currency === "Saudi Arabia" ? t("SAR") :
-                       currency === "Qatar" ? t("QAR") :
-                       currency === "United Arab Emirates" ? t("AED") :
-                       currency === "United States" ? t("$") : t("$")}
+                        currency === "Qatar" ? t("QAR") :
+                          currency === "United Arab Emirates" ? t("AED") :
+                            currency === "United States" ? t("$") : t("$")}
                       {formatPrice(finalPrice)}
                     </span>
                   </>
                 ) : (
                   <span>
                     {currency === "Saudi Arabia" ? t("SAR") :
-                     currency === "Qatar" ? t("QAR") :
-                     currency === "United Arab Emirates" ? t("AED") :
-                     currency === "United States" ? t("$") : t("$")}
+                      currency === "Qatar" ? t("QAR") :
+                        currency === "United Arab Emirates" ? t("AED") :
+                          currency === "United States" ? t("$") : t("$")}
                     {formatPrice(finalPrice)}
                   </span>
                 )}
               </div>
             </Link>
 
-            <button 
-              className="addtocart" 
+            <button
+              className="addtocart"
               // onClick={(e) => {
               //   e.preventDefault();
               //   e.stopPropagation();
@@ -552,9 +552,9 @@ const Chatbot = () => {
                     className="btn-close"
                     data-bs-dismiss="modal"
                     aria-label="Close"
-                    onClick={()=>{
-                              document.querySelector(".modal").classList.remove("show");
-        document.querySelector(".modal-backdrop").remove();
+                    onClick={() => {
+                      document.querySelector(".modal").classList.remove("show");
+                      document.querySelector(".modal-backdrop").remove();
 
                     }}
                   ></button>
@@ -906,22 +906,22 @@ const Chatbot = () => {
             <p>{message.message || "Shop by brand:"}</p>
             <div className="brands-grid row g-4">
               {message.brandIds.map((brand, index) => (
-               
-                <Link  to={`/Designer/${brand?._id}`} key={brand._id || index} className="brand-card col-6">
+
+                <Link to={`/Designer/${brand?._id}`} key={brand._id || index} className="brand-card col-6">
                   <div className="brand-logo">
                     <img
                       src={brand.logo}
                       className='w-100 object-fit-contain h-100'
                       alt={brand.name_en}
-                   
+
                       onError={(e) => {
                         e.target.src = '/assets/img/placeholder-brand.jpg';
                       }}
                     />
                   </div>
-                  <p className="brand-name text-white mt-2" style={{fontSize:'10px'}}>{brand.name_en}</p>
+                  <p className="brand-name text-white mt-2" style={{ fontSize: '10px' }}>{brand.name_en}</p>
                 </Link>
-                
+
               ))}
             </div>
           </div>
@@ -939,17 +939,17 @@ const Chatbot = () => {
 
   // Quick suggestions
   const quickSuggestions = [
-    'All Categories',
-    'All Brands',
-    'Search for Abaaya',
-    'What is the Return Policy?',
+    'Show me dresses',
+    'What are your best sellers?',
+    'Show me accessories',
+    'New arrivals',
   ];
-useEffect(() => {
+  useEffect(() => {
     const handleMessage = msgs => {
       console.log('msgs', msgs);
       if (msgs) {
         const msg = msgs?.message
-         const formattedMessages = {
+        const formattedMessages = {
 
           text: msg.message,
           sender: msg.sentBy.toLowerCase(),
@@ -962,7 +962,7 @@ useEffect(() => {
           id: msg._id || Date.now() + Math.random()
         }
         setMessages(prev => [...prev, formattedMessages]);
-      setIsTyping(false)
+        setIsTyping(false)
       }
     };
     socket.on('messageResponse', handleMessage);
@@ -981,7 +981,7 @@ useEffect(() => {
       )}
 
       {/* Chat Window */}
-      <div className={`chat-window ${isOpen ? 'active' : ''}`}>
+      <div className={`chat-window ${isOpen ? 'active' : ''}`} dir='ltr'>
         {/* Chat Header */}
         <div className="chat-header">
           <div className="bot-avatar">
@@ -997,76 +997,93 @@ useEffect(() => {
               <span>{t('Online')}</span>
             </div>
           </div>
-          <button className="close-chat" onClick={toggleChat} style={{
-            borderRadius: '100%',
-            marginLeft: '77px'
-          }}>
+          <button
+            className="close-chat"
+            onClick={toggleChat}
+            style={{
+              borderRadius: '50%',
+              marginLeft: '77px',
+              flex: '0 0 auto',
+              width: '35px',
+              height: '35px',
+              lineHeight: '31px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer'
+            }}
+          >
             ×
           </button>
-          
         </div>
 
         {/* Chat Messages */}
         <div className="chat-messages" ref={chatMessagesRef}>
-          {messages.length === 0 && (
-            <div className="welcome-message">
-              <h4>👋 {t('Welcome to Fashion Store!')}</h4>
-              <p>{t('Ask Me Any Question')}</p>
-              <div className="suggestions">
-                {quickSuggestions.map((suggestion, index) => (
-                  <button
-                    key={index}
-                    className="suggestion-chip text-white"
-                    onClick={() => {
-                      setInputValue(suggestion);
-                      setTimeout(sendMessage, 100);
-                    }}
-                    type="button"
-                  >
-                    {suggestion}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          <div className="d-flex justify-content-end">
+            <button className="clear-btn">Clear</button>
+          </div>
+          <div className="chat-messages-header">
+            {messages.length === 0 && (
+              <div className="welcome-message position-relative">
 
-          {messages.map((msg) => (
-            <div key={msg.id} className={`message ${msg.sender}`}>
-              {msg.sender === 'bot' && (
+                <h4>👋 {t('Welcome to Fashion Store!')}</h4>
+                <p>{t('Im your personal shopping assistant. How can I help you find the perfect style today?')}</p>
+                <div className="suggestions">
+                  {quickSuggestions.map((suggestion, index) => (
+                    <button
+                      key={index}
+                      className="suggestion-chip text-white"
+                      onClick={() => {
+                        setInputValue(suggestion);
+                        setTimeout(sendMessage, 100);
+                      }}
+                      type="button"
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {messages.map((msg) => (
+              <div key={msg.id} className={`message ${msg.sender}`}>
+                {msg.sender === 'bot' && (
+                  <div className="bot-avatar">
+                    <img src="/assets/img/chatbotIcon.png" style={{
+                      width: '30px',
+                      height: '30px',
+                    }} alt="Chat with us" />
+                  </div>
+                )}
+                <div className="message-content ">
+                  {msg.sender === 'bot' ? renderBotMessage({ ...msg, message: msg.text, ...msg.data }) : msg.text}
+                </div>
+              </div>
+            ))}
+
+            {/* Typing Indicator */}
+            {isTyping && (
+              <div className="typing-indicator active">
                 <div className="bot-avatar">
                   <img src="/assets/img/chatbotIcon.png" style={{
                     width: '30px',
                     height: '30px',
                   }} alt="Chat with us" />
                 </div>
-              )}
-              <div className="message-content ">
-                {msg.sender === 'bot' ? renderBotMessage({ ...msg, message: msg.text, ...msg.data }) : msg.text}
-              </div>
-            </div>
-          ))}
-
-          {/* Typing Indicator */}
-          {isTyping && (
-            <div className="typing-indicator active">
-              <div className="bot-avatar">
-                <img src="/assets/img/chatbotIcon.png" style={{
-                  width: '30px',
-                  height: '30px',
-                }} alt="Chat with us" />
-              </div>
-              <div className="typing-content">
-                <div className="typing-dots">
-                  <div className="typing-dot"></div>
-                  <div className="typing-dot"></div>
-                  <div className="typing-dot"></div>
+                <div className="typing-content">
+                  <div className="typing-dots">
+                    <div className="typing-dot"></div>
+                    <div className="typing-dot"></div>
+                    <div className="typing-dot"></div>
+                  </div>
+                  <span className="typing-text text-white">{t('Bot Assistant is typing...')}</span>
                 </div>
-                <span className="typing-text text-white">{t('Bot Assistant is typing...')}</span>
               </div>
-            </div>
-          )}
+            )}
 
-          <div ref={messagesEndRef}></div>
+            <div ref={messagesEndRef}></div>
+          </div>
         </div>
 
         {/* Chat Input */}
@@ -1093,12 +1110,12 @@ useEffect(() => {
             >
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-              </svg>  
+              </svg>
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 };
 
