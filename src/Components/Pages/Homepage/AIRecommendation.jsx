@@ -54,7 +54,7 @@ const AIRecommendation = ({ products, loading }) => {
                 <div className="col">
                   <div className="commanhead">{t('AI Recommendation')}</div>
                 </div>
-                <div className="col-auto">
+                <div className="col-auto" dir='ltr'>
                   <Link to="/Product/All/New-Arrival" className="seeallbtn">{t('See all')} <img style={{direction:'ltr'}} src="assets/img/seeall.png" alt /></Link>
                 </div>
               </div>

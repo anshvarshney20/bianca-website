@@ -18,7 +18,7 @@ const BestSellingProduct = ({ products, loading }) => {
               <div className="col">
                 <div className="commanhead">{t('Best Selling Products')}</div>
               </div>
-              <div className="col-auto">
+              <div className="col-auto" dir="ltr">
                 <Link to="/Product/All/Best-Selling-Products" className="seeallbtn">
                   {t('See all')} <img src="assets/img/seeall.png" style={{direction:'ltr'}}alt="See all" />
                 </Link>

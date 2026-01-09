@@ -33,7 +33,7 @@ const ProfileSidebar = () => {
   return (
     <>
       <div className={`col-auto profileleftcol ${isRTL ? 'rtl-sidebar' : ''}`}>
-        <div className="mainsidebar">
+        <div className="mainsidebar" dir="ltr">
           {isUserLoggedIn && (
             <>
               <NavLink to="/MyProfile">

@@ -80,7 +80,7 @@ const Setting = () => {
                     <div className="skeleton-button"></div>
                   </div>
                 ) : (
-                  <form className="authform row" onSubmit={handleSubmit(onSubmit)}>
+                  <form className="authform row" onSubmit={handleSubmit(onSubmit)} dir='ltr'>
                     {/* Current Password */}
                     <div className="col-md-6 form-group mb-3">
                       <label className="labelinput" htmlFor="currentPassword">{t('Current Password')}</label>

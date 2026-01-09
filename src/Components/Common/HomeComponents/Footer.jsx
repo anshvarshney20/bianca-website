@@ -73,7 +73,7 @@ const Footer = () => {
                   <img src="/assets/img/call.png" alt />
                 </a>
               </div>
-              <div className="col ps-md-0">
+              <div className="col ps-md-0" dir='ltr'>
                 <a className="infofooter" href>{t('Call')} : +965 9800 6633</a>
               </div>
             </div>

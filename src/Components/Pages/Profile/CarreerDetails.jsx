@@ -7,9 +7,11 @@ import { callMiddleWare } from '../../httpServices/webHttpServices'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import toast from 'react-hot-toast'
-import { t } from "i18next";
+import { useTranslation } from "react-i18next";
+import i18n from '../../../i18n'
 
 const CarreerDetails = () => {
+    const { t } = useTranslation();
     const { id } = useParams()
     const [job, setJob] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -22,14 +24,14 @@ const CarreerDetails = () => {
         email: '',
         nationality: '',
         address: '',
-        resume: null // Changed from 'image' to 'resume'
+        resume: null
     })
 
     // Validation errors state
     const [formErrors, setFormErrors] = useState({})
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const [filePreview, setFilePreview] = useState(null) // Changed from imagePreview
-    const [fileName, setFileName] = useState('') // Added for file name display
+    const [filePreview, setFilePreview] = useState(null)
+    const [fileName, setFileName] = useState('')
 
     // Regex patterns for validation
     const validationPatterns = {
@@ -49,7 +51,7 @@ const CarreerDetails = () => {
     }
 
     const getFileTypeDescription = () => {
-        return "Supported formats: PDF, DOC, DOCX, JPG, PNG, GIF (Max size: 5MB)";
+        return t('career.supportedFormats');
     }
 
     const getJobDetails = async (id) => {
@@ -62,7 +64,7 @@ const CarreerDetails = () => {
             })
             setJob(response.results.job)
         } catch (error) {
-            setError("Failed to load job details. Please try again later.")
+            setError(t('career.failedToLoadJobDetails'))
             console.error("Error fetching job details:", error)
         } finally {
             setLoading(false)
@@ -81,40 +83,40 @@ const CarreerDetails = () => {
 
         // Full Name validation
         if (!formData.fullName.trim()) {
-            errors.fullName = 'Full name is required'
+            errors.fullName = t('career.errors.fullNameRequired')
         } else if (!validationPatterns.name.test(formData.fullName.trim())) {
-            errors.fullName = 'Full name should contain only letters and be 2-50 characters long'
+            errors.fullName = t('career.errors.fullNameInvalid')
         }
 
         // Phone Number validation
         if (!formData.phoneNumber) {
-            errors.phoneNumber = 'Phone number is required'
+            errors.phoneNumber = t('career.errors.phoneRequired')
         } else if (formData.phoneNumber.length < 10) {
-            errors.phoneNumber = 'Please enter a valid phone number'
+            errors.phoneNumber = t('career.errors.phoneInvalid')
         }
 
         // Email validation
         if (!formData.email.trim()) {
-            errors.email = 'Email is required'
+            errors.email = t('career.errors.emailRequired')
         } else if (!validationPatterns.email.test(formData.email.trim())) {
-            errors.email = 'Please enter a valid email address'
+            errors.email = t('career.errors.emailInvalid')
         }
 
         // Nationality validation
         if (!formData.nationality) {
-            errors.nationality = 'Nationality is required'
+            errors.nationality = t('career.errors.nationalityRequired')
         }
 
         // Address validation
         if (!formData.address.trim()) {
-            errors.address = 'Address is required'
+            errors.address = t('career.errors.addressRequired')
         } else if (!validationPatterns.address.test(formData.address.trim())) {
-            errors.address = 'Address should be 10-200 characters long'
+            errors.address = t('career.errors.addressInvalid')
         }
 
         // Resume validation (mandatory)
         if (!formData.resume) {
-            errors.resume = 'Resume/CV is required'
+            errors.resume = t('career.errors.resumeRequired')
         }
 
         return errors
@@ -141,8 +143,8 @@ const CarreerDetails = () => {
     const handlePhoneChange = (value, country) => {
         setFormData(prev => ({
             ...prev,
-            phoneNumber: value.replace(country.dialCode, ''), // only the number part
-            countryCode: country.dialCode                     // store country code separately
+            phoneNumber: value.replace(country.dialCode, ''),
+            countryCode: country.dialCode
         }))
 
         if (formErrors.phoneNumber) {
@@ -153,46 +155,40 @@ const CarreerDetails = () => {
         }
     }
 
-    // Handle file upload - now supports both images and documents
+    // Handle file upload
     const handleFileUpload = (e) => {
         const file = e.target.files[0]
 
         if (file) {
-            // Validate file type
             const allowedTypes = getAllowedFileTypes();
             if (!allowedTypes.includes(file.type)) {
                 setFormErrors(prev => ({
                     ...prev,
-                    resume: 'Please upload only PDF, DOC, DOCX, JPG, PNG, or GIF files'
+                    resume: t('career.errors.invalidFileType')
                 }))
                 return
             }
 
-            // Validate file size (5MB limit)
             if (file.size > 5 * 1024 * 1024) {
                 setFormErrors(prev => ({
                     ...prev,
-                    resume: 'File size should be less than 5MB'
+                    resume: t('career.errors.fileSizeExceeded')
                 }))
                 return
             }
 
-            // Clear resume error
             setFormErrors(prev => ({
                 ...prev,
                 resume: ''
             }))
 
-            // Set file
             setFormData(prev => ({
                 ...prev,
                 resume: file
             }))
 
-            // Set file name for display
             setFileName(file.name)
 
-            // Create preview for images only
             if (supportedFileTypes.images.includes(file.type)) {
                 const reader = new FileReader()
                 reader.onload = (e) => {
@@ -200,8 +196,7 @@ const CarreerDetails = () => {
                 }
                 reader.readAsDataURL(file)
             } else {
-                // For documents, show a document icon preview
-                setFilePreview('/assets/img/document-icon.png') // You can add a document icon
+                setFilePreview('/assets/img/document-icon.png')
             }
         }
     }
@@ -215,14 +210,6 @@ const CarreerDetails = () => {
         setFilePreview(null)
         setFileName('')
         document.getElementById('uploadfile').value = ''
-    }
-
-    // Get file icon based on type
-    const getFileIcon = (fileType) => {
-        if (supportedFileTypes.documents.includes(fileType)) {
-            return '/assets/img/pdf-icon.png'; // Add PDF/document icon
-        }
-        return '/assets/img/image-icon.png'; // Add image icon
     }
 
     // Handle form submission
@@ -245,7 +232,7 @@ const CarreerDetails = () => {
                 submitData.append('jobId', id)
 
                 if (formData.resume) {
-                    submitData.append('resume', formData.resume) // Changed from 'image' to 'resume'
+                    submitData.append('resume', formData.resume)
                 }
 
                 const response = await callMiddleWare({
@@ -273,7 +260,7 @@ const CarreerDetails = () => {
 
             } catch (error) {
                 console.error('Error submitting application:', error)
-                toast.error('Failed to submit application. Please try again.')
+                toast.error(t('career.errors.submissionFailed'))
             } finally {
                 setIsSubmitting(false)
             }
@@ -344,7 +331,7 @@ const CarreerDetails = () => {
             return (
                 <div className="profilerightpart">
                     <div className="alert alert-info" role="alert">
-                        Job details not found.
+                        {t('career.jobNotFound')}
                     </div>
                 </div>
             )
@@ -355,16 +342,16 @@ const CarreerDetails = () => {
                 <div className="row mb-4 align-items-center">
                     <div className="col">
                         <div className="profileheadings">
-                            <h2>Careers</h2>
-                            <p>Unlock endless opportunities to learn, grow, and build a successful career.</p>
+                            <h2>{t('career.title')}</h2>
+                            <p>{t('career.subtitle')}</p>
                         </div>
                     </div>
                     <div className="col-md-auto mt-md-0 mt-2 proflebtns">
                       {
                         job.isApplied ? (
-                              <a className="authbtns1 active px-5" >Applied</a>
+                              <a className="authbtns1 active px-5" >{t('career.applied')}</a>
                         ):(
-                              <a className="authbtns1 px-5" data-bs-toggle="modal" data-bs-target="#applyjob" href="javascript:void(0)">APPLY</a>
+                              <a className="authbtns1 px-5" data-bs-toggle="modal" data-bs-target="#applyjob" href="javascript:void(0)">{t('career.apply')}</a>
                         )
                       }
                     </div>
@@ -372,37 +359,41 @@ const CarreerDetails = () => {
                 <div className="row">
                     <div className="col-md-12 mb-3">
                         <div className="careersbox position-relative d-block px-4 py-4">
-                            <div className="carreerpost">{job.profile_en}</div>
-                            <div className="location">Location: <span>{job.location}</span></div>
+                            <div className="carreerpost">{i18n.language === 'ar' ? job.profile_ar : job.profile_en}</div>
+                            <div className="location">{t('career.location')}: <span>{job.location}</span></div>
                             <div className="jobdescription border-bottom py-3">
-                                <span>Job Description</span>
+                                <span>{t('career.jobDescription')}</span>
                                 <div className="jobpara mt-1">
-                                   {job.jobDescription_en}
+                                   {i18n.language === 'ar' ? job.jobDescription_ar : job.jobDescription_en}
                                 </div>
                             </div>
                             <div className="jobdescription border-bottom py-3">
-                                <span>Requirements</span>
+                                <span>{t('career.requirements')}</span>
                                 <div className="jobpara mt-1">
-                                    {job.jobRequirements_en}
+                                    {i18n.language === 'ar' ? job.jobRequirements_ar : job.jobRequirements_en}
                                 </div>
                             </div>
                             <div className="row pt-3">
                                 <div className="col-md-6 mb-3">
                                     <div className="jobdescription">
-                                        <span>Experience</span>
-                                        <div className="jobpara mt-1">{job.yearsOfExperience[0]} - {job.yearsOfExperience[1]} years</div>
+                                        <span>{t('career.experience')}</span>
+                                        <div className="jobpara mt-1">{job.yearsOfExperience[0]} - {job.yearsOfExperience[1]} {t('career.years')}</div>
                                     </div>
                                 </div>
                                 <div className="col-md-6 mb-3">
                                     <div className="jobdescription">
-                                        <span>Availability</span>
-                                        <div className="jobpara mt-1">{job.availability === "notice" ? "Notice Period" : "Immediate"}</div>
+                                        <span>{t('career.availability')}</span>
+                                        <div className="jobpara mt-1">{job.availability === "notice" ? t('career.noticePeriod') : t('career.immediate')}</div>
                                     </div>
                                 </div>
                                 <div className="col-md-6 mb-3">
                                     <div className="jobdescription">
-                                        <span>Work Mode</span>
-                                        <div className="jobpara mt-1">{job.mode.charAt(0).toUpperCase() + job.mode.slice(1)}</div>
+                                        <span>{t('career.workMode')}</span>
+                                        <div className="jobpara mt-1">
+                                            {job.mode === "remote" ? t('career.remote') : 
+                                             job.mode === "office" ? t('career.office') : 
+                                             t('career.hybrid')}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -594,21 +585,21 @@ const CarreerDetails = () => {
                             <div className="row">
                                 <div className="col-md-12 mb-4">
                                     <div className="modalhead text-center">
-                                        <h2>Add Details</h2>
-                                        <p>Submit your updated resume and required details to complete your job application quickly and easily.</p>
+                                        <h2>{t('career.addDetails')}</h2>
+                                        <p>{t('career.modalDescription')}</p>
                                     </div>
                                 </div>
                                 <div className="col-md-12 mb-3">
                                     <form className="authform row mx-0" onSubmit={handleFormSubmit}>
                                         {/* Full Name */}
                                         <div className="col-md-6 form-group mb-3">
-                                            <label className="labelinput" htmlFor="fullName">Full Name*</label>
+                                            <label className="labelinput" htmlFor="fullName">{t('career.fullName')}*</label>
                                             <div className="position-relative">
                                                 <input
                                                     type="text"
                                                     name="fullName"
                                                     className={`form-control px-3 ${formErrors.fullName ? 'error' : ''}`}
-                                                    placeholder="Enter full name"
+                                                    placeholder={t('career.placeholders.fullName')}
                                                     value={formData.fullName}
                                                     onChange={handleInputChange}
                                                 />
@@ -620,9 +611,9 @@ const CarreerDetails = () => {
 
                                         {/* Mobile Number with PhoneInput */}
                                         <div className="col-md-6 form-group mb-3">
-                                            <label className="labelinput">Mobile Number*</label>
+                                            <label className="labelinput">{t('career.mobileNumber')}*</label>
                                             <PhoneInput
-                                                country={'us'}
+                                                country={i18n.language === 'ar' ? 'sa' : 'us'}
                                                 value={formData.countryCode + formData.phoneNumber}
                                                 onChange={handlePhoneChange}
                                                 inputClass={formErrors.phoneNumber ? 'error' : ''}
@@ -638,13 +629,13 @@ const CarreerDetails = () => {
 
                                         {/* Email */}
                                         <div className="col-md-6 form-group mb-3">
-                                            <label className="labelinput" htmlFor="email">Email Id*</label>
+                                            <label className="labelinput" htmlFor="email">{t('career.email')}*</label>
                                             <div className="position-relative">
                                                 <input
                                                     type="email"
                                                     name="email"
                                                     className={`form-control px-3 ${formErrors.email ? 'error' : ''}`}
-                                                    placeholder="Enter email address"
+                                                    placeholder={t('career.placeholders.email')}
                                                     value={formData.email}
                                                     onChange={handleInputChange}
                                                 />
@@ -656,7 +647,7 @@ const CarreerDetails = () => {
 
                                         {/* Nationality */}
                                         <div className="col-md-6 form-group mb-3">
-                                            <label className="labelinput" htmlFor="nationality">Nationality*</label>
+                                            <label className="labelinput" htmlFor="nationality">{t('career.nationality')}*</label>
                                             <div className="position-relative">
                                                 <select
                                                     name="nationality"
@@ -664,63 +655,63 @@ const CarreerDetails = () => {
                                                     value={formData.nationality}
                                                     onChange={handleInputChange}
                                                 >
-                                                    <option value="">Select Nationality</option>
-                                                    <option value="afghan">Afghan</option>
-                                                    <option value="albanian">Albanian</option>
-                                                    <option value="algerian">Algerian</option>
-                                                    <option value="american">American</option>
-                                                    <option value="argentinian">Argentinian</option>
-                                                    <option value="australian">Australian</option>
-                                                    <option value="austrian">Austrian</option>
-                                                    <option value="bangladeshi">Bangladeshi</option>
-                                                    <option value="belgian">Belgian</option>
-                                                    <option value="brazilian">Brazilian</option>
-                                                    <option value="british">British</option>
-                                                    <option value="canadian">Canadian</option>
-                                                    <option value="chinese">Chinese</option>
-                                                    <option value="egyptian">Egyptian</option>
-                                                    <option value="french">French</option>
-                                                    <option value="german">German</option>
-                                                    <option value="greek">Greek</option>
-                                                    <option value="indian">Indian</option>
-                                                    <option value="indonesian">Indonesian</option>
-                                                    <option value="iranian">Iranian</option>
-                                                    <option value="iraqi">Iraqi</option>
-                                                    <option value="irish">Irish</option>
-                                                    <option value="italian">Italian</option>
-                                                    <option value="japanese">Japanese</option>
-                                                    <option value="jordanian">Jordanian</option>
-                                                    <option value="kenyan">Kenyan</option>
-                                                    <option value="kuwaiti">Kuwaiti</option>
-                                                    <option value="lebanese">Lebanese</option>
-                                                    <option value="malaysian">Malaysian</option>
-                                                    <option value="mexican">Mexican</option>
-                                                    <option value="moroccan">Moroccan</option>
-                                                    <option value="nepali">Nepali</option>
-                                                    <option value="newzealander">New Zealander</option>
-                                                    <option value="nigerian">Nigerian</option>
-                                                    <option value="pakistani">Pakistani</option>
-                                                    <option value="palestinian">Palestinian</option>
-                                                    <option value="philippine">Philippine</option>
-                                                    <option value="polish">Polish</option>
-                                                    <option value="portuguese">Portuguese</option>
-                                                    <option value="qatari">Qatari</option>
-                                                    <option value="romanian">Romanian</option>
-                                                    <option value="russian">Russian</option>
-                                                    <option value="saudi">Saudi</option>
-                                                    <option value="singaporean">Singaporean</option>
-                                                    <option value="southafrican">South African</option>
-                                                    <option value="southkorean">South Korean</option>
-                                                    <option value="spanish">Spanish</option>
-                                                    <option value="srilankan">Sri Lankan</option>
-                                                    <option value="sudanese">Sudanese</option>
-                                                    <option value="syrian">Syrian</option>
-                                                    <option value="thai">Thai</option>
-                                                    <option value="turkish">Turkish</option>
-                                                    <option value="ukrainian">Ukrainian</option>
-                                                    <option value="emirati">Emirati</option>
-                                                    <option value="vietnamese">Vietnamese</option>
-                                                    <option value="yemeni">Yemeni</option>
+                                                    <option value="">{t('career.selectNationality')}</option>
+                                                    <option value="afghan">{t('nationalities.afghan')}</option>
+                                                    <option value="albanian">{t('nationalities.albanian')}</option>
+                                                    <option value="algerian">{t('nationalities.algerian')}</option>
+                                                    <option value="american">{t('nationalities.american')}</option>
+                                                    <option value="argentinian">{t('nationalities.argentinian')}</option>
+                                                    <option value="australian">{t('nationalities.australian')}</option>
+                                                    <option value="austrian">{t('nationalities.austrian')}</option>
+                                                    <option value="bangladeshi">{t('nationalities.bangladeshi')}</option>
+                                                    <option value="belgian">{t('nationalities.belgian')}</option>
+                                                    <option value="brazilian">{t('nationalities.brazilian')}</option>
+                                                    <option value="british">{t('nationalities.british')}</option>
+                                                    <option value="canadian">{t('nationalities.canadian')}</option>
+                                                    <option value="chinese">{t('nationalities.chinese')}</option>
+                                                    <option value="egyptian">{t('nationalities.egyptian')}</option>
+                                                    <option value="french">{t('nationalities.french')}</option>
+                                                    <option value="german">{t('nationalities.german')}</option>
+                                                    <option value="greek">{t('nationalities.greek')}</option>
+                                                    <option value="indian">{t('nationalities.indian')}</option>
+                                                    <option value="indonesian">{t('nationalities.indonesian')}</option>
+                                                    <option value="iranian">{t('nationalities.iranian')}</option>
+                                                    <option value="iraqi">{t('nationalities.iraqi')}</option>
+                                                    <option value="irish">{t('nationalities.irish')}</option>
+                                                    <option value="italian">{t('nationalities.italian')}</option>
+                                                    <option value="japanese">{t('nationalities.japanese')}</option>
+                                                    <option value="jordanian">{t('nationalities.jordanian')}</option>
+                                                    <option value="kenyan">{t('nationalities.kenyan')}</option>
+                                                    <option value="kuwaiti">{t('nationalities.kuwaiti')}</option>
+                                                    <option value="lebanese">{t('nationalities.lebanese')}</option>
+                                                    <option value="malaysian">{t('nationalities.malaysian')}</option>
+                                                    <option value="mexican">{t('nationalities.mexican')}</option>
+                                                    <option value="moroccan">{t('nationalities.moroccan')}</option>
+                                                    <option value="nepali">{t('nationalities.nepali')}</option>
+                                                    <option value="newzealander">{t('nationalities.newzealander')}</option>
+                                                    <option value="nigerian">{t('nationalities.nigerian')}</option>
+                                                    <option value="pakistani">{t('nationalities.pakistani')}</option>
+                                                    <option value="palestinian">{t('nationalities.palestinian')}</option>
+                                                    <option value="philippine">{t('nationalities.philippine')}</option>
+                                                    <option value="polish">{t('nationalities.polish')}</option>
+                                                    <option value="portuguese">{t('nationalities.portuguese')}</option>
+                                                    <option value="qatari">{t('nationalities.qatari')}</option>
+                                                    <option value="romanian">{t('nationalities.romanian')}</option>
+                                                    <option value="russian">{t('nationalities.russian')}</option>
+                                                    <option value="saudi">{t('nationalities.saudi')}</option>
+                                                    <option value="singaporean">{t('nationalities.singaporean')}</option>
+                                                    <option value="southafrican">{t('nationalities.southafrican')}</option>
+                                                    <option value="southkorean">{t('nationalities.southkorean')}</option>
+                                                    <option value="spanish">{t('nationalities.spanish')}</option>
+                                                    <option value="srilankan">{t('nationalities.srilankan')}</option>
+                                                    <option value="sudanese">{t('nationalities.sudanese')}</option>
+                                                    <option value="syrian">{t('nationalities.syrian')}</option>
+                                                    <option value="thai">{t('nationalities.thai')}</option>
+                                                    <option value="turkish">{t('nationalities.turkish')}</option>
+                                                    <option value="ukrainian">{t('nationalities.ukrainian')}</option>
+                                                    <option value="emirati">{t('nationalities.emirati')}</option>
+                                                    <option value="vietnamese">{t('nationalities.vietnamese')}</option>
+                                                    <option value="yemeni">{t('nationalities.yemeni')}</option>
                                                 </select>
                                                 {formErrors.nationality && (
                                                     <div className="form-error">{formErrors.nationality}</div>
@@ -730,12 +721,12 @@ const CarreerDetails = () => {
 
                                         {/* Address */}
                                         <div className="col-md-12 form-group mb-4">
-                                            <label className="labelinput" htmlFor="address">Address*</label>
+                                            <label className="labelinput" htmlFor="address">{t('career.address')}*</label>
                                             <div className="position-relative">
                                                 <textarea
                                                     name="address"
                                                     className={`form-control px-3 ${formErrors.address ? 'error' : ''}`}
-                                                    placeholder="House no. Building, Street, City, Country"
+                                                    placeholder={t('career.placeholders.address')}
                                                     rows="3"
                                                     value={formData.address}
                                                     onChange={handleInputChange}
@@ -748,7 +739,7 @@ const CarreerDetails = () => {
 
                                         {/* Upload Resume/CV with Preview */}
                                         <div className="col-md-12 form-group mb-4">
-                                            <label className="labelinput">Upload Resume/CV*</label>
+                                            <label className="labelinput">{t('career.uploadResume')}*</label>
                                             <div className="uploadboxmain">
                                                 <input
                                                     type="file"
@@ -760,7 +751,7 @@ const CarreerDetails = () => {
                                                 <label htmlFor="uploadfile">
                                                     <div className="text-center">
                                                         <img src="/assets/img/upload1.png" alt="Upload" />
-                                                        <span>Upload Your Resume/CV</span>
+                                                        <span>{t('career.uploadYourResume')}</span>
                                                     </div>
                                                 </label>
                                             </div>
@@ -792,7 +783,7 @@ const CarreerDetails = () => {
                                                         type="button"
                                                         className="remove-file-btn"
                                                         onClick={removeFile}
-                                                        title="Remove file"
+                                                        title={t('career.removeFile')}
                                                     >
                                                         ×
                                                     </button>
@@ -811,7 +802,7 @@ const CarreerDetails = () => {
                                                         data-bs-dismiss="modal"
                                                         disabled={isSubmitting}
                                                     >
-                                                        CANCEL
+                                                        {t('career.cancel')}
                                                     </button>
                                                 </div>
                                                 <div className="col-md-3">
@@ -820,7 +811,7 @@ const CarreerDetails = () => {
                                                         className="authbtns2"
                                                         disabled={isSubmitting}
                                                     >
-                                                        {isSubmitting ? 'SUBMITTING...' : 'SUBMIT'}
+                                                        {isSubmitting ? t('career.submitting') : t('career.submit')}
                                                     </button>
                                                 </div>
                                             </div>

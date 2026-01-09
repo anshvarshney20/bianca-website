@@ -132,7 +132,7 @@ const MyLoyaltyPoints = () => {
                     <div className="row mb-md-4 mb-3 align-items-center">
                       <div className="col">
                         <div className="profileheadings">
-                          <h2>My Wallet</h2>
+                          <h2>{t('My Wallet')}</h2>
                         </div>
                       </div>
                     </div>
@@ -144,7 +144,7 @@ const MyLoyaltyPoints = () => {
                               <img src="/assets/img/coin.png" alt="walleticon" style={{width:'42px',height:'42px'}} />
                             </div>
                             <div className="pointsdetails">
-                              <h2>Available Balance</h2>
+                              <h2>{t('Available Balance')}</h2>
                               <span>${walletData?.wallet?.amount?.toFixed(2) || '0.00'}</span>
                             </div>
                           </div>
@@ -158,7 +158,7 @@ const MyLoyaltyPoints = () => {
                       <div className="col-md-12">
                         <div className="row">
                           <div className="col-md-12 mb-3">
-                            <div className="loyaltyhead">Transaction History</div>
+                            <div className="loyaltyhead">{t('Transaction History')}</div>
                           </div>
                           <div className="col-md-12">
                             {walletData?.transactions?.length > 0 ? (
@@ -191,7 +191,7 @@ const MyLoyaltyPoints = () => {
                               ))
                             ) : (
                               <div className="text-center py-4">
-                                <p>No transactions found</p>
+                                <p>{t('No transactions found')}</p>
                               </div>
                             )}
                           </div>

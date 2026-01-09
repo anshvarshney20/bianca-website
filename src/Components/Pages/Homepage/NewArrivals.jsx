@@ -20,7 +20,7 @@ const NewArrivals = ({products, loading}) => {
                 <div className="col">
                   <div className="commanhead">{t('New Arrivals')}</div>
                 </div>
-               <div className="col-auto">
+               <div className="col-auto" dir='ltr'>
             <Link to="/Product/All/New-Arrival" className="seeallbtn">{t('See all')} <img src="assets/img/seeall.png" alt /></Link>
           </div>
               </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import ProfileSidebar from '../../Common/HomeComponents/ProfileSidebar';
 import Header from '../../Common/HomeComponents/Header';
 import Footer from '../../Common/HomeComponents/Footer';
@@ -6,9 +6,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { callMiddleWare } from '../../httpServices/webHttpServices';
 import { Link } from 'react-router-dom';
 import OrderCancel from './OrderCancel';
-import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 
 const MyOrders = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [appState, setAppState] = useState({
     orders: [],
@@ -51,7 +52,7 @@ const MyOrders = () => {
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
+    if (!dateString) return t('common.n_a');
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
       weekday: 'short',
@@ -84,28 +85,28 @@ const MyOrders = () => {
         status: order?.statusMessage,
         class: "order_2",
         icon: "cancelled.png",
-        text: `on ${formatDate(order.updatedAt)}`,
+        text: `${t('orders.on')} ${formatDate(order.updatedAt)}`,
       };
     } else if (hasReturnedProduct) {
       return {
         status: order?.statusMessage,
         class: "order_2",
         icon: "outoudelivery.png",
-        text: `on ${formatDate(order.updatedAt)}`,
+        text: `${t('orders.on')} ${formatDate(order.updatedAt)}`,
       };
     } else if (hasPendingCancellation) {
       return {
         status: order?.statusMessage,
         class: "order_3",
         icon: "outoudelivery.png",
-        text: t("Waiting for approval"),
+        text: t('orders.waitingForApproval'),
       };
     } else if (isDelivered) {
       return {
         status: order?.statusMessage,
         class: "order_1",
         icon: "outoudelivery.png",
-        text: `on ${formatDate(order.updatedAt)}`,
+        text: `${t('orders.on')} ${formatDate(order.updatedAt)}`,
       };
     } else if (isProcessing) {
       const tracking = order.tracking || [];
@@ -116,22 +117,22 @@ const MyOrders = () => {
           status: order?.statusMessage,
           class: "order_1",
           icon: "outoudelivery.png",
-          text: "Assigned to our delivery agent",
+          text: t('orders.assignedToDelivery'),
         };
       } else {
         return {
-          status: order?.statusMessage || "Processing",
+          status: order?.statusMessage || t('orders.processing'),
           class: "order_1",
           icon: "outoudelivery.png",
-          text: `Order placed on ${formatDate(order.createdAt)}`,
+          text: `${t('orders.orderPlacedOn')} ${formatDate(order.createdAt)}`,
         };
       }
     } else {
       return {
-        status: order?.statusMessage || order?.status || "Processing",
+        status: order?.statusMessage || order?.status || t('orders.processing'),
         class: "order_1",
         icon: "outoudelivery.png",
-        text: `Order placed on ${formatDate(order.createdAt)}`,
+        text: `${t('orders.orderPlacedOn')} ${formatDate(order.createdAt)}`,
       };
     }
   };
@@ -151,7 +152,7 @@ const MyOrders = () => {
     const attributes = {};
     combination.forEach((comb) => {
       const attributeName = comb.attributeId?.name_en?.toLowerCase() || 'attribute';
-      attributes[attributeName] = comb.valueId?.name_en || 'N/A';
+      attributes[attributeName] = comb.valueId?.name_en || t('common.n_a');
     });
 
     return attributes;
@@ -193,7 +194,7 @@ const MyOrders = () => {
       }
     } catch (error) {
       console.error("Error fetching orders:", error);
-      updateState({ error: t("Failed to load orders. Please try again later.") });
+      updateState({ error: t('orders.errors.failedToLoad') });
     } finally {
       updateState({ loading: false, isLoadingMore: false });
     }
@@ -215,7 +216,7 @@ const MyOrders = () => {
 
   const searchOrders = async () => {
     if (!appState.searchEmail && !appState.searchOrderId && !appState.searchItem) {
-      updateState({ error: t("Please enter either email, order ID, or search term.") });
+      updateState({ error: t('orders.errors.searchRequired') });
       return;
     }
 
@@ -223,7 +224,7 @@ const MyOrders = () => {
       updateState({ isSearching: true, error: null, currentPage: 1, hasMore: true });
       await getOrders(1, false);
     } catch (error) {
-      updateState({ error: "Failed to search orders. Please try again later." });
+      updateState({ error: t('orders.errors.searchFailed') });
     } finally {
       updateState({ isSearching: false });
     }
@@ -288,11 +289,11 @@ const MyOrders = () => {
               <h2>{statusInfo.status}</h2>
               <span>{statusInfo.text}</span>
               <div className="order-id mt-1">
-                <small className="text-muted">{t('Order ID')}: {order.orderId}</small>
+                <small className="text-muted">{t('orders.orderId')}: {order.orderId}</small>
               </div>
               {!isUserLoggedIn && order.email && (
                 <div className="customer-email mt-1">
-                  <small className="text-muted">{t('Customer')}: {order.email}</small>
+                  <small className="text-muted">{t('orders.customer')}: {order.email}</small>
                 </div>
               )}
             </div>
@@ -318,10 +319,10 @@ const MyOrders = () => {
                 </div>
                 <div className="orderdetailsright">
                   <span className="brand-name">
-                    {firstProduct?.productId?.brandId?.name_en || 'Brand'}
+                    {firstProduct?.productId?.brandId?.name_en || t('orders.brand')}
                   </span>
                   <div className="productnaam">
-                    {firstProduct?.productId?.name_en || 'Product Name'}
+                    {firstProduct?.productId?.name_en || t('orders.productName')}
                   </div>
                   <div className="pricecart">
                     ${order.products.variantId.totalPrice}
@@ -329,34 +330,44 @@ const MyOrders = () => {
                   <div className="d-flex align-items-center">
                     {productAttributes.size && (
                       <>
-                        <div className="btmdetails">{t('Size')}: {productAttributes.size}</div>
+                        <div className="btmdetails">{t('orders.size')}: {productAttributes.size}</div>
                         <div className="btmdetails mx-2">|</div>
                       </>
                     )}
                     {productAttributes.colour && (
                       <>
-                        <div className="btmdetails">{t('Color')}: {productAttributes.colour}</div>
+                        <div className="btmdetails">{t('orders.color')}: {productAttributes.colour}</div>
                         <div className="btmdetails mx-2">|</div>
                       </>
                     )}
-                    <div className="btmdetails">Qty: {totalItems}</div>
+                    <div className="btmdetails">{t('orders.quantity')}: {totalItems}</div>
                   </div>
                 </div>
               </Link>
             )}
 
             {/* Cancel Order Button */}
-      
+            {canCancelOrder && (
+              <div className="mt-3">
+                <button
+                  className="btn btn-outline-danger btn-sm"
+                  onClick={() => handleCancelOrder(order)}
+                >
+                  {t('orders.cancelOrder')}
+                </button>
+              </div>
+            )}
+            
             {/* Status Messages */}
             {products.some(product => product?.isCancelled && product?.cancelStatus === "Pending") && (
               <div className="cancellation-status mt-2">
-                <small className="text-warning">{t('Cancellation request pending approval')}</small>
+                <small className="text-warning">{t('orders.cancellationPending')}</small>
               </div>
             )}
 
             {products.some(product => product?.isCancelled && product?.cancelStatus === "Approved") && (
               <div className="cancellation-status mt-2">
-                <small className="text-success">{t('Order has been cancelled')}</small>
+                <small className="text-success">{t('orders.orderCancelled')}</small>
               </div>
             )}
           </div>
@@ -364,7 +375,7 @@ const MyOrders = () => {
           {/* Additional Products */}
           {products.length > 1 && (
             <div className="additional-products mt-3 p-3 bg-light rounded">
-              <p className="mb-2 fw-bold">+ {products.length - 1} {t('more item(s) in this order')}</p>
+              <p className="mb-2 fw-bold">+ {products.length - 1} {t('orders.moreItems')}</p>
               {products.slice(1).map((product, index) => (
                 <div key={index} className="d-flex align-items-center mb-2">
                   <div className="me-3" style={{ width: '50px', height: '50px' }}>
@@ -378,7 +389,7 @@ const MyOrders = () => {
                   </div>
                   <div>
                     <div className="small fw-medium">{product?.productId?.name_en}</div>
-                    <div className="small text-muted">Qty: {product?.quantity || 1}</div>
+                    <div className="small text-muted">{t('orders.quantity')}: {product?.quantity || 1}</div>
                   </div>
                 </div>
               ))}
@@ -410,7 +421,7 @@ const MyOrders = () => {
               <div className="col-auto profilerightcol">
                 <div className="mb-3">
                   <button className="btn btn-outline-secondary btn-sm" onClick={handleBackToOrders}>
-                    {t('Back to Orders')}
+                    {t('orders.backToOrders')}
                   </button>
                 </div>
                 <OrderCancel 
@@ -438,13 +449,13 @@ const MyOrders = () => {
               {/* Search Section */}
               {!isUserLoggedIn && (
                 <div className="search-section mb-4 p-4 bg-light rounded">
-                  <h4 className="mb-3">{t('Search Orders')}</h4>
+                  <h4 className="mb-3">{t('orders.searchOrders')}</h4>
                   <div className="row g-3 align-items-end">
                     <div className="col-md-4">
                       <input
                         type="email"
                         className="form-control"
-                        placeholder="Enter customer email"
+                        placeholder={t('orders.placeholders.email')}
                         value={appState.searchEmail}
                         onChange={(e) => updateState({ searchEmail: e.target.value })}
                       />
@@ -453,7 +464,7 @@ const MyOrders = () => {
                       <input
                         type="text"
                         className="form-control"
-                        placeholder="Enter order ID"
+                        placeholder={t('orders.placeholders.orderId')}
                         value={appState.searchOrderId}
                         onChange={(e) => updateState({ searchOrderId: e.target.value })}
                       />
@@ -461,10 +472,10 @@ const MyOrders = () => {
                     <div className="col-md-4">
                       <div className="d-flex gap-2">
                         <button className="btn btn-primary flex-fill" onClick={searchOrders}>
-                          {t('Search')}
+                          {t('orders.search')}
                         </button>
                         <button className="btn btn-outline-secondary flex-fill" onClick={resetSearch}>
-                          {t('Reset')}
+                          {t('orders.reset')}
                         </button>
                       </div>
                     </div>
@@ -476,8 +487,8 @@ const MyOrders = () => {
               <div className="profilerightpart ordersbg">
                 <div className="row mb-4 align-items-center">
                   <div className="col">
-                    <h2>{isUserLoggedIn ? 'All Orders' : 'My Orders'}</h2>
-                    <p className="text-muted">{t('Total')}: {appState.totalOrders} {t('orders')}</p>
+                    <h2>{isUserLoggedIn ? t('orders.allOrders') : t('orders.myOrders')}</h2>
+                    <p className="text-muted">{t('orders.total')}: {appState.totalOrders} {t('orders.orders')}</p>
                   </div>
                   <div className="col-md-auto">
                     <input
@@ -485,7 +496,7 @@ const MyOrders = () => {
                       className="form-control"
                       value={appState.searchItem}
                       onChange={(e) => updateState({ searchItem: e.target.value })}
-                      placeholder={t("Search for Orders")}
+                      placeholder={t("orders.placeholders.searchOrders")}
                     />
                   </div>
                 </div>
@@ -514,10 +525,10 @@ const MyOrders = () => {
                 {/* No Orders */}
                 {!appState.loading && appState.orders.length === 0 && (
                   <div className="text-center py-5">
-                    <h4 className="text-muted">{t('No orders found')}</h4>
+                    <h4 className="text-muted">{t('orders.noOrdersFound')}</h4>
                     {!isUserLoggedIn && (
                       <Link to="/" className="btn btn-primary mt-3">
-                        {t('Start Shopping')}
+                        {t('orders.startShopping')}
                       </Link>
                     )}
                   </div>
