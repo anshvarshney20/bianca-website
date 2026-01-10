@@ -1029,5 +1029,35 @@
     "Picked": "تم التقاطه",
     "Shipped": "تم الشحن",
     "Delivered": "تم التسليم"
-  }
+  },
+   "My Wallet": "محفظتي",
+  "Available Balance": "الرصيد المتاح",
+  "Transaction History": "سجل المعاملات",
+  "No transactions found": "لا توجد معاملات",
+
+  "Credited": "تم الإيداع",
+  "Debited": "تم الخصم",
+
+  "Order": "طلب",
+  "Call": "اتصال",
+
+  "Subscribe Our News letter": "اشترك في النشرة البريدية",
+  "Stay up to date with Bianca Nera’s latest collection.": "ابقَ على اطلاع بأحدث مجموعات بيانكا نيرا.",
+  "Enter Email": "أدخل البريد الإلكتروني",
+
+  "Information": "معلومات",
+  "About Us": "من نحن",
+  "Terms & Conditions": "الشروط والأحكام",
+  "Privacy Policy": "سياسة الخصوصية",
+  "Career": "الوظائف",
+
+  "Customer Service": "خدمة العملاء",
+  "Shipping & Delivery": "الشحن والتوصيل",
+  "Exchange & Returns": "الاستبدال والإرجاع",
+  "Payment Methods": "طرق الدفع",
+
+  "Contact information": "معلومات التواصل",
+  "All Rights Reserved - Copyright 2024 TM Fashion Group Company for General Trading":
+    "جميع الحقوق محفوظة © 2024 شركة TM Fashion Group للتجارة العامة",
+    "You don't have any coupons yet.": "لا تملك أي قسائم حتى الآن."
 }

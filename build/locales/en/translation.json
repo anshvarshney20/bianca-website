@@ -1069,5 +1069,35 @@
     "Picked": "Picked",
     "Shipped": "Shipped",
     "Delivered": "Delivered"
-  }
+  },
+  "My Wallet": "My Wallet",
+  "Available Balance": "Available Balance",
+  "Transaction History": "Transaction History",
+  "No transactions found": "No transactions found",
+
+  "Credited": "Credited",
+  "Debited": "Debited",
+
+  "Order": "Order",
+  "Call": "Call",
+
+  "Subscribe Our News letter": "Subscribe Our Newsletter",
+  "Stay up to date with Bianca Nera’s latest collection.": "Stay up to date with Bianca Nera’s latest collection.",
+  "Enter Email": "Enter Email",
+
+  "Information": "Information",
+  "About Us": "About Us",
+  "Terms & Conditions": "Terms & Conditions",
+  "Privacy Policy": "Privacy Policy",
+  "Career": "Career",
+
+  "Customer Service": "Customer Service",
+  "Shipping & Delivery": "Shipping & Delivery",
+  "Exchange & Returns": "Exchange & Returns",
+  "Payment Methods": "Payment Methods",
+
+  "Contact information": "Contact information",
+  "All Rights Reserved - Copyright 2024 TM Fashion Group Company for General Trading":
+    "All Rights Reserved - Copyright 2024 TM Fashion Group Company for General Trading",
+    "You don't have any coupons yet.": "You don't have any coupons yet."
 }
