@@ -393,7 +393,7 @@ const Address = ({ setCoupleApplicable }) => {
                 </div>
 
                 <div className="col-md-12 mb-3">
-                  <form className="authform row mx-0" onSubmit={handleSubmit(onSubmit)}>
+                  <form className="authform row mx-0" onSubmit={handleSubmit(onSubmit)} dir="ltr">
                     <div className="col-md-12 form-group mb-3">
                       <label className="labelinput">{t("Full Name*")}</label>
                       <div className="position-relative">

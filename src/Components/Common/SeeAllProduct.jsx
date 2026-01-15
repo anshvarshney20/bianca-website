@@ -145,16 +145,25 @@ const SeeAllProduct = () => {
       setLoading(true);
       setError(null);
 
+      // Remove vendorId if filters are selected
+      const hasFiltersSelected = selectedFilters.length > 0;
+      const data = {
+        search: "",
+        page: 1,
+        pageSize: 10,
+        filterIds: selectedFilters,
+        sortBy: selectedSort,
+      };
+
+      // Only include vendorId if no filters are selected
+      if (!hasFiltersSelected) {
+        data.vendorId = id;
+      }
+
       const response = await callMiddleWare({
         method: "PATCH",
         endpoint: "products/getProducts",
-        data: {
-          search: "",
-          page: 1,
-          pageSize: 10,
-          filterIds: selectedFilters,
-          sortBy: selectedSort,
-        },
+        data: data,
       });
       setProducts(response?.results?.products || []);
     } catch (err) {
@@ -162,7 +171,7 @@ const SeeAllProduct = () => {
     } finally {
       setLoading(false);
     }
-  }, [selectedSort, selectedFilters]);
+  }, [selectedSort, selectedFilters, id]);
 
   // Fetch attribute values
   const getValues = useCallback(async (attributeId) => {

@@ -171,7 +171,7 @@ const MyLoyaltyPoints = () => {
                                       </div>
                                       <div className="pointshistorycontent ms-2">
                                         <h3 className={transaction.type === 'Credited' ? 'text-success' : 'text-danger'}>
-                                          {transaction.type} {transaction.orderId ? `- Order #${transaction.orderId.orderId}` : ''}
+                                          {transaction.orderId ? `- #${transaction.orderId.orderId}` : ''}
                                         </h3>
                                         <div className="pointhistorydate">
                                           {formatDate(transaction.createdAt)}
@@ -184,7 +184,7 @@ const MyLoyaltyPoints = () => {
                                       {transaction.type === 'Credited' ? '+' : '-'}${transaction.amount?.toFixed(2)}
                                     </div>
                                     <div className="totalpointsss">
-                                      {transaction.type}
+                                      {t(transaction.type)}
                                     </div>
                                   </div>
                                 </div>

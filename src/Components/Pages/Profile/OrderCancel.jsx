@@ -403,9 +403,7 @@ console.log(orderDetails)
                     />
                     <h2>{t("Request Sent!")}</h2>
                     <p>
-                      {t(
-                        "We've received your cancellation request. You'll be notified once the process is completed."
-                      )}
+                      {t("We've received your cancellation request. You'll be notified once the process is completed.")}
                     </p>
                   </div>
                 </div>

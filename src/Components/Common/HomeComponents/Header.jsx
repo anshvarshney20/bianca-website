@@ -157,6 +157,17 @@ console.log(currentLanguage)
   // Function to update timezone
   const updateTimeZone = async (timezone, countryName) => {
     const deviceId = getDeviceId();
+
+    // Check if timezone is already set in localStorage
+    const storedTimezone = localStorage.getItem("userTimezone");
+    const storedCountry = localStorage.getItem("country");
+
+    // If timezone is already set and matches, don't call API
+    if (storedTimezone === timezone && storedCountry === countryName) {
+      console.log('Timezone already set, skipping API call');
+      return;
+    }
+
     try {
       const response = await callMiddleWare({
         method: 'PUT',
@@ -169,6 +180,7 @@ console.log(currentLanguage)
         }
       });
       localStorage.setItem("country", countryName);
+      localStorage.setItem("userTimezone", timezone);
 
       if (response?.data?.success) {
         console.log('Timezone updated successfully:', { timezone, countryName });
@@ -193,6 +205,21 @@ console.log(currentLanguage)
   // Function to get user's country and set appropriate currency
   const detectUserCountryAndCurrency = async () => {
     try {
+      // Check if timezone is already stored locally
+      const storedTimezone = localStorage.getItem("userTimezone");
+      const storedCountry = localStorage.getItem("userCountry");
+      const storedCurrency = localStorage.getItem("userCurrency");
+
+      if (storedTimezone && storedCountry && storedCurrency) {
+        // Use stored values if available
+        setUserCurrency(storedCurrency);
+        setUserCountry(storedCountry);
+        setUserTimezone(storedTimezone);
+        dispatch(setCurrency(storedCountry));
+        console.log('Using stored timezone and country data');
+        return { countryName: storedCountry, timezone: storedTimezone };
+      }
+
       const response = await fetch("https://ipapi.co/json/");
       const data = await response.json();
 
@@ -260,8 +287,24 @@ console.log(currentLanguage)
     const newCurrency = event.target.value;
     setUserCurrency(newCurrency);
     localStorage.setItem('userCurrency', newCurrency);
+
+    // Find the country corresponding to the selected currency
+    const currencyToCountryMap = {
+      "SAR - Saudi Riyal": "Saudi Arabia",
+      "USD - US Dollar": "United States",
+      "AED - UAE Dirham": "United Arab Emirates",
+      "QAR - Qatari Riyal": "Qatar",
+    };
+
+    const selectedCountry = currencyToCountryMap[newCurrency];
+
+    // Update timezone with the selected country if we have a timezone
+    if (selectedCountry && userTimezone) {
+      updateTimeZone(userTimezone, selectedCountry);
+    }
+
     toast.success(
-      currentLanguage === "ar" 
+      currentLanguage === "ar"
         ? `تم تغيير العملة إلى ${newCurrency}`
         : `Currency changed to ${newCurrency}`
     );
