@@ -1059,5 +1059,51 @@
   "Contact information": "معلومات التواصل",
   "All Rights Reserved - Copyright 2024 TM Fashion Group Company for General Trading":
     "جميع الحقوق محفوظة © 2024 شركة TM Fashion Group للتجارة العامة",
-    "You don't have any coupons yet.": "لا تملك أي قسائم حتى الآن."
+    "You don't have any coupons yet.": "لا تملك أي قسائم حتى الآن.",
+      "products": {
+    "category": "الفئة",
+    "designer": "المصمم",
+    "designerProducts": "منتجات المصمم",
+    "allProducts": "جميع المنتجات",
+    "items": "عناصر",
+    "filter": "تصفية",
+    "applyFilters": "تطبيق الفلاتر",
+    "sortBy": "ترتيب حسب",
+    "recommended": "مُوصى به",
+    "filters": "الفلاتر",
+    "designerCover": "صورة غلاف المصمم",
+    "designerLogo": "شعار المصمم",
+    
+    "sortOptions": {
+      "newArrivals": "الوافدون الجدد",
+      "nameAsc": "الاسم (أ-ي)",
+      "nameDesc": "الاسم (ي-أ)",
+      "priceLowToHigh": "السعر: من الأقل إلى الأعلى",
+      "priceHighToLow": "السعر: من الأعلى إلى الأقل"
+    },
+    
+    "attributes": {
+      "Category": "الفئة",
+      "Designer": "المصمم",
+      "Color": "اللون",
+      "Size": "المقاس",
+      "Price": "السعر",
+      "Occasion": "المناسبة",
+      "Style": "النمط"
+    },
+    
+    "messages": {
+      "noProducts": "لم يتم العثور على منتجات",
+      "loadingProducts": "جاري تحميل المنتجات...",
+      "errorLoading": "خطأ في تحميل المنتجات. يرجى المحاولة مرة أخرى."
+    }
+  },
+  
+  "common": {
+    "close": "إغلاق",
+    "apply": "تطبيق",
+    "clear": "مسح",
+    "reset": "إعادة تعيين",
+    "loading": "جاري التحميل..."
+  }
 }

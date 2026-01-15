@@ -1099,5 +1099,51 @@
   "Contact information": "Contact information",
   "All Rights Reserved - Copyright 2024 TM Fashion Group Company for General Trading":
     "All Rights Reserved - Copyright 2024 TM Fashion Group Company for General Trading",
-    "You don't have any coupons yet.": "You don't have any coupons yet."
+    "You don't have any coupons yet.": "You don't have any coupons yet.",
+    "products": {
+    "category": "Category",
+    "designer": "Designer",
+    "designerProducts": "Designer Products",
+    "allProducts": "All Products",
+    "items": "Items",
+    "filter": "Filter",
+    "applyFilters": "Apply Filters",
+    "sortBy": "Sort By",
+    "recommended": "Recommended",
+    "filters": "Filters",
+    "designerCover": "Designer cover image",
+    "designerLogo": "Designer logo",
+    
+    "sortOptions": {
+      "newArrivals": "New Arrivals",
+      "nameAsc": "Name (A-Z)",
+      "nameDesc": "Name (Z-A)",
+      "priceLowToHigh": "Price: Low to High",
+      "priceHighToLow": "Price: High to Low"
+    },
+    
+    "attributes": {
+      "Category": "Category",
+      "Designer": "Designer",
+      "Color": "Color",
+      "Size": "Size",
+      "Price": "Price",
+      "Occasion": "Occasion",
+      "Style": "Style"
+    },
+    
+    "messages": {
+      "noProducts": "No products found",
+      "loadingProducts": "Loading products...",
+      "errorLoading": "Error loading products. Please try again."
+    }
+  },
+  
+  "common": {
+    "close": "Close",
+    "apply": "Apply",
+    "clear": "Clear",
+    "reset": "Reset",
+    "loading": "Loading..."
+  }
 }

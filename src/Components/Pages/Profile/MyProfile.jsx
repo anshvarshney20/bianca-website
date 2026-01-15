@@ -16,6 +16,8 @@ const MyProfile = () => {
 
   // Form state
   const [isEditing, setIsEditing] = useState(false);
+  const [imagePreview, setImagePreview] = useState('');
+  const [imageFile, setImageFile] = useState(null);
   const [formData, setFormData] = useState({
     fullName: '',
     phoneNumber: '',
@@ -38,6 +40,8 @@ const MyProfile = () => {
         dob: profile.dob ? new Date(profile.dob).toISOString().split('T')[0] : '',
         profileImage: profile.profileImage || ''
       });
+      setImagePreview(profile.profileImage || '');
+      setImageFile(null);
     }
   }, [profile]);
 
@@ -167,13 +171,11 @@ const MyProfile = () => {
         return;
       }
 
-      // Create preview URL
+      // Store file and create preview URL for display
+      setImageFile(file);
       const reader = new FileReader();
       reader.onload = (event) => {
-        setFormData(prev => ({
-          ...prev,
-          profileImage: event.target.result
-        }));
+        setImagePreview(event.target.result);
         setErrors(prev => {
           const newErrors = { ...prev };
           delete newErrors.profileImage;
@@ -197,7 +199,9 @@ const MyProfile = () => {
           dob: profile.dob ? new Date(profile.dob).toISOString().split('T')[0] : '',
           profileImage: profile.profileImage || ''
         });
+        setImagePreview(profile.profileImage || '');
       }
+      setImageFile(null);
       setErrors({});
     }
     setIsEditing(!isEditing);
@@ -214,24 +218,28 @@ const MyProfile = () => {
     setLoading(true);
 
     try {
-      // Prepare data for API
-      const updateData = {
-        fullName: formData.fullName.trim(),
-        phoneNumber: formData.phoneNumber.trim(),
-        countryCode: formData.countryCode,
-        email: formData.email.trim(),
-        dob: formData.dob ? new Date(formData.dob).toISOString() : null,
-        profileImage: formData.profileImage
-      };
+      // Prepare data for API using FormData for binary image upload
+      const formDataObj = new FormData();
+      formDataObj.append('fullName', formData.fullName.trim());
+      formDataObj.append('phoneNumber', formData.phoneNumber.trim());
+      formDataObj.append('countryCode', formData.countryCode);
+      formDataObj.append('email', formData.email.trim());
+      formDataObj.append('dob', formData.dob ? new Date(formData.dob).toISOString() : null);
+      
+      // Append image file as binary if a new image was selected
+      if (imageFile) {
+        formDataObj.append('profileImage', imageFile);
+      }
 
       const response = await callMiddleWare({
         method: 'PUT',
         endpoint: 'user/updateProfile',
-        data: updateData
+        data: formDataObj
       });
 
       if (!response?.error) {
         setIsEditing(false);
+        setImageFile(null);
         setErrors({});
         dispatch(getProfile());
         // Show success message
@@ -315,7 +323,7 @@ const MyProfile = () => {
                         <div className="uploadprofilepic position-relative d-inline-block">
                           <div className="showpic">
                             <img
-                              src={formData.profileImage || "assets/img/profilee.png"}
+                              src={imagePreview || formData.profileImage || "assets/img/profilee.png"}
                               alt="Profile"
                               style={{
                                 width: '120px',

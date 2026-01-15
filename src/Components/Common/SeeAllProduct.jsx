@@ -5,6 +5,8 @@ import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { callMiddleWare } from "../httpServices/webHttpServices";
 import Products from "../Pages/Products/Products";
 import Chatbot from "./HomeComponents/ChatBot";
+import { useTranslation } from "react-i18next";
+import i18n from '../../i18n';
 
 // Skeleton Components
 const FilterSkeleton = () => (
@@ -33,14 +35,15 @@ const DesignerBannerSkeleton = () => (
 
 // Constants
 const SORT_BY_OPTIONS = [
-  { id: 1, name: "New Arrivals" },
-  { id: 2, name: "Name (A-Z)" },
-  { id: 3, name: "Name (Z-A)" },
-  { id: 4, name: "Price: Low to High" },
-  { id: 5, name: "Price: High to Low" },
+  { id: 1, name_en: "New Arrivals", name_ar: "الوافدون الجدد" },
+  { id: 2, name_en: "Name (A-Z)", name_ar: "الاسم (أ-ي)" },
+  { id: 3, name_en: "Name (Z-A)", name_ar: "الاسم (ي-أ)" },
+  { id: 4, name_en: "Price: Low to High", name_ar: "السعر: من الأقل إلى الأعلى" },
+  { id: 5, name_en: "Price: High to Low", name_ar: "السعر: من الأعلى إلى الأقل" },
 ];
 
 const SeeAllProduct = () => {
+  const { t } = useTranslation();
   const { id } = useParams();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -56,8 +59,8 @@ const SeeAllProduct = () => {
   const [error, setError] = useState(null);
   const [expandedFilters, setExpandedFilters] = useState({});
   const [showFilterModal, setShowFilterModal] = useState(false);
-  const [categoryName, setCategoryName] = useState("Category");
-  const [designerName, setDesignerName] = useState("Designer");
+  const [categoryName, setCategoryName] = useState(t("products.category"));
+  const [designerName, setDesignerName] = useState(t("products.designer"));
   const [designerData, setDesignerData] = useState(null);
   
   const isMobile = window.innerWidth <= 768;
@@ -79,18 +82,18 @@ const SeeAllProduct = () => {
     if (isDesignerPage && id) {
       return {
         id: id,
-        displayName: designerName || "Designer Products",
+        displayName: designerName || t("products.designerProducts"),
         isCategoryPage: false,
         isDesignerPage: true
       };
     }
     
     return {
-      displayName: "All Products",
+      displayName: t("products.allProducts"),
       isCategoryPage: false,
       isDesignerPage: false
     };
-  }, [isCategoryPage, isDesignerPage, id, categoryName, designerName]);
+  }, [isCategoryPage, isDesignerPage, id, categoryName, designerName, t]);
 
   // Initialize filters from URL
   const [selectedFilters, setSelectedFilters] = useState(() => {
@@ -228,19 +231,21 @@ const SeeAllProduct = () => {
     if (id && attributeValues.Category && isCategoryPage) {
       const category = attributeValues.Category.find(cat => cat._id === id);
       if (category) {
-        setCategoryName(category.name_en || category.name || "Category");
+        const name = i18n.language === 'ar' ? category.name_ar : category.name_en;
+        setCategoryName(name || category.name || t("products.category"));
       }
     }
-  }, [id, attributeValues.Category, isCategoryPage]);
+  }, [id, attributeValues.Category, isCategoryPage, i18n.language, t]);
 
   useEffect(() => {
     if (id && attributeValues.Designer && isDesignerPage) {
       const designer = attributeValues.Designer.find(des => des._id === id);
       if (designer) {
-        setDesignerName(designer.name_en || designer.name || "Designer");
+        const name = i18n.language === 'ar' ? designer.name_ar : designer.name_en;
+        setDesignerName(name || designer.name || t("products.designer"));
       }
     }
-  }, [id, attributeValues.Designer, isDesignerPage]);
+  }, [id, attributeValues.Designer, isDesignerPage, i18n.language, t]);
 
   // Sync filters with URL
   useEffect(() => {
@@ -337,6 +342,13 @@ const SeeAllProduct = () => {
     }
   }, [id]);
 
+  // Get localized attribute/option name
+  const getLocalizedName = useCallback((item, fallback = '') => {
+    if (!item) return fallback;
+    if (i18n.language === 'ar' && item.name_ar) return item.name_ar;
+    return item.name_en || item.name || item.value || fallback;
+  }, []);
+
   // Filter rendering component
   const FilterSection = ({ isMobile = false }) => (
     <div className={isMobile ? "mobile-filter-body" : "filterpart"}>
@@ -349,14 +361,14 @@ const SeeAllProduct = () => {
             key={attr._id}
           >
             {isMobile ? (
-              <h6>{attr?.name_en}</h6>
+              <h6>{getLocalizedName(attr)}</h6>
             ) : (
               <div
                 className="fiterboxhead"
                 onClick={() => toggleFilter(attr._id)}
                 style={{ cursor: "pointer" }}
               >
-                {attr?.name_en}
+                {getLocalizedName(attr)}
                 <span className="filter-toggle-icon">
                   {expandedFilters[attr._id] ? "−" : "+"}
                 </span>
@@ -378,7 +390,7 @@ const SeeAllProduct = () => {
                         }
                       />
                       {!isMobile && <span className="checkmark" />}
-                      {" "}{val?.name_en || val?.value}
+                      {" "}{getLocalizedName(val)}
                     </label>
                   </div>
                 ))}
@@ -402,7 +414,7 @@ const SeeAllProduct = () => {
             <div className="designerimg">
               <img
                 src={designerData?.cover_image}
-                alt="Cover"
+                alt={t("products.designerCover")}
                 onError={(e) => {
                   e.target.src = "/images/default-cover.jpg";
                 }}
@@ -411,8 +423,8 @@ const SeeAllProduct = () => {
             <div className="designerlogo">
               <img
                 src={designerData?.logo}
-                alt="Logo"
-                style={{ borderRadius: "50%",width:'140px',height:'140px' }}
+                alt={t("products.designerLogo")}
+                style={{ borderRadius: "50%", width: '140px', height: '140px' }}
                 onError={(e) => {
                   e.target.src = "/images/default-logo.png";
                 }}
@@ -431,14 +443,16 @@ const SeeAllProduct = () => {
                   <div className="productpagehead d-flex align-items-center justify-content-between">
                     <div>
                       <h2>{designerData?.full_name}</h2>
-                      <span>{products?.length || 0} Items</span>
+                      <span>
+                        {products?.length || 0} {t("products.items")}
+                      </span>
                     </div>
                   </div>
                 </div>
                 
                 {!isMobile && (
                   <div className="col-md-6 col-3">
-                    <div className="filtermainhead">Filter</div>
+                    <div className="filtermainhead">{t("products.filter")}</div>
                   </div>
                 )}
                 
@@ -447,23 +461,23 @@ const SeeAllProduct = () => {
                     className="btn btn-outline-dark w-100"
                     onClick={() => setShowFilterModal(true)}
                   >
-                    Apply Filters
+                    {t("products.applyFilters")}
                   </button>
                 </div>
 
                 <div className="col-md-6 col-6 text-end">
                   <div className="sortby">
-                    <span>Sort By:</span>
+                    <span>{t("products.sortBy")}:</span>
                     <select
                       id="sort"
                       className="sort-select form-select"
                       value={selectedSort}
                       onChange={(e) => setSelectedSort(e.target.value)}
                     >
-                      <option value="">Recommended</option>
+                      <option value="">{t("products.recommended")}</option>
                       {SORT_BY_OPTIONS.map((option) => (
                         <option key={option.id} value={option.id}>
-                          {option.name}
+                          {i18n.language === 'ar' ? option.name_ar : option.name_en}
                         </option>
                       ))}
                     </select>
@@ -497,12 +511,12 @@ const SeeAllProduct = () => {
         <div className="mobile-filter-overlay">
           <div className="mobile-filter-content">
             <div className="mobile-filter-header d-flex justify-content-between align-items-center mb-3">
-              <h5>Filters</h5>
+              <h5>{t("products.filters")}</h5>
               <button
                 className="btn-close position-relative"
                 style={{ top: '0px' }}
                 onClick={() => setShowFilterModal(false)}
-                aria-label="Close"
+                aria-label={t("common.close")}
               />
             </div>
 
@@ -513,13 +527,13 @@ const SeeAllProduct = () => {
                 className="btn btn-dark w-100 rounded-pill"
                 onClick={() => setShowFilterModal(false)}
               >
-                Apply Filters
+                {t("products.applyFilters")}
               </button>
             </div>
           </div>
         </div>
       )}
-<Chatbot/>
+      <Chatbot />
       <Footer />
 
       <style>{`
@@ -561,6 +575,27 @@ const SeeAllProduct = () => {
           from { transform: translateY(100%); }
           to { transform: translateY(0); }
         }
+
+        /* RTL Support */
+        ${i18n.language === 'ar' ? `
+          .text-end {
+            text-align: left !important;
+          }
+          
+          .sortby {
+            direction: ltr;
+          }
+          
+          .filter-toggle-icon {
+            margin-left: 0;
+            margin-right: auto;
+          }
+          
+          .custom-checkbox input {
+            margin-right: 0;
+            margin-left: 8px;
+          }
+        ` : ''}
       `}</style>
     </>
   );

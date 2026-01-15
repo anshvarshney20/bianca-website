@@ -20,7 +20,7 @@ export async function callMiddleWare({
   const url = id ? `${BASE_URL}/${endpoint}/${id}` : `${BASE_URL}/${endpoint}`;
 
   try {
-    const response = await axios({
+    const config = {
       method,
       url,
       data,
@@ -30,7 +30,16 @@ export async function callMiddleWare({
         "x-auth-user-type": "User",
         "x-user-deviceId": deviceId,
       },
-    });
+    };
+
+    // If data is FormData, let axios set the Content-Type automatically
+    // This ensures proper multipart/form-data with boundary
+    if (data instanceof FormData) {
+      // Remove any explicit Content-Type header to let axios handle it
+      delete config.headers['Content-Type'];
+    }
+
+    const response = await axios(config);
 
     return response.data;
   } catch (error) {
