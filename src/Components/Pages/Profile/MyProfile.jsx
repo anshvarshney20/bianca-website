@@ -457,7 +457,7 @@ const MyProfile = () => {
                             type="date"
                             id="dob"
                             name="dob"
-                            className={`form-control px-3 ${errors.dob ? 'is-invalid' : ''}`}
+                            className={`form-control px-5 ${errors.dob ? 'is-invalid' : ''}`}
                             placeholder={t('Date of Birth')}
                             value={formData.dob}
                             onChange={handleInputChange}

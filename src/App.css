@@ -1020,6 +1020,7 @@ body::-webkit-scrollbar {
   font-size: 13px;
   color: #666;
 }
+
 /* RTL Support */
 .rtl {
   direction: rtl;
@@ -1120,7 +1121,7 @@ body::-webkit-scrollbar {
   .rtl .col-md-6.text-end {
     text-align: left !important;
   }
-  
+
   .rtl-menu .container {
     padding-right: 15px;
     padding-left: 15px;
@@ -1162,4 +1163,9 @@ body::-webkit-scrollbar {
 .clear-chat-btn:hover {
   opacity: 1;
   transform: scale(1.1);
+}
+
+:dir(rtl) input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset-inline-start: 0.5rem; /* left in RTL, right in LTR */
 }

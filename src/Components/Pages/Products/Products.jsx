@@ -530,7 +530,7 @@ const Products = memo(({ classType, products, loading }) => {
                     alt={product?.name_en || item?.name_en}
                     loading="lazy"
                     decoding="async"
-                    style={{ maxWidth: '100%', height: 'auto' }}
+                    style={{ maxWidth: '100%', height: '100%' }}
                   />
                   {location?.pathname.startsWith("/MyWishlists") ? (
                     <a className="favicon">

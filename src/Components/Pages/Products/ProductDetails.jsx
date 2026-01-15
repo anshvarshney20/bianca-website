@@ -191,7 +191,7 @@ const ProductDetails = () => {
         if (variantIndex !== -1) {
           initialVariantIndex = variantIndex;
           const selectedVariant = normalized.variants[variantIndex];
-          
+
           // Extract color and size from the selected variant
           const colorCombination = selectedVariant?.combination?.find((comb) =>
             isColorAttribute(comb?.attributeId?.name_en)
@@ -199,7 +199,7 @@ const ProductDetails = () => {
           const sizeCombination = selectedVariant?.combination?.find((comb) =>
             isSizeAttribute(comb?.attributeId?.name_en)
           );
-          
+
           if (colorCombination?.valueId?._id) {
             initialColor = colorCombination.valueId._id;
           }
@@ -280,7 +280,7 @@ const ProductDetails = () => {
     if (variantIndex !== -1) {
       setSelectedVariantIndex(variantIndex);
       const selectedVariant = productData.variants[variantIndex];
-      
+
       // Extract color and size from the selected variant
       const colorCombination = selectedVariant?.combination?.find((comb) =>
         isColorAttribute(comb?.attributeId?.name_en)
@@ -288,7 +288,7 @@ const ProductDetails = () => {
       const sizeCombination = selectedVariant?.combination?.find((comb) =>
         isSizeAttribute(comb?.attributeId?.name_en)
       );
-      
+
       if (colorCombination?.valueId?._id) {
         setSelectedColor(colorCombination.valueId._id);
       }
@@ -667,6 +667,7 @@ const ProductDetails = () => {
                           id="mainProductImage"
                           src={mainImage || "/assets/img/placeholder-product.jpg"}
                           alt={productData?.name_en || t("Product")}
+                         
                         />
                         <a
                           className="favicon"
@@ -702,6 +703,11 @@ const ProductDetails = () => {
                             id="mainProductImage"
                             src={mainImage || "/assets/img/placeholder-product.jpg"}
                             alt={productData?.name_en || t("Product")}
+                             style={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                          }}
                           />
                           <a
                             className="favicon"
@@ -1132,7 +1138,7 @@ const ProductDetails = () => {
           </div>
         </>
       )}
-<Chatbot/>
+      <Chatbot />
       <Footer />
 
       {/* Styles kept from your original file */}
