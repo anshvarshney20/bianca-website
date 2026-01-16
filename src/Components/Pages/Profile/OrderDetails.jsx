@@ -82,7 +82,7 @@ const OrderDetails = () => {
                   <div className="row mb-md-4 mb-3 align-items-center">
                     <div className="col">
                       <div className="profileheadings">
-                        <h2>Order Details</h2>
+                        <h2>{t("order_details.order_details")}</h2>
                       </div>
                     </div>
                   </div>
@@ -119,7 +119,7 @@ const OrderDetails = () => {
                             )}
                             <div className="btmdetails">|</div>
                             <div className="btmdetails">
-                              Qty: {products?.quantity}
+                              {t("order_details.qty")}: {products?.quantity}
                             </div>
                           </div>
                         </div>
@@ -135,16 +135,15 @@ const OrderDetails = () => {
                           }`}
                         >
                           <div className="orderstatus">{t(step.message)}</div>
-                          {/* <div className="orderreach">{address?.city}, {address?.country}</div> */}
                           <div className="ordertiming">
                             {step.date
                               ? new Date(step.date).toLocaleString()
-                              : "Pending"}
+                              : t("order_details.pending")}
                           </div>
                         </div>
                       ))}
                     </div>
-                    {/* Cancel Order */}{" "}
+                    {/* Cancel Order */}
                     <div className="cancelorderbtns mt-3">
                       {order?.status !== "Delivered" &&
                         order?.status !== "Returned" &&
@@ -161,21 +160,21 @@ const OrderDetails = () => {
                             >
                               <img
                                 src="/assets/img/cancelorder.png"
-                                alt="cancel"
+                                alt={t("order_details.cancel_alt")}
                               />{" "}
-                              Cancel Order
+                              {t("order_details.cancel_order")}
                             </a>
                           </div>
                         )}
                     </div>
                  {order?.products?.isCancelled && (
-                                          <div className="couponhead mb-2">{
-                    order?.products?.cancelStatus == 'Pending'
-                      ? t(`Cancellation Request Pending`)
-                      : order?.products?.cancelStatus == 'Rejected'
-                      ? t(`Cancellation Rejected`)
-                      : t(`Cancellation Approved`)
-                  }</div>
+                    <div className="couponhead mb-2">
+                      {order?.products?.cancelStatus == 'Pending'
+                        ? t("order_details.cancellation_request_pending")
+                        : order?.products?.cancelStatus == 'Rejected'
+                        ? t("order_details.cancellation_rejected")
+                        : t("order_details.cancellation_approved")}
+                    </div>
                  )}
 
                  
@@ -188,10 +187,10 @@ const OrderDetails = () => {
   >
     <p style={{ fontSize: "16px", fontWeight: "500" }}>
       {order?.products?.returnStatus === "Pending"
-        ? t("Return Request Pending")
+        ? t("order_details.return_request_pending")
         : order?.products?.returnStatus === "Rejected"
-        ? t("Return Rejected")
-        : t("Return Approved")}
+        ? t("order_details.return_rejected")
+        : t("order_details.return_approved")}
     </p>
 
     {order?.products?.rejectReason && (
@@ -215,10 +214,9 @@ const OrderDetails = () => {
         }}
       >
         <p style={{ fontFamily: "GothamBook, sans-serif", margin: 0 }}>
-          {t("Contact Support?")}
+          {t("order_details.contact_support")}
         </p>
         <button
-          // onClick={openWhatsApp}
           style={{
             background: "none",
             border: "none",
@@ -228,7 +226,7 @@ const OrderDetails = () => {
             marginInline: 4,
           }}
         >
-          {t("WhatsApp")}
+          {t("order_details.whatsapp")}
         </button>
       </div>
     )}
@@ -238,7 +236,7 @@ const OrderDetails = () => {
                     {/* Delivery Address */}
                     <div className="samedesignborder mb-3 mt-3">
                       <div className="ordersummary">
-                        <div className="couponhead mb-2">Delivery Address</div>
+                        <div className="couponhead mb-2">{t("order_details.delivery_address")}</div>
                         <div className="deliverto">
                           {address?.name}{" "}
                           <span>
@@ -254,25 +252,25 @@ const OrderDetails = () => {
                     {/* Price Details */}
                     <div className="samedesignborder mb-3">
                       <div className="ordersummary">
-                        <div className="couponhead mb-2">Price Details</div>
+                        <div className="couponhead mb-2">{t("order_details.price_details")}</div>
                         <div className="ordersummryinner">
                           <div className="ordersummrytxt">
-                            <strong>Subtotal</strong>
+                            <strong>{t("order_details.subtotal")}</strong>
                             <span>${amount}</span>
                           </div>
                           <div className="ordersummrytxt">
-                            <strong>Discount</strong>
+                            <strong>{t("order_details.discount")}</strong>
                             <span>- ${discount.toFixed(2)}</span>
                           </div>
                           {couponDiscount > 0 && (
                             <div className="ordersummrytxt">
-                              <strong>Coupon Discount</strong>
+                              <strong>{t("order_details.coupon_discount")}</strong>
                               <span>- ${couponDiscount.toFixed(2)}</span>
                             </div>
                           )}
                         </div>
                         <div className="ordersummrytotal">
-                          <strong>Grand Total</strong>
+                          <strong>{t("order_details.grand_total")}</strong>
                           <strong>${paidAmount.toFixed(2)}</strong>
                         </div>
                       </div>
@@ -280,21 +278,19 @@ const OrderDetails = () => {
                     {/* Payment */}
                     <div className="samedesignborder mb-3">
                       <div className="ordersummary">
-                        <div className="couponhead mb-2">Payment</div>
+                        <div className="couponhead mb-2">{t("order_details.payment")}</div>
                         <div className="paymenthod">
-                          Transaction ID: {order?.transactionId}
+                          {t("order_details.transaction_id")}: {order?.transactionId}
                         </div>
                         <div className="paymenthod">
-                          Paid Amount: ${transaction?.amount}
+                          {t("order_details.paid_amount")}: ${transaction?.amount}
                         </div>
                         <div className="paymenthod">
-                          Date:{" "}
-                         {moment(transaction?.createdAt).format('MMM Do YYYY, hh:mm A')}
-                          {/* {new Date(transaction?.createdAt).toLocaleString()} */}
+                          {t("order_details.date")}:{" "}
+                          {moment(transaction?.createdAt).format('MMM Do YYYY, hh:mm A')}
                         </div>
                       </div>
                     </div>
-
                   </div>
                 </div>
               </div>
