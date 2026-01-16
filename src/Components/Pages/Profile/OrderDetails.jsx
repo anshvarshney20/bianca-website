@@ -134,7 +134,7 @@ const OrderDetails = () => {
                             step.date ? "active" : ""
                           }`}
                         >
-                          <div className="orderstatus">{step.message}</div>
+                          <div className="orderstatus">{t(step.message)}</div>
                           {/* <div className="orderreach">{address?.city}, {address?.country}</div> */}
                           <div className="ordertiming">
                             {step.date

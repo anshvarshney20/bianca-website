@@ -5,12 +5,9 @@ import { callMiddleWare } from "../../httpServices/webHttpServices";
 import toast from "react-hot-toast";
 import { t } from "i18next";
 
-const OrderCancel = () => {
+const OrderCancel = ({ order, onCancelSuccess, onBack }) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { orderDetails } = useSelector((state) => ({
-    orderDetails: state?.commonSlice?.orderDetails,
-  }));
 
   const [selectedReason, setSelectedReason] = useState("");
   const [comment, setComment] = useState("");
@@ -105,10 +102,10 @@ const OrderCancel = () => {
       if (uploadedFiles.length > 0) {
         base64Images = await convertFilesToBase64(uploadedFiles);
       }
-console.log(orderDetails)
+      console.log(order)
       const requestData = {
-        orderId: orderDetails?._id,
-        productId: orderDetails?.products?._id,
+        orderId: order?._id,
+        productId: order?.products?._id,
         reason: selectedReason,
         comment: comment,
       };
@@ -143,11 +140,11 @@ console.log(orderDetails)
     }
   };
 
-  if (!orderDetails) {
+  if (!order) {
     return <p>{t("Loading order details...")}</p>;
   }
 
-  const product = orderDetails?.products;
+  const product = order?.products;
   const variant = product?.variantId;
   const productImage = variant?.images?.[0]?.url || "/assets/img/no-image.png";
   const productName = product?.productId?.name_en || t("Unknown Product");
@@ -258,7 +255,7 @@ console.log(orderDetails)
                       />
 
                       {/* Image Upload Section */}
-                      {orderDetails?.products?.isCancelled ? (
+                      {order?.products?.isCancelled ? (
                         <div className="col-md-12 form-group mb-4 mt-4">
                           <label className="labelinput mb-3" htmlFor="uploadfile">
                             {t("Upload Images")} ({t("Optional")})
@@ -414,7 +411,13 @@ console.log(orderDetails)
                         type="button"
                         className="authbtns1"
                         data-bs-dismiss="modal"
-                        onClick={() => navigate(-1)}
+                        onClick={() => {
+                          if (onCancelSuccess) {
+                            onCancelSuccess();
+                          } else {
+                            navigate(-1);
+                          }
+                        }}
                       >
                         {t("OKAY")}
                       </button>

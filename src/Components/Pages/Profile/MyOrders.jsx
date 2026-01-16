@@ -286,7 +286,7 @@ const MyOrders = () => {
               <img src={`/assets/img/${statusInfo.icon}`} alt={statusInfo.statusMessage} loading="lazy" />
             </div>
             <div className={`orderupdate ${statusInfo.class}`}>
-              <h2>{statusInfo.status}</h2>
+              <h2>{t(statusInfo.status)}</h2>
               <span>{statusInfo.text}</span>
               <div className="order-id mt-1">
                 <small className="text-muted">{t('orders.orderId')}: {order.orderId}</small>

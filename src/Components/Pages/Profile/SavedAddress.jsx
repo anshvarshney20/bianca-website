@@ -176,7 +176,7 @@ const SavedAddress = () => {
         <div className="container">
           <div className="row">
             <ProfileSidebar />
-            <div className="col-auto profilerightcol">
+            <div className="col-auto profilerightcol" dir='ltr'>
               <div className="profilerightpart">
                 <div className="row mb-4 align-items-center">
                   <div className="col">
