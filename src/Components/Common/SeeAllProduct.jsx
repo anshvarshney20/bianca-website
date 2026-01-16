@@ -42,12 +42,19 @@ const SORT_BY_OPTIONS = [
   { id: 5, name_en: "Price: High to Low", name_ar: "السعر: من الأعلى إلى الأقل" },
 ];
 
+// Product type mapping for /Product/All/ URLs
+const PRODUCT_TYPE_MAPPING = {
+  'Trending-Products': { type: 'TRENDING', title_en: 'Trending Products', title_ar: 'المنتجات الرائجة' },
+  'New-Arrival': { type: 'NEW', title_en: 'New Arrivals Products', title_ar: 'منتجات جديدة' },
+  'Recommended-Products': { type: 'RECOMENDED', title_en: 'Recommended Products', title_ar: 'المنتجات الموصى بها' },
+  'Best-Selling-Products': { type: 'BEST_SELLING', title_en: 'Best Selling Products', title_ar: 'المنتجات الأكثر مبيعاً' }
+};
+
 const SeeAllProduct = () => {
   const { t } = useTranslation();
   const { id } = useParams();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  
   // State management
   const [selectedSort, setSelectedSort] = useState("");
   const [products, setProducts] = useState([]);
@@ -67,6 +74,11 @@ const SeeAllProduct = () => {
   const pathname = location?.pathname || "";
   const isDesignerPage = pathname.startsWith('/Designer/');
   const isCategoryPage = pathname.startsWith('/category/');
+  const isProductAllPage = pathname.startsWith('/Product/All/');
+
+  // Extract product type from URL for /Product/All/ pages
+  const productTypeSlug = isProductAllPage ? pathname.replace('/Product/All/', '') : null;
+  const productTypeData = productTypeSlug ? PRODUCT_TYPE_MAPPING[productTypeSlug] : null;
 
   // Memoized category info
   const categoryInfo = useMemo(() => {
@@ -75,25 +87,38 @@ const SeeAllProduct = () => {
         id: id,
         displayName: categoryName,
         isCategoryPage: true,
-        isDesignerPage: false
+        isDesignerPage: false,
+        isProductAllPage: false
       };
     }
-    
+
     if (isDesignerPage && id) {
       return {
         id: id,
         displayName: designerName || t("products.designerProducts"),
         isCategoryPage: false,
-        isDesignerPage: true
+        isDesignerPage: true,
+        isProductAllPage: false
       };
     }
-    
+
+    if (isProductAllPage && productTypeData) {
+      return {
+        displayName: i18n.language === 'ar' ? productTypeData.title_ar : productTypeData.title_en,
+        type: productTypeData.type,
+        isCategoryPage: false,
+        isDesignerPage: false,
+        isProductAllPage: true
+      };
+    }
+
     return {
       displayName: t("products.allProducts"),
       isCategoryPage: false,
-      isDesignerPage: false
+      isDesignerPage: false,
+      isProductAllPage: false
     };
-  }, [isCategoryPage, isDesignerPage, id, categoryName, designerName, t]);
+  }, [isCategoryPage, isDesignerPage, isProductAllPage, id, categoryName, designerName, productTypeData, t, i18n.language]);
 
   // Initialize filters from URL
   const [selectedFilters, setSelectedFilters] = useState(() => {
@@ -151,12 +176,13 @@ const SeeAllProduct = () => {
         search: "",
         page: 1,
         pageSize: 10,
+        "type": categoryInfo.type || "",
         filterIds: selectedFilters,
         sortBy: selectedSort,
       };
 
-      // Only include vendorId if no filters are selected
-      if (!hasFiltersSelected) {
+      // Only include vendorId if no filters are selected and not a product type page
+      if (!hasFiltersSelected && !isProductAllPage) {
         data.vendorId = id;
       }
 
@@ -171,7 +197,7 @@ const SeeAllProduct = () => {
     } finally {
       setLoading(false);
     }
-  }, [selectedSort, selectedFilters, id]);
+  }, [selectedSort, selectedFilters, id, categoryInfo.type, isProductAllPage]);
 
   // Fetch attribute values
   const getValues = useCallback(async (attributeId) => {
@@ -451,7 +477,7 @@ const SeeAllProduct = () => {
                 <div className="col-md-12 mb-4">
                   <div className="productpagehead d-flex align-items-center justify-content-between">
                     <div>
-                      <h2>{designerData?.full_name}</h2>
+                      <h2>{categoryInfo.displayName}</h2>
                       <span>
                         {products?.length || 0} {t("products.items")}
                       </span>
