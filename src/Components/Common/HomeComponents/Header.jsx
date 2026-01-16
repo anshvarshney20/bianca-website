@@ -154,36 +154,49 @@ console.log(currentLanguage)
     changeLanguage(selectedLanguage);
   };
 
-  // Function to update timezone
+  // Function to update timezone using timezone API
   const updateTimeZone = async (timezone, countryName) => {
     const deviceId = getDeviceId();
 
-    // Check if timezone is already set in localStorage
-    const storedTimezone = localStorage.getItem("userTimezone");
+    // Check if country is already set in localStorage
     const storedCountry = localStorage.getItem("country");
 
-    // If timezone is already set and matches, don't call API
-    if (storedTimezone === timezone && storedCountry === countryName) {
-      console.log('Timezone already set, skipping API call');
+    // If country is already set and matches, don't call API unless timezone is provided
+    if (storedCountry === countryName && !timezone) {
+      console.log('Country already set, skipping API call');
       return;
     }
 
     try {
+      // If no timezone provided, get it from timezone API based on country
+      let finalTimezone = timezone;
+      if (!finalTimezone && countryName) {
+        try {
+          const timezoneResponse = await fetch("http://worldtimeapi.org/api/ip");
+          const timezoneData = await timezoneResponse.json();
+          finalTimezone = timezoneData.timezone;
+        } catch (timezoneError) {
+          console.warn('Could not fetch timezone from API, using browser timezone');
+          finalTimezone = getUserTimezone();
+        }
+      }
+
       const response = await callMiddleWare({
         method: 'PUT',
         endpoint: 'user/updateTimeZone',
         data: {
           deviceId: deviceId,
-          time_zone: timezone,
+          time_zone: finalTimezone,
           deviceOS: 'web',
-          country: countryName,
+          country: countryName, // Only pass country as requested
         }
       });
+
       localStorage.setItem("country", countryName);
-      localStorage.setItem("userTimezone", timezone);
+      localStorage.setItem("userTimezone", finalTimezone);
 
       if (response?.data?.success) {
-        console.log('Timezone updated successfully:', { timezone, countryName });
+        console.log('Timezone updated successfully:', { timezone: finalTimezone, countryName });
       }
     } catch (error) {
       console.error('Error updating timezone:', error);
@@ -202,7 +215,7 @@ console.log(currentLanguage)
     }
   };
 
-  // Function to get user's country and set appropriate currency
+  // Function to get user's country and set appropriate currency using timezone API
   const detectUserCountryAndCurrency = async () => {
     try {
       // Check if timezone is already stored locally
@@ -220,14 +233,43 @@ console.log(currentLanguage)
         return { countryName: storedCountry, timezone: storedTimezone };
       }
 
-      const response = await fetch("https://ipapi.co/json/");
+      // Use World Time API to get timezone information
+      const response = await fetch("http://worldtimeapi.org/api/ip");
       const data = await response.json();
 
-      const countryCode = data.country_code;
-      const countryName = data.country_name;
       const timezone = data.timezone;
+      const countryCode = data.abbreviation; // Get country code from timezone data
 
-      setUserCountry(countryName);
+      // Map timezone to country
+      const timezoneToCountryMap = {
+        "Asia/Riyadh": "Saudi Arabia",
+        "Asia/Dubai": "United Arab Emirates",
+        "Asia/Qatar": "Qatar",
+        "America/New_York": "United States",
+        "America/Los_Angeles": "United States",
+        "Europe/London": "United Kingdom",
+        "Asia/Kuwait": "Kuwait",
+        "Asia/Muscat": "Oman"
+      };
+
+      // Extract country from timezone or use fallback
+      let detectedCountry = "United States"; // Default fallback
+
+      // Check if timezone directly maps to a country
+      if (timezoneToCountryMap[timezone]) {
+        detectedCountry = timezoneToCountryMap[timezone];
+      } else {
+        // Try to infer country from timezone string
+        if (timezone.includes("Riyadh")) detectedCountry = "Saudi Arabia";
+        else if (timezone.includes("Dubai")) detectedCountry = "United Arab Emirates";
+        else if (timezone.includes("Qatar")) detectedCountry = "Qatar";
+        else if (timezone.includes("America")) detectedCountry = "United States";
+        else if (timezone.includes("Europe")) detectedCountry = "United Kingdom";
+        else if (timezone.includes("Kuwait")) detectedCountry = "Kuwait";
+        else if (timezone.includes("Muscat")) detectedCountry = "Oman";
+      }
+
+      setUserCountry(detectedCountry);
 
       // Allowed countries ONLY
       const currencyMap = {
@@ -235,42 +277,55 @@ console.log(currentLanguage)
         "United States": "USD - US Dollar",
         "United Arab Emirates": "AED - UAE Dirham",
         "Qatar": "QAR - Qatari Riyal",
+        "Kuwait": "KWD - Kuwaiti Dinar",
+        "Oman": "OMR - Omani Rial",
+        "United Kingdom": "GBP - British Pound"
       };
 
       // If country not in map → default to US
       const detectedCurrency =
-        currencyMap[countryName] || "USD - US Dollar";
-
-      const detectedCountry =
-        currencyMap[countryName] ? countryName : "United States";
+        currencyMap[detectedCountry] || "USD - US Dollar";
 
       setUserCurrency(detectedCurrency);
-      setUserCountry(detectedCountry);
 
       localStorage.setItem("userCurrency", detectedCurrency);
       localStorage.setItem("userCountry", detectedCountry);
 
-      const finalTimezone = timezone || getUserTimezone();
-      setUserTimezone(finalTimezone);
+      setUserTimezone(timezone);
 
       // Only dispatch mapped country or US fallback
-      if (finalTimezone && detectedCountry) {
+      if (timezone && detectedCountry) {
         dispatch(setCurrency(detectedCountry));
-        await updateTimeZone(finalTimezone, detectedCountry);
+        await updateTimeZone(timezone, detectedCountry);
       }
 
-      return { countryName: detectedCountry, timezone: finalTimezone };
+      return { countryName: detectedCountry, timezone: timezone };
 
     } catch (error) {
-      console.error("Error detecting country:", error);
+      console.error("Error detecting country via timezone API:", error);
+
+      // Fallback to browser timezone detection
+      const fallbackTimezone = getUserTimezone();
+      let fallbackCountry = "United States";
+
+      // Map fallback timezone to country
+      if (fallbackTimezone.includes("Riyadh")) fallbackCountry = "Saudi Arabia";
+      else if (fallbackTimezone.includes("Dubai")) fallbackCountry = "United Arab Emirates";
+      else if (fallbackTimezone.includes("Qatar")) fallbackCountry = "Qatar";
+      else if (fallbackTimezone.includes("America")) fallbackCountry = "United States";
+
+      const currencyMap = {
+        "Saudi Arabia": "SAR - Saudi Riyal",
+        "United States": "USD - US Dollar",
+        "United Arab Emirates": "AED - UAE Dirham",
+        "Qatar": "QAR - Qatari Riyal",
+      };
 
       const savedCurrency =
-        localStorage.getItem("userCurrency") || "USD - US Dollar";
+        localStorage.getItem("userCurrency") || currencyMap[fallbackCountry] || "USD - US Dollar";
 
       const savedCountry =
-        localStorage.getItem("userCountry") || "United States";
-
-      const fallbackTimezone = getUserTimezone();
+        localStorage.getItem("userCountry") || fallbackCountry;
 
       setUserCurrency(savedCurrency);
       setUserCountry(savedCountry);
@@ -294,14 +349,22 @@ console.log(currentLanguage)
       "USD - US Dollar": "United States",
       "AED - UAE Dirham": "United Arab Emirates",
       "QAR - Qatari Riyal": "Qatar",
+      "KWD - Kuwaiti Dinar": "Kuwait",
+      "OMR - Omani Rial": "Oman"
     };
 
     const selectedCountry = currencyToCountryMap[newCurrency];
 
-    // Update timezone with the selected country if we have a timezone
-    if (selectedCountry && userTimezone) {
-      updateTimeZone(userTimezone, selectedCountry);
+    // Store the selected country in localStorage
+    localStorage.setItem("userCountry", selectedCountry);
+
+    // Update timezone with only the selected country (timezone API will handle timezone detection)
+    if (selectedCountry) {
+      updateTimeZone("", selectedCountry); // Pass empty string for timezone, only country needed
     }
+
+    // Dispatch custom event to notify other components of currency change
+    window.dispatchEvent(new CustomEvent('currencyChanged'));
 
     toast.success(
       currentLanguage === "ar"

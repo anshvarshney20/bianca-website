@@ -132,8 +132,9 @@ const ProductDetails = () => {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showWarningModal, setShowWarningModal] = useState(false);
 
-  const { isUserLoggedIn } = useSelector((state) => ({
+  const { isUserLoggedIn, currency } = useSelector((state) => ({
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
+    currency: state?.commonSlice?.currency,
   }));
   // normalize API response to a consistent product object
   const normalizeResponse = (raw) => {
@@ -552,9 +553,22 @@ const ProductDetails = () => {
   };
 
   const formatPrice = (price) => {
+    // Map country to currency code
+    const countryToCurrencyCode = {
+      "Saudi Arabia": "SAR",
+      "United States": "USD",
+      "United Arab Emirates": "AED",
+      "Qatar": "QAR",
+      "Kuwait": "KWD",
+      "Oman": "OMR",
+      "United Kingdom": "GBP"
+    };
+
+    const currencyCode = countryToCurrencyCode[currency] || "USD";
+
     return new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency: "USD",
+      currency: currencyCode,
       minimumFractionDigits: 2,
     }).format(price);
   };

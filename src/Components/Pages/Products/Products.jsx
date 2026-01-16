@@ -23,11 +23,52 @@ const Products = memo(({ classType, products, loading }) => {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [selectedVariants, setSelectedVariants] = useState({});
 
-  const { isUserLoggedIn, isLoading, currency } = useSelector((state) => ({
+  const { isUserLoggedIn, isLoading } = useSelector((state) => ({
     isUserLoggedIn: state?.commonSlice?.isUserLoggedIn,
     isLoading: state?.commonSlice?.isLoading,
-    currency: state?.commonSlice?.currency,
   }));
+
+  // State to track user country for re-rendering when currency changes
+  const [userCountry, setUserCountry] = useState(() => {
+    return localStorage.getItem("userCountry") || "United States";
+  });
+console.log(userCountry)
+  // Listen for localStorage changes when currency is updated
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (e.key === "userCountry") {
+        setUserCountry(e.newValue || "United States");
+      }
+    };
+
+    // Also listen for custom currency change events
+    const handleCurrencyChange = () => {
+      const newCountry = localStorage.getItem("userCountry") || "United States";
+      setUserCountry(newCountry);
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("currencyChanged", handleCurrencyChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("currencyChanged", handleCurrencyChange);
+    };
+  }, []);
+
+  // Helper function to get currency symbol based on country
+  const getCurrencySymbol = useCallback((country) => {
+    const currencySymbols = {
+      "Saudi Arabia": "SAR",
+      "United States": "$",
+      "United Arab Emirates": "AED",
+      "Qatar": "QAR",
+      "Kuwait": "KWD",
+      "Oman": "OMR",
+      "United Kingdom": "£"
+    };
+    return currencySymbols[country] || "$";
+  }, []);
 
   // Memoized function to get available colors from variants
   const getAvailableColors = useCallback((product) => {
@@ -609,41 +650,17 @@ const Products = memo(({ classType, products, loading }) => {
                     {variant?.discountPrice || item?.discountPrice ? (
                       <>
                         <span className="text-decoration-line-through me-2">
-                          {currency === "Saudi Arabia"
-                            ? t("SAR")
-                            : currency === "Qatar"
-                              ? t("QAR")
-                              : currency === "United Arab Emirates"
-                                ? t("AED")
-                                : currency === "United States"
-                                  ? t("$")
-                                  : t("$")}
+                          {getCurrencySymbol(userCountry)} {" "}
                           {Math.floor(variant?.price || item?.price)}
                         </span>
                         <span className="fw-bold text-danger">
-                          {currency === "Saudi Arabia"
-                            ? t("SAR")
-                            : currency === "Qatar"
-                              ? t("QAR")
-                              : currency === "United Arab Emirates"
-                                ? t("AED")
-                                : currency === "United States"
-                                  ? t("$")
-                                  : t("$")}
+                          {getCurrencySymbol(userCountry)} {" "}
                           {Math.floor(variant?.totalPrice || item?.price)}
                         </span>
                       </>
                     ) : (
                       <span>
-                        {currency === "Saudi Arabia"
-                          ? t("SAR")
-                          : currency === "Qatar"
-                            ? t("QAR")
-                            : currency === "United Arab Emirates"
-                              ? t("AED")
-                              : currency === "United States"
-                                ? t("$")
-                                : t("$")}
+                        {getCurrencySymbol(userCountry)} {" "}
                         {Math.floor(variant?.price || item?.price)}
                       </span>
                     )}
