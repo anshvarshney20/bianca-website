@@ -260,7 +260,7 @@ const Address = ({ setCoupleApplicable }) => {
         <div className="cart-container">
           <div className="row">
             <div className="col-lg-7">
-              <div className="samedesignborder mb-3">
+              <div className="samedesignborder mb-3" dir="ltr">
                 <div className="loginform p-0">
                   <h2>{t("Select Delivery Address")}</h2>
 
