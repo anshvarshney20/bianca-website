@@ -23,41 +23,41 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  // Validation schema
+  // Validation schema with translated error messages
   const schema = yup.object().shape({
     fullName: yup
       .string()
-      .required('Full name is required')
-      .min(2, 'Full name must be at least 2 characters')
-      .max(50, 'Full name must be less than 50 characters')
-      .matches(/^[a-zA-Z\s]+$/, 'Full name can only contain letters and spaces'),
+      .required(t("signup.full_name_required"))
+      .min(2, t("signup.full_name_min"))
+      .max(50, t("signup.full_name_max"))
+      .matches(/^[a-zA-Z\s]+$/, t("signup.full_name_pattern")),
     phone: yup.string(),
     countryCode: yup.string(),
     email: yup
       .string()
-      .required('Email is required')
-      .email('Please enter a valid email address'),
+      .required(t("signup.email_required"))
+      .email(t("signup.email_valid")),
     password: yup
       .string()
-      .required('Password is required')
-      .min(8, 'Password must be at least 8 characters')
+      .required(t("signup.password_required"))
+      .min(8, t("signup.password_min"))
       .matches(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
-        'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character'
+        t("signup.password_pattern")
       ),
     confirmPassword: yup
       .string()
-      .required('Please confirm your password')
-      .oneOf([yup.ref('password'), null], 'Passwords must match'),
+      .required(t("signup.confirm_password_required"))
+      .oneOf([yup.ref('password'), null], t("signup.password_match")),
     dob: yup
       .date()
       .nullable()
       .transform((value, originalValue) => originalValue === '' ? null : value)
-      .max(new Date(Date.now() - 568025136000), 'You must be at least 18 years old'),
+      .max(new Date(Date.now() - 568025136000), t("signup.dob_age")),
     terms: yup
       .boolean()
-      .oneOf([true], 'You must accept the terms and conditions')
-      .required('You must accept the terms and conditions'),
+      .oneOf([true], t("signup.terms_required"))
+      .required(t("signup.terms_required")),
   });
 
   const {
@@ -81,7 +81,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
     },
   });
 
-  // Detect user's country - moved after setValue is initialized
+  // Detect user's country
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
@@ -93,20 +93,17 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
           const countryCode = data.country_code.toLowerCase();
           setUserCountry(countryCode);
           
-          // Set default country code
           const callingCode = data.country_calling_code || '966';
           const newCountryCode = `+${callingCode}`;
           setDefaultCountryCode(newCountryCode);
           
-          // Update form value only if no existing value
           const savedData = JSON.parse(localStorage.getItem('signupFormData'));
           if (!savedData?.countryCode) {
             setValue('countryCode', newCountryCode);
           }
         }
       } catch (error) {
-        console.error('Error detecting country:', error);
-        // Fallback to Saudi Arabia
+        console.error(t("signup.country_detect_error"), error);
         setUserCountry('sa');
         setDefaultCountryCode('+966');
         
@@ -120,7 +117,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
     };
 
     detectUserCountry();
-  }, [setValue]); // Add setValue as dependency
+  }, [setValue]);
 
   const showToast = (type, message) => {
     Swal.fire({
@@ -160,10 +157,8 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
         country_ar: '',
       };
 
-      // Handle phone number - only include if provided
       let phonePayload = {};
       if (data.phone && data.countryCode) {
-        // Remove dial code from full phone if phone is provided
         const phoneNumber = data.phone.replace(data.countryCode.replace('+', ''), '').trim();
         phonePayload = {
           phoneNumber: phoneNumber,
@@ -184,7 +179,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
         appleSignup: false,
         deviceOS: 'web',
         location: JSON.stringify(location),
-        ...phonePayload, // Spread phone data only if provided
+        ...phonePayload,
       };
 
       const response = await callMiddleWare({
@@ -195,22 +190,21 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
 
       setmail(payload.email);
       
-      // Only set phone number if provided
       if (payload.phoneNumber && payload.countryCode) {
         setphoneNumber([payload.countryCode, payload.phoneNumber]);
       }
 
       if (response && !response.error) {
         setOtpScreen('Signup');
-        showToast('success', response?.message || 'Signup successful');
+        showToast('success', response?.message || t("signup.signup_success"));
         navigateTo('OTP');
       } else {
-        throw new Error(response?.message || 'Signup failed');
+        throw new Error(response?.message || t("signup.signup_failed"));
       }
     } catch (error) {
       showToast(
         'error',
-        error.response?.message || error.message || 'Signup failed'
+        error.response?.message || error.message || t("signup.signup_failed")
       );
     } finally {
       setLoading(false);
@@ -223,17 +217,17 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
         <div className="container">
           <div className="row justify-content-center">
             <div className="col-md-6 colwidth">
-              <div className="authlogin">
+              <div className="authlogin" dir='ltr'>
                 <div className="authlogintop">
-                  <img src="assets/img/loginbanner.png" alt="Login banner" />
+                  <img src="assets/img/loginbanner.png" alt={t("signup.login_banner_alt")} />
                 </div>
                 <div className="loginform">
-                  <h2>Create Account</h2>
+                  <h2>{t("signup.create_account")}</h2>
                   <form className="authform row" onSubmit={handleSubmit(onSubmit)}>
                     
                     {/* Full Name */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Full Name*</label>
+                      <label className="labelinput">{t("signup.full_name_label")}</label>
                       <Controller
                         name="fullName"
                         control={control}
@@ -244,7 +238,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                             className={`form-control px-3 ${
                               errors.fullName ? 'is-invalid' : ''
                             }`}
-                            placeholder="Enter name"
+                            placeholder={t("signup.full_name_placeholder")}
                           />
                         )}
                       />
@@ -257,7 +251,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
 
                     {/* Phone - Optional */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Mobile Number</label>
+                      <label className="labelinput">{t("signup.mobile_number_label")}</label>
                       <Controller
                         name="phone"
                         control={control}
@@ -272,7 +266,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                             inputProps={{
                               name: 'phone',
                               autoFocus: false,
-                              placeholder: 'Enter phone number (optional)',
+                              placeholder: t("signup.mobile_number_placeholder"),
                             }}
                             containerStyle={{ width: '100%' }}
                             inputStyle={{
@@ -295,7 +289,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                             dropdownStyle={{ zIndex: 1050 }}
                             countryCodeEditable={false}
                             enableSearch
-                            searchPlaceholder="Search countries"
+                            searchPlaceholder={t("signup.search_countries")}
                             preferredCountries={['sa', 'ae', 'in', 'us', 'gb']}
                             disabled={detectingCountry}
                           />
@@ -303,7 +297,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                       />
                       {detectingCountry && (
                         <div className="text-muted small mt-1">
-                          Detecting your country...
+                          {t("signup.detecting_country")}
                         </div>
                       )}
                       {errors.phone && (
@@ -315,7 +309,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
 
                     {/* Password */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Password*</label>
+                      <label className="labelinput">{t("signup.password_label")}</label>
                       <div className="position-relative">
                         <Controller
                           name="password"
@@ -327,11 +321,11 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                               className={`form-control ${
                                 errors.password ? 'is-invalid' : ''
                               }`}
-                              placeholder="Enter here"
+                              placeholder={t("signup.password_placeholder")}
                             />
                           )}
                         />
-                        <img className="inputicon" src="assets/img/lock.png" alt="Lock" />
+                        <img className="inputicon" src="assets/img/lock.png" alt={t("signup.lock_alt")} />
                         <button
                           type="button"
                           className="eyebtn"
@@ -339,7 +333,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                         >
                           <img
                             src={`assets/img/${showPassword ? 'eye-slash.svg' : 'eye.png'}`}
-                            alt="Toggle visibility"
+                            alt={t("signup.toggle_visibility")}
                           />
                         </button>
                         {errors.password && (
@@ -352,7 +346,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
 
                     {/* Confirm Password */}
                     <div className="col-md-12 form-group mb-3">
-                      <label className="labelinput">Confirm Password*</label>
+                      <label className="labelinput">{t("signup.confirm_password_label")}</label>
                       <div className="position-relative">
                         <Controller
                           name="confirmPassword"
@@ -364,11 +358,11 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                               className={`form-control ${
                                 errors.confirmPassword ? 'is-invalid' : ''
                               }`}
-                              placeholder="Confirm password"
+                              placeholder={t("signup.confirm_password_placeholder")}
                             />
                           )}
                         />
-                        <img className="inputicon" src="assets/img/lock.png" alt="Lock" />
+                        <img className="inputicon" src="assets/img/lock.png" alt={t("signup.lock_alt")} />
                         <button
                           type="button"
                           className="eyebtn"
@@ -376,7 +370,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                         >
                           <img
                             src={`assets/img/${showConfirmPassword ? 'eye-slash.svg' : 'eye.png'}`}
-                            alt="Toggle visibility"
+                            alt={t("signup.toggle_visibility")}
                           />
                         </button>
                         {errors.confirmPassword && (
@@ -389,7 +383,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
 
                     {/* Email */}
                     <div className="col-md-6 form-group mb-3">
-                      <label className="labelinput">Email Id*</label>
+                      <label className="labelinput">{t("signup.email_label")}</label>
                       <div className="position-relative">
                         <Controller
                           name="email"
@@ -399,7 +393,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                               {...field}
                               type="text"
                               className={`form-control ${errors.email ? 'is-invalid' : ''}`}
-                              placeholder="Email Id"
+                              placeholder={t("signup.email_placeholder")}
                             />
                           )}
                         />
@@ -407,7 +401,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                           className="inputicon"
                           src="/assets/img/mail.png"
                           style={{ top: '13px' }}
-                          alt="Mail"
+                          alt={t("signup.mail_alt")}
                         />
                         {errors.email && (
                           <div className="invalid-feedback d-block">
@@ -419,7 +413,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
 
                     {/* DOB */}
                     <div className="col-md-6 form-group mb-3">
-                      <label className="labelinput">Date of Birth (Optional)</label>
+                      <label className="labelinput">{t("signup.dob_label")}</label>
                       <Controller
                         name="dob"
                         control={control}
@@ -427,7 +421,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                           <input
                             {...field}
                             type="date"
-                            className={`form-control pe-5 ps-3 ${
+                            className={`form-control pe-5 ps-5 ${
                               errors.dob ? 'is-invalid' : ''
                             }`}
                             max={new Date().toISOString().split('T')[0]}
@@ -454,9 +448,9 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                                 onChange={(e) => field.onChange(e.target.checked)}
                               />
                               <span className="checkmark" />
-                              I Agree to the{' '}
-                              <Link to={`/Content/TermsAndConditions`}>Terms</Link> &{' '}
-                              <Link to={`/Content/PrivacyPolicy`}>Privacy Policy</Link>
+                              {t("signup.terms_text")}{' '}
+                              <Link to={`/Content/TermsAndConditions`}>{t("signup.terms_link")}</Link> &{' '}
+                              <Link to={`/Content/PrivacyPolicy`}>{t("signup.privacy_link")}</Link>
                             </label>
                           )}
                         />
@@ -473,14 +467,14 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                         className="authbtns2 w-100"
                         disabled={loading || detectingCountry}
                       >
-                        {loading ? 'LOADING...' : detectingCountry ? 'DETECTING COUNTRY...' : 'CONTINUE'}
+                        {loading ? t("signup.loading") : detectingCountry ? t("signup.detecting_country") : t("signup.continue_button")}
                       </button>
                     </div>
 
                     {/* Login Redirect */}
                     <div className="col-md-12 form-group mb-3 text-center">
                       <div className="donthave">
-                        Already have an account?{' '}
+                        {t("signup.already_have_account")}{' '}
                         <a
                           href="#"
                           onClick={(e) => {
@@ -489,7 +483,7 @@ const Signup = ({ setmail, setphoneNumber, navigateTo, setOtpScreen }) => {
                             clearSavedData();
                           }}
                         >
-                          Login Now
+                          {t("signup.login_now")}
                         </a>
                       </div>
                     </div>

@@ -177,7 +177,7 @@ const SavedAddress = () => {
           <div className="row">
             <ProfileSidebar />
             <div className="col-auto profilerightcol" dir='ltr'>
-              <div className="profilerightpart">
+              <div className="profilerightpart" dir='ltr'>
                 <div className="row mb-4 align-items-center">
                   <div className="col">
                     <div className="profileheadings">
@@ -297,7 +297,7 @@ const SavedAddress = () => {
                     <p>{t("Submit your address details to save for future use.")}</p>
                   </div>
                 </div>
-                <div className="col-md-12 mb-3">
+                <div className="col-md-12 mb-3" dir='ltr'>
                   <form className="authform row mx-0" onSubmit={handleSubmit(onSubmit)}>
                     {/* Full Name */}
                     <div className="col-md-12 form-group mb-3">
