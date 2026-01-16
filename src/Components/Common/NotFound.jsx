@@ -7,24 +7,31 @@ import { t } from "i18next";
 const NotFound = () => {
   return (
     <>
-<Header/>
-
-<div class="authpages padding">
-         <div class="container">
-            <div class="row justify-content-center">
-               <div class="col-lg-4 px-md-5">
-                  <div class="loginbox">
-                     <img src="/assets/img/login.png" alt="" /> 
-                     <h2>Login First</h2>
-                     <p>You must login or register to add items to your Wishlist.</p>
-                     <Link to="/Authentication" class="authbtns1" onClick={()=>localStorage.setItem('redirect','wishlist')}>LOGIN</Link>
-                  </div>
-               </div>
+      <Header/>
+      
+      <div className="authpages padding">
+        <div className="container">
+          <div className="row justify-content-center">
+            <div className="col-lg-4 px-md-5">
+              <div className="loginbox">
+                <img src="/assets/img/login.png" alt={t("not_found.login_image_alt")} /> 
+                <h2>{t("not_found.login_first")}</h2>
+                <p>{t("not_found.login_required_message")}</p>
+                <Link 
+                  to="/Authentication" 
+                  className="authbtns1" 
+                  onClick={()=>localStorage.setItem('redirect','wishlist')}
+                >
+                  {t("not_found.login_button")}
+                </Link>
+              </div>
             </div>
-         </div>
+          </div>
+        </div>
       </div>
-<Footer/>
-</>
+      
+      <Footer/>
+    </>
   )
 }
 

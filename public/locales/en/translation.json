@@ -1040,6 +1040,30 @@
   "common": {
     "n_a": "N/A"
   },
+  "otp": {
+    "enter_4_digit_otp": "Please enter a 4-digit OTP",
+    "verification_successful": "Verification successful",
+    "verification_failed": "Verification failed",
+    "otp_verification_failed": "OTP verification failed",
+    "failed_resend_otp": "Failed to resend OTP",
+    "otp_resent_successfully": "OTP resent successfully",
+    "your_otp_is": "Your OTP is",
+    "login_banner_alt": "Login banner",
+    "verification": "Verification",
+    "enter_4_digit_code_sent_to": "Enter the 4-digit code sent to",
+    "verification_code": "Verification Code",
+    "resend_code": "Resend Code",
+    "resend_code_in": "Resend code in",
+    "verifying": "VERIFYING",
+    "verify": "VERIFY",
+    "back_to_previous_step": "Back to previous step"
+  },
+  "not_found": {
+    "login_image_alt": "Login illustration",
+    "login_first": "Login First",
+    "login_required_message": "You must login or register to add items to your Wishlist.",
+    "login_button": "LOGIN"
+  },
    "orderDetails": {
     "title": "Order Details",
     "quantity": "Qty",

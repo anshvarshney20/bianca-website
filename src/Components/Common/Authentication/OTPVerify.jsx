@@ -34,7 +34,6 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
     if (/^\d+$/.test(pasteData)) {
       const newOtp = pasteData.split("");
       setOtp((prev) => prev.map((_, i) => newOtp[i] || ""));
-      // Focus on the last input after pasting
       if (pasteData.length === 4) {
         inputRefs.current[3].focus();
       } else {
@@ -48,7 +47,7 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
     if (enteredOtp.length !== 4) {
       Swal.fire({
         icon: "warning",
-        text: "Please enter a 4-digit OTP",
+        text: t("otp.enter_4_digit_otp"),
         toast: true,
         timer: 3000,
         timerProgressBar: true,
@@ -82,14 +81,13 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
           toast: true,
           icon: "success",
           position: "top-end",
-          title: response.data?.message || "Verification successful",
+          title: response.data?.message || t("otp.verification_successful"),
           showConfirmButton: false,
           timerProgressBar: true,
           timer: 3000,
         });
         setVerification(true);
         
-        // Navigate based on the screen context
         if (otpScreen === "ResetPassword") {
           navigateTo("ResetPassword");
         } else {
@@ -97,14 +95,14 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
           navigateTo("Login");
         }
       } else {
-        throw new Error(response.data?.message || "Verification failed");
+        throw new Error(response.data?.message || t("otp.verification_failed"));
       }
     } catch (error) {
       Swal.fire({
         toast: true,
         icon: "error",
         position: "top-end",
-        title: error.message || "OTP verification failed",
+        title: error.message || t("otp.otp_verification_failed"),
         showConfirmButton: false,
         timerProgressBar: true,
         timer: 3000,
@@ -113,6 +111,7 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
       setLoading(false);
     }
   };
+  
   const clearSavedData = () => {
     localStorage.removeItem("signupFormData");
   };
@@ -144,7 +143,7 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
           toast: true,
           icon: "error",
           position: "top-end",
-          title: response?.message || "Failed to resend OTP",
+          title: response?.message || t("otp.failed_resend_otp"),
           showConfirmButton: false,
           timerProgressBar: true,
           timer: 3000,
@@ -154,8 +153,8 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
           toast: true,
           icon: "success",
           position: "top-end",
-          title: response?.message || "OTP resent successfully",
-          text: `Your OTP is: ${response?.results?.otp}`,
+          title: response?.message || t("otp.otp_resent_successfully"),
+          text: `${t("otp.your_otp_is")}: ${response?.results?.otp}`,
           showConfirmButton: false,
           timerProgressBar: true,
           timer: 3000,
@@ -166,7 +165,7 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
         toast: true,
         icon: "error",
         position: "top-end",
-        title: error.message || "Failed to resend OTP",
+        title: error.message || t("otp.failed_resend_otp"),
         showConfirmButton: false,
         timerProgressBar: true,
         timer: 3000,
@@ -184,7 +183,6 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
     return () => clearTimeout(timer);
   }, [resendTime]);
 
-  // Auto-submit when all OTP fields are filled
   useEffect(() => {
     if (otp.every(digit => digit !== "") && otp.length === 4) {
       verifyOtp();
@@ -199,17 +197,17 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
             <div className="col-md-6 colwidth">
               <div className="authlogin">
                 <div className="authlogintop">
-                  <img src="/assets/img/loginbanner.png" alt="Login banner" />
+                  <img src="/assets/img/loginbanner.png" alt={t("otp.login_banner_alt")} />
                 </div>
                 <div className="loginform">
-                  <h2>Verification</h2>
+                  <h2>{t("otp.verification")}</h2>
                   <p className="text-center mb-4">
-                    Enter the 4-digit code sent to {countryCode} {localPhone}
+                    {t("otp.enter_4_digit_code_sent_to")} {countryCode} {localPhone}
                   </p>
                   
                   <form className="authform row" onSubmit={(e) => { e.preventDefault(); verifyOtp(); }}>
                     <div className="col-md-12 form-group mb-4">
-                      <label className="labelinput">Verification Code</label>
+                      <label className="labelinput">{t("otp.verification_code")}</label>
                       <div className="row flex-nowrap justify-content-center">
                         {otp.map((digit, index) => (
                           <div className="col-3" key={index}>
@@ -236,10 +234,10 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
                       <div className="donthave">
                         {canResend ? (
                           <a href="#" onClick={(e) => { e.preventDefault(); resendOtp(); }}>
-                            Resend Code
+                            {t("otp.resend_code")}
                           </a>
                         ) : (
-                          <>Resend code in <span className="text-primary">00:{resendTime.toString().padStart(2, '0')}</span></>
+                          <>{t("otp.resend_code_in")} <span className="text-primary">00:{resendTime.toString().padStart(2, '0')}</span></>
                         )}
                       </div>
                     </div>
@@ -250,7 +248,7 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
                         className="authbtns2 w-100"
                         disabled={loading || otp.some(digit => digit === "")}
                       >
-                        {loading ? 'VERIFYING...' : 'VERIFY'}
+                        {loading ? t("otp.verifying") + '...' : t("otp.verify")}
                       </button>
                     </div>
                     
@@ -263,7 +261,7 @@ const OTPVerify = ({ navigateTo, phoneNumber = [], mail, goBack, otpScreen }) =>
                           goBack();
                         }}
                       >
-                        Back to previous step
+                        {t("otp.back_to_previous_step")}
                       </a>
                     </div>
                   </form>

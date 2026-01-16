@@ -456,15 +456,18 @@ console.log(currentLanguage)
     setShowMenu(false);
     dispatch(logoutProfile());
     persistor.purge();
+
+    // Clear all storage
     localStorage.clear();
     sessionStorage.clear();
-    toast.success(
-      currentLanguage === "ar" 
-        ? "تم تسجيل الخروج بنجاح" 
-        : "Logout successful"
-    );
+
+    // Explicitly set language to English
+    localStorage.setItem("i18nextLng", "en");
+
+    toast.success("Logout successful");
     document.getElementById("close").click();
     navigate("/Authentication");
+    window.location.reload();
   };
 
   // Handle navigation for protected routes
